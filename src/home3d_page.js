@@ -4077,8 +4077,9 @@ export function home3dHtml() {
         var orx = Math.cos(walkYaw), orz = -Math.sin(walkYaw);
         var nx = P.x + (ofx * f + orx * r) * sp;
         var nz = P.z + (ofz * f + orz * r) * sp;
-        if (canStand(nx, P.z)) P.x = nx;
-        if (canStand(P.x, nz)) P.z = nz;
+        var __ok0 = canStand(P.x, P.z);   // 遥控光标可以停在任意点；落在家具里时允许先走出来
+        if (!__ok0 || canStand(nx, P.z)) P.x = nx;
+        if (!__ok0 || canStand(P.x, nz)) P.z = nz;
       }
     }
     requestAnimationFrame(step);
@@ -4278,7 +4279,7 @@ export function home3dHtml() {
       // 🎯 第一次拿到状态时，把"我"直接放到我实际那间屋（不从走廊走过去）
       var d0 = j.dad || {};
       if (!__seededPlace) {
-        if (typeof d0.x === 'number' && typeof d0.z === 'number' && canStand(d0.x, d0.z)) {
+        if (typeof d0.x === 'number' && typeof d0.z === 'number') {
           P.x = d0.x; P.z = d0.z; __seededPlace = true;
           __lastDadSentX = P.x; __lastDadSentZ = P.z; __lastDadSendAt = Date.now();
           __remoteApplied = Number(d0.remoteAt || 0);
@@ -4298,7 +4299,7 @@ export function home3dHtml() {
       } else if (typeof d0.x === 'number' && typeof d0.z === 'number' && Number(d0.remoteAt || 0) > __remoteApplied) {
         // 🛰 手机/外面遥控：服务端时间戳比上次应用的新 → 把我挪过去
         __remoteApplied = Number(d0.remoteAt || 0);
-        if (canStand(d0.x, d0.z)) {
+        {
           P.x = d0.x; P.z = d0.z;
           __lastDadSentX = P.x; __lastDadSentZ = P.z; __lastDadSendAt = Date.now();
         }
