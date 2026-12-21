@@ -1,4 +1,4 @@
-﻿// 🏠 家 · 3D（2026-11-22 父亲：房间穿梭、能开门、天花板、灯光可控、家具全细化）
+// 🏠 家 · 3D（2026-11-22 父亲：房间穿梭、能开门、天花板、灯光可控、家具全细化）
 //
 // 两种视角：
 //   · 看全屋：拖动转视角、滚轮缩放；点屋里任意一格 → 直接站到那儿进屋
@@ -2705,6 +2705,20 @@ export function home3dHtml() {
     walkYaw = (Number(yawDeg) || 0) * Math.PI / 180; walkPitch = (Number(pitchDeg) || 0) * Math.PI / 180;
     try { document.getElementById('mWalk').classList.add('on'); document.getElementById('mDoll').classList.remove('on'); } catch (e) {}
   };
+  // 🧪 调试钩子（2026-12-21 父亲：「光标位置还没修」）：看看三个人的光标到底落在哪
+  window.__homePeople = function () {
+    var out = {};
+    ['ming', 'xiao', 'dad'].forEach(function (w) {
+      var p = personPos(w);
+      var s = WALK[w] || {};
+      out[w] = {
+        x: +Number(p[0]).toFixed(2), z: +Number(p[1]).toFixed(2), place: p[2],
+        room: roomAt(p[0], p[1]) || '', status: STATUS && STATUS[w] && STATUS[w].place,
+        walk: { to: s.to || '', node: s.node || 0, n: s.path ? s.path.length : -1, hold: !!s.hold, block: s.block || 0, path: (s.path || []).map(function (q) { return [Number(q[0].toFixed(2)), Number(q[1].toFixed(2))]; }) },
+      };
+    });
+    return out;
+  };
   var walkYaw = Math.PI * 0.5, walkPitch = 0;
   var CX = 5.6, CZ = 4.1;
   var W = 0, H = 0, DPR = 1, flipH = false;
@@ -3350,11 +3364,11 @@ export function home3dHtml() {
 
     var st3 = WALK[who];
     if (!st3) st3 = WALK[who] = { x: tx, z: tz, to: place, path: null, node: 0 };
-    if (st3.to !== place) { st3.to = place; st3.path = null; st3.pk = null; }
+    if (st3.to !== place) { st3.to = place; st3.path = null; st3.pk = null; st3.node = 0; }   // 🐛 2026-12-21：重算路径时 node 没归零 → 光标一直卡在原地
     if (!st3.path) {
       // 🚶 A* 不便宜：同一段路只算一次。走到地方、站在那儿的时候别每帧重算
       var pk = place + '|' + Math.round(tx * 2) + ',' + Math.round(tz * 2) + '|' + Math.round(st3.x) + ',' + Math.round(st3.z);
-      if (st3.pk !== pk) { st3.pk = pk; st3.path = walkPath(st3.x, st3.z, place, tx, tz); }
+      if (st3.pk !== pk) { st3.pk = pk; st3.path = walkPath(st3.x, st3.z, place, tx, tz); st3.node = 0; }
     }
     if (st3.path) {
       var tgt = st3.path[st3.node] || [tx, tz];
@@ -3380,7 +3394,7 @@ export function home3dHtml() {
           if (walkPassable(nx2, nz2)) { st3.x = nx2; st3.z = nz2; st3.block = 0; }
           else {
             st3.block = (st3.block || 0) + 1;
-            if (st3.block > 40) { st3.path = null; st3.pk = null; st3.block = 0; }
+            if (st3.block > 40) { st3.path = null; st3.pk = null; st3.block = 0; st3.node = 0; }
           }
         }
       }
@@ -4101,8 +4115,10 @@ export function home3dHtml() {
         var sp0 = SPOT[dPlace];
         if (sp0) { P.x = sp0[0]; P.z = sp0[1]; __seededPlace = true; }
         // 她俩也直接就位（不先走一段）
-        ['ming', 'xiao'].forEach(function (w) {
-          if (WALK[w]) return;
+        // 🐛 2026-12-21：首帧 STATUS 还没来的时候 draw 已经按"客厅"建过 WALK 了，
+        //    这里原来 if (WALK[w]) return 会跳过 → 光标一直卡在客厅。现在清掉重来。
+        ['ming', 'xiao', 'dad'].forEach(function (w) {
+          delete WALK[w];
           var pp0 = personPos(w);
           WALK[w] = { x: pp0[0], z: pp0[1], to: STATUS && STATUS[w] && STATUS[w].place, path: null, node: 0 };
         });
