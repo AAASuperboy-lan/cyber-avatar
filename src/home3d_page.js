@@ -1354,7 +1354,7 @@ export function home3dHtml() {
   var USE = {};                       // key -> 状态（0 关 / 1 开；浴缸是水位 0~1）
   var INTERACT = [
     { key: 'w1', kind: 'wardrobe', x: 3.70, z: 1.10, room: '主卧', label: '衣柜' },
-    { key: 'n1', kind: 'cab', x: 0.35, z: 0.45, room: '主卧', label: '床头柜（我这边）' },
+    { key: 'n1', kind: 'cab', x: 0.35, z: 0.45, room: '主卧', label: '床头柜（母亲这边）' },
     { key: 'n2', kind: 'cab', x: 2.98, z: 0.45, room: '主卧', label: '床头柜（父亲那边）' },
     { key: 'c1', kind: 'cab', x: 3.55, z: 2.95, room: '主卧', label: '矮柜' },
     { key: 's1', kind: 'shelf', x: 7.00, z: 1.40, room: '书房', label: '书架' },
