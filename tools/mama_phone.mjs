@@ -1483,6 +1483,8 @@ const server = http.createServer(async (req, res) => {
       dm: `http://${ip}:${PORT}/dm?pin=${PIN}`,
       channel: `http://${ip}:${PORT}/`,
       cursor: `http://${ip}:${PORT}/cursor?pin=${PIN}`,
+      https: `https://${ip}:8443/home?pin=${PIN}`,
+      cursorHttps: `https://${ip}:8443/cursor?pin=${PIN}`,
     };
     return json(res, 200, body);
   }
