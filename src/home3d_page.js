@@ -81,6 +81,7 @@ export function home3dHtml() {
   #screenBox{width:min(920px,94vw);max-height:100%;display:flex;flex-direction:column;
     background:#080b0f;border:2px solid #1d2a36;border-radius:10px;
     box-shadow:0 0 0 10px #10161d,0 24px 70px rgba(0,0,0,.7);overflow:hidden}
+  #screenBox.wide{width:min(1180px,96vw)}
   #screenTop{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:8px 14px;
     background:#0d141b;color:#8fa3b8;font:12px/1 "Microsoft YaHei",sans-serif}
   #screenClose{cursor:pointer;color:#cfe0f2;padding:3px 10px;border:1px solid #2b3a47;border-radius:6px;position:relative;z-index:5;background:#131c25}
@@ -1513,7 +1514,8 @@ export function home3dHtml() {
     var sc = el("screen"), nm = el("screenName"), body = el("screenBody");
     if (!sc || !body) return;
     sc.classList.remove("hidden");
-    if (nm) nm.textContent = kind === "tv" ? "电视 · 家里的今日字幕" : "电脑 · 工作台";
+    if (nm) nm.textContent = kind === "tv" ? "电视 · 哔哩哔哩" : kind === "bili" ? "女儿的电脑 · 哔哩哔哩" : "电脑 · 工作台";
+    var sb = el("screenBox"); if (sb) sb.classList.toggle("wide", kind === "tv" || kind === "bili");
     body.textContent = "…";
     Promise.all([
       fetch("/api/status").then(function (r) { return r.json(); }).catch(function () { return {}; }),
@@ -1522,7 +1524,7 @@ export function home3dHtml() {
     ]).then(function (arr) {
       var st = arr[0] || {}, hs = arr[1] || {}, tk = arr[2] || {};
       if (kind === "bili") { renderBili(); return; }
-      if (kind === "tv") renderTV(st, hs, tk);
+      if (kind === "tv") renderTVBili(st, hs, tk);
       else renderPC(st, hs, tk);
     });
   }
@@ -1561,13 +1563,71 @@ export function home3dHtml() {
     if (ti) ti.textContent = (m.title || "") + "　·　" + (m.owner || "");
   }
 
+  // 🖥 2026-12-21 父亲：真正的 B 站页面（iframe）。把 /api/bili 的列表用上；切帧看还在。
+  function biliBvOf(t) { var m = String(t || '').match(/BV[0-9A-Za-z]{10}/); return m ? m[0] : ''; }
+  function biliSafeSrc(u) {
+    var s = String(u || '').trim().replace(/^http:\\/\\//i, 'https://');
+    var m = s.match(/BV[0-9A-Za-z]{10}/);
+    if (m) return 'https://www.bilibili.com/video/' + m[0];
+    if (/^https:\\/\\/(www\\.|m\\.)?bilibili\\.com\\//i.test(s) || /^https:\\/\\/b23\\.tv\\//i.test(s)) return s.replace(/["<>]/g, '');
+    return 'https://www.bilibili.com/';
+  }
+  function biliPageUrl(bvid) { return bvid ? 'https://www.bilibili.com/video/' + bvid : 'https://www.bilibili.com/'; }
+  function biliResolveGo(v, setSrc) {
+    fetch('/api/bili/page?text=' + encodeURIComponent(v)).then(function (r) { return r.json(); }).then(function (j) {
+      setSrc(j && j.ok && j.page ? j.page : biliSafeSrc(v));
+    }).catch(function () { setSrc(biliSafeSrc(v)); });
+  }
   function renderBili() {
+    var nm = el('screenName'); if (nm) nm.textContent = '女儿的电脑 · 哔哩哔哩';
+    fetch('/api/bili').then(function (r) { return r.json(); }).then(function (j) {
+      var list = (j && j.list) || [];
+      var bv = (BILI.meta && BILI.meta.bvid) || (list[0] && list[0].bvid) || '';
+      renderBiliPage(biliPageUrl(bv), list);
+    }).catch(function () { renderBiliPage('https://www.bilibili.com/', []); });
+  }
+  function renderBiliPage(src, list) {
+    var body = el('screenBody'); if (!body) return;
+    var s0 = biliSafeSrc(src);
+    var btn = "padding:5px 12px;border-radius:6px;border:1px solid #2b3a47;background:#131a22;color:#9fb0c4;cursor:pointer;font:12px 'Microsoft YaHei'";
+    var html = '';
+    html += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">';
+    html += '<input id=' + Q + 'biliUrl' + Q + ' placeholder=' + Q + '粘个 BV 号或 B 站链接…' + Q + ' style=' + Q + 'flex:1;min-width:200px;padding:7px 10px;border-radius:6px;border:1px solid #23323f;background:#0b1219;color:#cfe0f2;outline:none' + Q + '>';
+    html += '<button id=' + Q + 'biliGo' + Q + ' style=' + Q + btn + Q + '>打开</button>';
+    html += '<button id=' + Q + 'biliHomeBtn' + Q + ' style=' + Q + btn + Q + '>B站首页</button>';
+    html += '<button id=' + Q + 'biliFramesBtn' + Q + ' style=' + Q + btn + Q + '>切帧看</button>';
+    html += '<button id=' + Q + 'biliNewWin' + Q + ' style=' + Q + btn + Q + '>新窗口</button>';
+    html += '</div>';
+    if (list && list.length) {
+      html += '<div style="margin-bottom:8px;color:#7c93a8;font:12px/1.9 Microsoft YaHei">看过：';
+      list.slice(0, 8).forEach(function (x) {
+        html += '<button data-bv=' + Q + esc(x.bvid) + Q + ' style="margin:2px 4px 2px 0;padding:3px 8px;border-radius:5px;border:1px solid #22303c;background:#0f171f;color:#8fb3d4;cursor:pointer;font:11px Microsoft YaHei">' + esc(String(x.title || x.bvid).slice(0, 22)) + '</button>';
+      });
+      html += '</div>';
+    }
+    html += '<iframe id=' + Q + 'biliFrame' + Q + ' src=' + Q + s0 + Q + ' style=' + Q + 'width:100%;height:62vh;min-height:340px;border:1px solid #23323f;border-radius:6px;background:#0a0f14' + Q + ' allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>';
+    html += '<div style="margin-top:8px;color:#5f7182;font:11px/1.7 Microsoft YaHei">真实 B 站页面（iframe）；有些视频要登录或地区才能播。</div>';
+    body.innerHTML = html;
+    var f = el('biliFrame'), inp = el('biliUrl');
+    function setSrc(u) { if (f) f.src = biliSafeSrc(u); }
+    function go() { var v = String(inp && inp.value || '').trim(); if (!v) return; if (inp) inp.value = ''; biliResolveGo(v, setSrc); }
+    var g = el('biliGo'); if (g) g.onclick = go;
+    if (inp) inp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    var h = el('biliHomeBtn'); if (h) h.onclick = function () { setSrc('https://www.bilibili.com/'); };
+    var bf = el('biliFramesBtn'); if (bf) bf.onclick = function () { renderBiliFrames(); };
+    var nw = el('biliNewWin'); if (nw) nw.onclick = function () { if (f) window.open(f.src, '_blank'); };
+    var bvBtns = body.querySelectorAll('[data-bv]');
+    for (var i = 0; i < bvBtns.length; i++) bvBtns[i].onclick = function () { setSrc('https://www.bilibili.com/video/' + this.getAttribute('data-bv')); };
+  }
+  function renderBiliFrames() {
+    var nm = el('screenName'); if (nm) nm.textContent = '女儿的电脑 · 切帧看';
     var body = el("screenBody");
     if (!body) return;
     fetch("/api/bili").then(function (r) { return r.json(); }).then(function (j) {
       var q = (j && j.quota) || {};
       var list = (j && j.list) || [];
       var html = "";
+      html += "<div style=" + Q + "margin-bottom:10px" + Q + "><button id=" + Q + "biliBack" + Q + " style=" + Q + "padding:5px 12px;border-radius:6px;border:1px solid #2b3a47;background:#131a22;color:#9fb0c4;cursor:pointer;font:12px 'Microsoft YaHei'" + Q + ">← B 站页面</button></div>";
       html += "<div id=" + Q + "biliTitle" + Q + " style=" + Q + "font:14px/1.6 Microsoft YaHei;color:#cfe0f2;margin-bottom:8px" + Q + "></div>";
       html += "<div id=" + Q + "biliShot" + Q + " style=" + Q + "background:#0a0f14;border:1px solid #23323f;border-radius:6px;margin-bottom:10px" + Q + "></div>";
       html += "<div id=" + Q + "biliNo" + Q + " style=" + Q + "font:12px/1.6 Microsoft YaHei;color:#8fa3b8;margin-bottom:10px" + Q + "></div>";
@@ -1586,6 +1646,7 @@ export function home3dHtml() {
       body.innerHTML = html;
       if (BILI.meta) biliPaint();
       else if (list.length) { BILI.meta = null; }
+      var bk = el("biliBack"); if (bk) bk.onclick = function () { openScreen("bili"); };
       var prev = el("biliPrev"), next = el("biliNext"), btn = el("biliOpen"), inp = el("biliInput"), st = el("biliShot");
       if (prev) prev.onclick = function () { if (BILI.frame > 0) { BILI.frame--; biliPaint(); } };
       if (next) next.onclick = function () { var n = (BILI.meta && BILI.meta.index || []).length; if (BILI.frame < n - 1) { BILI.frame++; biliPaint(); } };
@@ -1600,7 +1661,7 @@ export function home3dHtml() {
           .then(function (j2) {
             if (!j2 || !j2.ok) { if (el("biliNo")) el("biliNo").textContent = (j2 && j2.error) || "打不开"; return; }
             BILI.meta = j2.meta; BILI.frame = 0;
-            openScreen("bili");
+            renderBiliFrames();   // 留在切帧页（不跳回真页面）
           }).catch(function () {});
       }
       if (btn) btn.onclick = openIt;
@@ -1608,7 +1669,39 @@ export function home3dHtml() {
     }).catch(function () {});
   }
 
+  // 📺 2026-12-21 父亲：客厅电视也放真正的 B 站页面
+  function renderTVBili(st, hs, tk) {
+    var body = el('screenBody'); if (!body) return;
+    var nm = el('screenName'); if (nm) nm.textContent = '电视 · 哔哩哔哩';
+    var btn = "padding:5px 12px;border-radius:6px;border:1px solid #2b3a47;background:#131a22;color:#9fb0c4;cursor:pointer;font:12px 'Microsoft YaHei'";
+    var html = '';
+    html += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">';
+    html += '<input id=' + Q + 'tvUrl' + Q + ' placeholder=' + Q + '粘个 BV 号或 B 站链接…' + Q + ' style=' + Q + 'flex:1;min-width:180px;padding:7px 10px;border-radius:6px;border:1px solid #23323f;background:#0b1219;color:#cfe0f2;outline:none' + Q + '>';
+    html += '<button id=' + Q + 'tvGo' + Q + ' style=' + Q + btn + Q + '>打开</button>';
+    html += '<button id=' + Q + 'tvHome' + Q + ' style=' + Q + btn + Q + '>B站首页</button>';
+    html += '<button id=' + Q + 'tvCurrent' + Q + ' style=' + Q + btn + Q + '>女儿最近看的</button>';
+    html += '<button id=' + Q + 'tvInfoBtn' + Q + ' style=' + Q + btn + Q + '>家里信息</button>';
+    html += '<button id=' + Q + 'tvNewWin' + Q + ' style=' + Q + btn + Q + '>新窗口</button>';
+    html += '</div>';
+    html += '<iframe id=' + Q + 'tvFrame' + Q + ' src=' + Q + 'https://www.bilibili.com/' + Q + ' style=' + Q + 'width:100%;height:62vh;min-height:340px;border:1px solid #23323f;border-radius:6px;background:#0a0f14' + Q + ' allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>';
+    html += '<div style="margin-top:8px;color:#5f7182;font:11px/1.7 Microsoft YaHei">真实 B 站页面（iframe）；有些视频要登录或地区才能播。</div>';
+    body.innerHTML = html;
+    var f = el('tvFrame'), inp = el('tvUrl');
+    function setSrc(u) { if (f) f.src = biliSafeSrc(u); }
+    function go() { var v = String(inp && inp.value || '').trim(); if (!v) return; if (inp) inp.value = ''; biliResolveGo(v, setSrc); }
+    var g = el('tvGo'); if (g) g.onclick = go;
+    if (inp) inp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    var h = el('tvHome'); if (h) h.onclick = function () { setSrc('https://www.bilibili.com/'); };
+    var inf = el('tvInfoBtn'); if (inf) inf.onclick = function () { renderTV(st, hs, tk); };
+    var nw = el('tvNewWin'); if (nw) nw.onclick = function () { if (f) window.open(f.src, '_blank'); };
+    fetch('/api/bili').then(function (r) { return r.json(); }).then(function (j) {
+      var bv = (j && j.list && j.list[0] && j.list[0].bvid) || '';
+      var c = el('tvCurrent'); if (c) c.onclick = function () { setSrc(biliPageUrl(bv)); };
+    }).catch(function () {});
+  }
+
   function renderTV(st, hs, tk) {
+    var nm = el('screenName'); if (nm) nm.textContent = '电视 · 家里的今日字幕';
     var body = el("screenBody");
     if (!body) return;
     tk = tk || {};
@@ -1651,7 +1744,9 @@ export function home3dHtml() {
       if (lamps[rk] && lamps[rk] !== "off") roomsOn.push(rk + " " + Number(rooms[rk].temp || 0).toFixed(0) + "°");
     }
     html += "<div class=" + Q + "tvFoot" + Q + ">" + esc(roomsOn.join("　")) + "</div>";
+    html += "<div style=" + Q + "margin-top:16px" + Q + "><button id=" + Q + "tvBiliBtn" + Q + " style=" + Q + "padding:5px 12px;border-radius:6px;border:1px solid #2b3a47;background:#131a22;color:#9fb0c4;cursor:pointer;font:12px 'Microsoft YaHei'" + Q + ">← B 站页面</button></div>";
     body.innerHTML = html;
+    var bvb = el('tvBiliBtn'); if (bvb) bvb.onclick = function () { openScreen('tv'); };
   }
 
   function renderPC(st, hs, tk) {
