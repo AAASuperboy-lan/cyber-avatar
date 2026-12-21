@@ -214,6 +214,13 @@ function readStatusRaw() {
       body: (j.dad.body === '女' ? '女' : '男'),
       height: (j.dad.body === '女' ? 145 : 180),
       gear: j.dad.gear || undefined,
+      // 🛰 2026-12-21：父亲在 3D 里的精确光标位置（遥控落点），重建 dad 时别丢
+      x: (typeof j.dad.x === 'number' && isFinite(j.dad.x)) ? j.dad.x : undefined,
+      z: (typeof j.dad.z === 'number' && isFinite(j.dad.z)) ? j.dad.z : undefined,
+      remoteAt: Number(j.dad.remoteAt) || 0,
+      updatedAt: Number(j.dad.updatedAt) || 0,
+      placeAt: Number(j.dad.placeAt) || 0,
+      placeManual: j.dad.placeManual || '',
     };
   } else {
     const h2 = new Date().getHours();
