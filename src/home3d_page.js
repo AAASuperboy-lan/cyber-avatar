@@ -1055,11 +1055,11 @@ export function home3dHtml() {
 
   function buildFurniture(list) {
     // 主卧（4.0×3.6，门在 z=3.6 的 x1.20~2.06 → 门前留空）
-    bed(list, 1.55, 1.20, 1.9, 2.05, '主卧', true);
+    bed(list, 1.75, 1.20, 1.8, 2.05, '主卧', true);   // 🛏 2026-12-21：往东挪 20cm、宽 1.9→1.8，西侧留出能走的过道（母亲那一侧）
     nightstand(list, 0.35, 0.45, '主卧');
-    nightstand(list, 2.75, 0.45, '主卧');
+    nightstand(list, 2.98, 0.45, '主卧');
     wardrobe(list, 3.70, 1.10, 1.2, 2.1, '主卧');   // 女儿：原来在西墙，开门顶床尾
-    rug(list, 1.60, 2.70, 1.7, 0.9, '主卧');
+    rug(list, 1.75, 2.70, 1.7, 0.9, '主卧');
     cabinet(list, 3.55, 2.95, 0.6, 0.45, 0.55, '主卧');
 
     // 书房（3.2×3.6，门 x5.20~6.06）
@@ -1261,8 +1261,8 @@ export function home3dHtml() {
   var FOOT = [
     [8.60, 0.10, 2.00, 0.10],   // 落地窗（挡住人，别穿出去）
     // 主卧
-    [1.55, 1.20, 1.90, 2.05], [0.35, 0.45, 0.45, 0.42], [2.75, 0.45, 0.45, 0.42],
-    [0.20, 2.55, 0.32, 1.50], [3.55, 2.95, 0.60, 0.45],
+    [1.75, 1.20, 1.80, 2.05], [0.35, 0.45, 0.45, 0.42], [2.98, 0.45, 0.45, 0.42],
+    [3.70, 1.10, 0.36, 1.22], [3.55, 2.95, 0.60, 0.45],   // 🐛 旧的 [0.20,2.55] 是西墙旧衣柜的幽灵占地（衣柜早搬东墙了），挡死了西侧过道
     // 书房
     [5.15, 0.42, 1.50, 0.80], [5.15, 1.28, 0.44, 0.44], [4.60, 2.30, 0.44, 0.44], [7.00, 1.40, 0.30, 2.20],
     [6.60, 3.30, 0.65, 0.45],
@@ -1295,7 +1295,7 @@ export function home3dHtml() {
   // ---------------- 能坐的地方（走近按 F） ----------------
   // y = 坐上去时眼睛离地的高度（≈ 座面高度 + 0.62）
   var SEATS = [
-    { x: 1.55, z: 1.20, y: 1.14, lieY: 0.80, lie: 1, room: '主卧', what: '主卧床' },
+    { x: 1.75, z: 1.20, y: 1.14, lieY: 0.80, lie: 1, room: '主卧', what: '主卧床' },
     { x: 2.35, z: 7.35, y: 1.14, lieY: 0.80, lie: 1, room: '小卧', what: '小卧床' },
     { x: 4.70, z: 8.70, y: 1.12, lieY: 0.80, lie: 1, room: '浴室', what: '浴缸' },
     { x: 3.90, z: 5.42, y: 1.02, lieY: 0, lie: 0, room: '浴室', what: '马桶' },
@@ -1354,8 +1354,8 @@ export function home3dHtml() {
   var USE = {};                       // key -> 状态（0 关 / 1 开；浴缸是水位 0~1）
   var INTERACT = [
     { key: 'w1', kind: 'wardrobe', x: 3.70, z: 1.10, room: '主卧', label: '衣柜' },
-    { key: 'n1', kind: 'cab', x: 0.30, z: 0.45, room: '主卧', label: '床头柜' },
-    { key: 'n2', kind: 'cab', x: 2.75, z: 0.45, room: '主卧', label: '床头柜' },
+    { key: 'n1', kind: 'cab', x: 0.35, z: 0.45, room: '主卧', label: '床头柜（我这边）' },
+    { key: 'n2', kind: 'cab', x: 2.98, z: 0.45, room: '主卧', label: '床头柜（父亲那边）' },
     { key: 'c1', kind: 'cab', x: 3.55, z: 2.95, room: '主卧', label: '矮柜' },
     { key: 's1', kind: 'shelf', x: 7.00, z: 1.40, room: '书房', label: '书架' },
     { key: 'c2', kind: 'cab', x: 6.60, z: 3.30, room: '书房', label: '文件柜' },   // 🩹 跟实际画的柜子对齐
@@ -1452,13 +1452,18 @@ export function home3dHtml() {
       var d = document.createElement('div'); d.className = 'cabItem';
       var sp = document.createElement('span'); sp.textContent = name;
       var b = document.createElement('button'); b.textContent = '拿走';
+      var rb = null;
+      if (name === '母亲的日记') {
+        rb = document.createElement('button'); rb.textContent = '翻开';
+        rb.onclick = function () { closeCabinet(); openBook('ming'); };   // 📖 真日记：data/persona/ming_diary.md
+      }
       b.onclick = function () {
         fetch('/api/storage/take', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: CAB_OPEN, item: name }) })
           .then(function (r) { return r.json(); }).then(function (j) {
             if (j && j.ok && STORAGE) { STORAGE[CAB_OPEN] = j.items; renderCabList(); }
           }).catch(function () {});
       };
-      d.appendChild(sp); d.appendChild(b); list.appendChild(d);
+      d.appendChild(sp); if (rb) d.appendChild(rb); d.appendChild(b); list.appendChild(d);
     });
   }
   function openCabinet(key, label) {
@@ -2648,6 +2653,7 @@ export function home3dHtml() {
           var arr = STORAGE[it.key];
           var LK = {
             '手机': ['r', '#20262d', 0.17, 0.34], '眼镜': ['o', '#c9c2b0', 0.24, 0.12], '书': ['r', '#8a5c4a', 0.30, 0.16],
+            '母亲的日记': ['r', '#7a5c8e', 0.36, 0.22],
             '耳机盒': ['o', '#f2f4f6', 0.20, 0.22], '发圈': ['o', '#ff9ec4', 0.14, 0.14],
             '被子': ['r', '#7d8a6f', 0.34, 0.20], '换洗衣物': ['r', '#8a6f7c', 0.30, 0.20], '毛巾': ['r', '#c9bfa8', 0.32, 0.14],
             '文件夹': ['r', '#4b6f92', 0.14, 0.42], '纸堆': ['r', '#f2efe8', 0.32, 0.12],
@@ -2843,6 +2849,7 @@ export function home3dHtml() {
     });
     return out;
   };
+  window.__homeCanStand = function (x, z) { return canStand(x, z); };   // 🧪 验收：主卧床两侧的过道到底通不通
   var walkYaw = Math.PI * 0.5, walkPitch = 0;
   var CX = 5.6, CZ = 4.1;
   var W = 0, H = 0, DPR = 1, flipH = false;
