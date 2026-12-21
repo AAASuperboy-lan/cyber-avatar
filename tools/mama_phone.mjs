@@ -872,6 +872,11 @@ const server = http.createServer(async (req, res) => {
         for await (const ch of req) raw += ch;
         let b = {};
         try { b = JSON.parse(raw || '{}'); } catch { b = {}; }
+        // ✅ 2026-12-21：面板上能勾掉了（以前只能加不能销）
+        if (b.action === 'done') {
+          const it = sb.doneTodo(b.id, b.result || '');
+          return json(res, it ? 200 : 404, it ? { ok: true, item: it } : { ok: false, error: '没有这条待办' });
+        }
         const who = b.who === 'xiao' ? 'xiao' : 'ming';
         const r = sb.addTodo(b.text, who);
         return json(res, r.ok ? 200 : 400, r);
@@ -1267,6 +1272,34 @@ const server = http.createServer(async (req, res) => {
       const meta = await b.openVideo(b0.text || b0.bvid || '');
       return json(res, 200, { ok: true, meta });
     } catch (e) { return json(res, 400, { ok: false, error: e.message }); }
+  }
+  // 🔗 2026-12-21：认 BV / b23.tv 短链，返回真正的 B 站页面地址（不占切帧额度）
+  if (u === '/api/bili/page' && req.method === 'GET') {
+    try {
+      const text = String(url.searchParams.get('text') || '').trim();
+      if (!text) return json(res, 400, { ok: false, error: '给个 BV 号或链接' });
+      let bvid = (text.match(/BV[0-9A-Za-z]{10}/) || [])[0] || '';
+      let page = '';
+      if (/^https?:\/\/(www\.|m\.)?bilibili\.com\//i.test(text)) page = text;
+      else if (/^https?:\/\/(b23\.tv|bili2233\.cn)\//i.test(text)) {
+        try {
+          const r0 = await fetch(text, { redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', referer: 'https://www.bilibili.com/' }, signal: AbortSignal.timeout(12000) });
+          const u2 = r0.url || '';
+          const m2 = u2.match(/BV[0-9A-Za-z]{10}/);
+          if (m2) bvid = m2[0];
+        } catch { /* 短链打不开就按 BV 兜底 */ }
+      }
+      if (!bvid && !page) return json(res, 400, { ok: false, error: '没认出 BV 号或 B 站链接' });
+      if (bvid) page = 'https://www.bilibili.com/video/' + bvid;
+      let title = '';
+      if (bvid) {
+        try {
+          const v = await (await fetch('https://api.bilibili.com/x/web-interface/view?bvid=' + bvid, { headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', referer: 'https://www.bilibili.com/' }, signal: AbortSignal.timeout(12000) })).json();
+          if (v.code === 0 && v.data) title = v.data.title || '';
+        } catch { /* 标题拿不到不影响打开 */ }
+      }
+      return json(res, 200, { ok: true, bvid, page, title });
+    } catch (e) { return json(res, 500, { ok: false, error: e.message }); }
   }
   if (u === '/api/bili/sheet') {
     try {
