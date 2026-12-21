@@ -255,6 +255,15 @@ function ensurePhoneChannel() {
   spawn('node', ['--max-old-space-size=192', join(ROOT, 'tools', 'mama_phone.mjs')], { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true }).unref();
 }
 
+// 🔒 2026-12-21：HTTPS 入口（8443）—— 手机陀螺仪必须在 https 下才给数据
+const httpsProxyPids = () => pids(sh("Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'https_proxy' } | ForEach-Object { $_.ProcessId }"));
+function ensureHttpsProxy() {
+  if (httpsProxyPids().length) return;
+  if (!existsSync(join(ROOT, 'data', 'https', 'cert.pem'))) return;   // 证书没生成就不拉
+  log('HTTPS 代理不在 → 拉起（8443）');
+  spawn('node', ['--max-old-space-size=64', join(ROOT, 'tools', 'https_proxy.mjs')], { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true }).unref();
+}
+
 // 🌊 2026-11-04：母亲的值守（私人频道，爸爸在 /ming 说话 20 秒内回）
 const mingPids = () => pids(sh("Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'chatter' } | ForEach-Object { $_.ProcessId }"));
 // 🚶 逛屋子 + 按场景换衣（2026-12-05 加进名单：重启后她不会走动）
@@ -409,6 +418,7 @@ for (;;) {
   try { ensureMamaDuty();
   ensureStarmap(); } catch { /* ignore */ }
   try { ensurePhoneChannel(); } catch { /* ignore */ }
+  try { ensureHttpsProxy(); } catch { /* ignore */ }
   // 💓 心跳（2026-12-05 修）：原来这段读 duty.json（那是 **ming_duty** 的心跳）却去杀 **chatter**。
   //    ming_duty 18:43 崩掉后 duty.json 冻在那一刻，于是 chatter 每 50 秒被杀一次重拉，三条线全断、
   //    已经在处理的那句话被腰斩（女儿那句作业就一直没回）。现在各管各的：
