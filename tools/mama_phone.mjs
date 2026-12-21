@@ -1003,6 +1003,11 @@ const server = http.createServer(async (req, res) => {
     } catch (e) { return json(res, 400, { ok: false, error: e.message }); }
   }
   // 🎵 她的 MP3（2026-12-20）：女儿说「耳机里一首歌循环好久没换了，你那边有什么歌吗？」
+  if (u === '/cursor' || u === '/cursor/') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': 'xiao_pin=' + PIN + '; Path=/' });
+    const { cursorPage } = await import('../src/cursor_page.js');
+    return res.end(cursorPage());
+  }
   if (u === '/music' || u === '/music/') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': 'xiao_pin=' + PIN + '; Path=/' });
     const { musicHtml } = await import('../src/music_page.js');
@@ -1408,6 +1413,20 @@ const server = http.createServer(async (req, res) => {
     } catch (e) { return json(res, 500, { ok: false, error: e.message }); }
   }
 
+  // 🛰 2026-12-21：遥控父亲自己的光标（屋里/门口/院子都行），存精确坐标，3D 页面会跟上
+  if (u === '/api/dad/cursor' && req.method === 'POST') {
+    try {
+      let raw = ''; for await (const ch of req) raw += ch;
+      let b = {}; try { b = JSON.parse(raw || '{}'); } catch { b = {}; }
+      const hm = await import('../src/house_map.js');
+      const x = Number(b.x), z = Number(b.z);
+      if (!Number.isFinite(x) || !Number.isFinite(z)) return json(res, 400, { ok: false, error: 'x/z 要数字' });
+      if (!hm.inMap(x, z)) return json(res, 400, { ok: false, error: '出院子了' });
+      const place = hm.placeAt(x, z) || '潮庭';
+      const out = setStatus('dad', { x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, place, placeWhy: '遥控', placeManual: true, placeAt: Date.now(), remoteAt: Date.now() });
+      return json(res, 200, { ok: true, x: out.x, z: out.z, place, status: out });
+    } catch (e) { return json(res, 400, { ok: false, error: e.message }); }
+  }
   if (u === '/api/status/set' && req.method === 'POST') {
     let raw = '';
     for await (const chunk of req) raw += chunk;
@@ -1418,6 +1437,12 @@ const server = http.createServer(async (req, res) => {
       // 父亲也能换衣服（跟她们同一套格式）
       for (const k of ['mood', 'word', 'place', 'note']) if (body[k] != null) pd[k] = String(body[k]).slice(0, 60);
       if (body.energy != null) pd.energy = Math.max(0, Math.min(100, Number(body.energy) || 0));   // 父亲也有体力格
+      if (body.placeWhy != null) pd.placeWhy = String(body.placeWhy).slice(0, 40);
+      if (body.auto === true) pd.auto = true;
+      if (body.x != null && body.z != null) {
+        const xx = Number(body.x), zz = Number(body.z);
+        if (Number.isFinite(xx) && Number.isFinite(zz)) { pd.x = Math.round(xx * 100) / 100; pd.z = Math.round(zz * 100) / 100; }
+      }
       // 🧬 躯体调整：男性 180 / 女性 145（她们能看到，3D 里视线高度也跟着变）
       if (body.body === '男' || body.body === '女') { pd.body = body.body; pd.height = body.body === '男' ? 180 : 145; }   // 🐱 女＝猫娘
       if (body.slot && body.item != null) { pd.slot = String(body.slot).slice(0, 8); pd.item = String(body.item).slice(0, 24); }
@@ -1457,6 +1482,7 @@ const server = http.createServer(async (req, res) => {
       ming: `http://${ip}:${PORT}/ming?pin=${PIN}`,
       dm: `http://${ip}:${PORT}/dm?pin=${PIN}`,
       channel: `http://${ip}:${PORT}/`,
+      cursor: `http://${ip}:${PORT}/cursor?pin=${PIN}`,
     };
     return json(res, 200, body);
   }
