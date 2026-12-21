@@ -3,7 +3,8 @@
 DSH 工作台：把 DSH 的所有会话、共享信息、交接文档、共享记忆和人格放在一个地方。
 
 - 输入框下方多一个「工作台」按钮，点开是全屏面板。
-- 面板里五个页：**会话 / 共享 / 交接 / 记忆 / 人格**。
+- 面板里六个页：**会话（树图，含联系） / 共享 / 交接 / 记忆 / 人格 / 星图**。
+- 会话树：根 → 工作区 → 会话，分支子会话挂在其父会话下面；橙线分支、灰线归属、紫色虚线同题、蓝色虚线共同话题；点节点看详情，搜索高亮节点。
 - 数据只在本机：`~/.dsh/workbench/`（共享板 shared.json、索引 index.json、记忆 memory.jsonl、人格 persona.md）。
 - 会话记录只读 `.dsh/sessions`，不会写到别处，也不会进公开仓库。
 - **人格**：`persona.md` 会以 `workbench:persona` 段自动拼进每个会话的系统提示词。
@@ -25,6 +26,8 @@ POST /workbench/api/memory            {text,source} 记一条
 GET  /workbench/api/persona           人格文本
 POST /workbench/api/persona           {text}
 GET  /workbench/api/status            服务端口探活
+GET  /workbench/api/starurl           家里的记忆星图地址（带 pin）
+GET  /workbench/api/ui-log?stage=     客户端探针日志（.dsh/workbench/ui.log）
 ```
 
 ## 安装
