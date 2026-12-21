@@ -377,15 +377,17 @@ const server = http.createServer(async (req, res) => {
     // 页面请求给一个"口令登录页"（2026-12-04 父亲：局域网打开一直提示需要口令，却没地方输）
     const wantHtml = /text\/html/.test(String(req.headers.accept || '')) || !/^\/api\//.test(u);
     if (wantHtml) {
-      const back = String(u || '/') + (url.search || '');
+      const backUrl = new URL('http://x' + (u || '/'));
+      url.searchParams.forEach(function (v, k) { if (k !== 'pin') backUrl.searchParams.append(k, v); });
+      const back = backUrl.pathname + (backUrl.search || '');   // 把旧 pin 去掉，免得表单再拼一个 pin 变成两个
       const page = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         + '<title>要口令</title>'
         + '<body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;'
         + 'background:#0b1016;color:#cfe0f2;font:14px/1.8 \'Microsoft YaHei\',sans-serif">'
         + '<form method="get" action="' + back.replace(/"/g, '') + '" style="background:#111a23;border:1px solid #26333f;'
         + 'border-radius:12px;padding:22px 24px;min-width:260px">'
-        + '<div style="margin-bottom:10px;color:#8fa3b8">输入口令</div>'
-        + '<input name="pin" type="password" inputmode="numeric" autofocus '
+        + '<div style="margin-bottom:10px;color:#8fa3b8">输入口令（字母+数字，区分大小写）</div>'
+        + '<input name="pin" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus '
         + 'style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid #23323f;'
         + 'background:#0b1219;color:#cfe0f2;font-size:16px;outline:none">'
         + '<button type="submit" style="margin-top:12px;width:100%;padding:9px;border-radius:8px;border:1px solid #2b3a47;'
