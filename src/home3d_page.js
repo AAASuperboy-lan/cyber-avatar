@@ -3838,7 +3838,8 @@ export function home3dHtml() {
       if (sitting) {
         hintEl.style.display = 'block';
         hintEl.textContent = (sitting.lying ? '躺在' : '坐在') + sitting.what
-          + '上 · 按 ' + (sitting.lying ? 'G' : 'F') + ' 起身';
+          + '上 · 按 ' + (sitting.lying ? 'G' : 'F') + ' 起身'
+          + (sitting.lying && sitting.room === '主卧' ? ' · 按 E 看母亲的日记' : '');
       } else {
         var nd = nearestDoor();
         var st1 = nearestSeat();
@@ -4024,6 +4025,8 @@ export function home3dHtml() {
       return;
     }
     if (k === 'e' && mode === 'walk') {
+      // 🛏 2026-12-22 父亲：躺主卧床上直接翻母亲的日记（不用够床头柜）
+      if (sitting && sitting.lying && sitting.room === '主卧') { openBook('ming'); return; }
       var d = nearestDoor();
       if (d && doorLocked(d)) {
         var named = doorName(d);
