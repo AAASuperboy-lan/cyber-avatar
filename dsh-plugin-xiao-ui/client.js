@@ -1,9 +1,9 @@
-﻿// 🐟 女儿的后台面板（2026-10-30 v1.3）
+﻿// 女儿的后台面板（2026-10-30 v1.3）
 // 结论（从桌面端主进程 Electron main.js 的 protocol.handle 里读出来的，不是猜的）：
 //   页面跑在 dsh-app://app 上，主进程对「非 /index.html、非 /assets/*」的请求**全部转发给后端 HTTP 服务**，
 //   而我们的宿主插件 dsh-plugin-xiao 就把后台挂在后端服务的 /xiao 上。
 //   → 所以 iframe 用**相对路径 '/xiao'** 是对的：同源、会被转发、不会触发混合内容拦截。
-//   ⚠ 踩过的两个坑：
+//   踩过的两个坑：
 //     v1.1 相对 /xiao 但当时宿主插件还没加载 → 返回 "not found"（不是路径错）
 //     v1.2 改成 http://127.0.0.1:8099/ → 自定义安全协议加载 http，被 webSecurity 当混合内容挡掉（白屏）
 window.__ModuleLoader__.load({
@@ -12,7 +12,7 @@ window.__ModuleLoader__.load({
     const React = require('react');
     const h = React.createElement;
 
-    // 🔎 探针（2026-10-30）：我看不到渲染进程 console，就把"我到底加载到哪一步"回报给后台：
+    // 探针（2026-10-30）：我看不到渲染进程 console，就把"我到底加载到哪一步"回报给后台：
     //    /xiao/api/ui-probe 是宿主插件代理到 8099 的同源路由，不会被混合内容规则挡。
     function probe(stage, extra) {
       try {
@@ -59,7 +59,7 @@ window.__ModuleLoader__.load({
       }, [onClose]);
       return h('div', { style: S.mask, role: 'dialog', 'aria-label': '女儿的后台' },
         h('div', { style: S.head },
-          h('span', null, '🐟 女儿 · 后台（大肥鱼 ↔ 女儿）'),
+          h('span', null, '女儿 · 后台（大肥鱼 ↔ 女儿）'),
           h('span', { style: { opacity: 0.6, fontSize: 12 } }, url),
           h('span', { style: { flex: 1 } }),
           h('button', { type: 'button', style: S.btn, onClick: () => { try { window.open(url, '_blank'); } catch { /* ignore */ } } }, '外部打开'),
@@ -71,7 +71,7 @@ window.__ModuleLoader__.load({
 
     function XiaoDock() {
       const [open, setOpen] = React.useState(false);
-      // 🚪 2026-11-01：面板页里的「退出后台」按钮会 postMessage 过来，这里负责把面板收起来
+      // 2026-11-01：面板页里的「退出后台」按钮会 postMessage 过来，这里负责把面板收起来
       React.useEffect(() => {
         function onMsg(e) {
           try { if (e && e.data && e.data.xiaoExit) { setOpen(false); probe('closed-by-page', {}); } } catch (err) { /* ignore */ }
@@ -81,7 +81,7 @@ window.__ModuleLoader__.load({
       }, []);
       return h('div', null,
         h('div', { style: S.wrap },
-          h('button', { type: 'button', style: S.btn, onClick: () => setOpen((v) => !v) }, '🐟 女儿 · 后台'),
+          h('button', { type: 'button', style: S.btn, onClick: () => setOpen((v) => !v) }, '女儿 · 后台'),
           ),
         open ? h(Panel, { onClose: () => setOpen(false) }) : null,
       );
