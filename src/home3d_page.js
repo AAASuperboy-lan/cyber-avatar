@@ -28,6 +28,7 @@ export function home3dHtml() {
   #top{position:fixed;left:12px;bottom:10px;z-index:12}
   #top button{margin-right:6px;padding:4px 10px;border-radius:6px;border:1px solid #26313d;background:#131a22;color:#9fb0c4;font-size:12px;cursor:pointer}
   #top button.on{background:#17406b;border-color:#2f7ac0;color:#dcf0ff}
+  #gyroTip{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:40;background:rgba(8,13,19,.92);border:1px solid #2b3a47;border-radius:8px;padding:6px 12px;font:12px/1.6 "Microsoft YaHei",sans-serif;color:#cfe0f2;display:none;max-width:92vw;text-align:center}
   #lamps{position:fixed;right:12px;top:64px;z-index:12;text-align:right;max-width:46vw}
   #lamps .lrow{margin-bottom:3px;font-size:12px;color:#8fa3b8}
   #lamps button{margin-left:4px;padding:2px 7px;border-radius:5px;border:1px solid #26313d;background:#131a22;color:#8fa3b8;font-size:11px;cursor:pointer}
@@ -282,9 +283,11 @@ export function home3dHtml() {
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="hud"><b>家</b><br><span id="sub"></span></div>
+<div id="gyroTip"></div>
 <div id="top">
   <button id="mDoll" class="on">看全屋</button><button id="mWalk">走进屋</button>
   <button id="mSet">⚙ 设置</button><button id="mFunc">🧰 功能</button>
+  <button id="mGyro" style="display:none">🧭 陀螺仪</button>
   <button id="mGoOut" style="display:none">出门了</button>
   <button id="mMusic" style="display:none">🎵 音乐</button>
 </div>
@@ -5096,6 +5099,98 @@ export function home3dHtml() {
         act(this.getAttribute('data-act'));
       };
     }
+  })();
+
+  // 🧭 2026-12-21 父亲：手机内置陀螺仪 → 类似 VR 的转头视角。
+  //   把手机竖起来、像举着相机一样转：左右转头 = 视角左右转；俯仰 = 抬头/低头（只在“走进屋”里）。
+  //   浏览器只允许 HTTPS 页面读取方向传感器，http 打不开时给一个 https://<host>:8443 的链接。
+  (function initGyro() {
+    var btn = el('mGyro'), tipEl = el('gyroTip');
+    if (!btn) return;
+    var touchy = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0 || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '');
+    if (touchy) btn.style.display = '';
+    var has = ('DeviceOrientationEvent' in window);
+    var G = { on: false, listening: false, got: false, base: null, baseMode: '', baseYaw: 0, basePitch: 0, wait: 0, fs: false };
+    function say(html) { if (!tipEl) return; tipEl.innerHTML = html || ''; tipEl.style.display = html ? 'block' : 'none'; }
+    function httpsUrl() { return 'https://' + location.hostname + ':8443' + (location.pathname || '/home') + (location.search || ''); }
+    function vec(ev) {
+      var a = Number(ev.alpha), b = Number(ev.beta), g = Number(ev.gamma);
+      if (!isFinite(a) || !isFinite(b) || !isFinite(g)) return null;
+      var ar = a * Math.PI / 180, br = b * Math.PI / 180, gr = g * Math.PI / 180;
+      var ca = Math.cos(ar), sa = Math.sin(ar), cb = Math.cos(br), sb = Math.sin(br), cg = Math.cos(gr), sg = Math.sin(gr);
+      // 手机背面（设备 -z）在 W3C 世界（x东 y北 z上）里的方向
+      var vx = -ca * sg - sa * sb * cg;
+      var vy = -sa * sg + ca * sb * cg;
+      var vz = -cb * cg;
+      // 换到 3D 家的坐标（x东 y上 z南）
+      var dx = vx, dy = vz, dz = -vy;
+      return { yaw: Math.atan2(dx, dz), pitch: Math.asin(Math.max(-1, Math.min(1, dy))) };
+    }
+    function wrap(a) { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
+    function onOrient(ev) {
+      var v = vec(ev); if (!v) return;
+      G.got = true;
+      if (G.wait) { clearTimeout(G.wait); G.wait = 0; }
+      if (!G.base || G.baseMode !== mode) {
+        G.base = { yaw: v.yaw, pitch: v.pitch };
+        G.baseMode = mode;
+        G.baseYaw = mode === 'walk' ? walkYaw : yaw;
+        G.basePitch = mode === 'walk' ? walkPitch : pitch;
+        return;   // 第一帧只校准
+      }
+      var dyaw = wrap(v.yaw - G.base.yaw);
+      if (mode === 'walk') {
+        walkYaw = G.baseYaw + dyaw;
+        walkPitch = Math.max(-1.1, Math.min(1.1, G.basePitch + (v.pitch - G.base.pitch)));
+      } else {
+        yaw = G.baseYaw + dyaw;   // 看全屋：转手机绕房子转圈，俯仰仍用拖拽
+      }
+      CAM = null;
+    }
+    function attach() {
+      if (!G.listening) { window.addEventListener('deviceorientation', onOrient, true); G.listening = true; }
+      G.wait = setTimeout(function () {
+        if (G.on && !G.got) say('没收到陀螺仪数据：安卓请在浏览器设置里允许「动作和方向 / 传感器」，iOS 要看权限弹窗。');
+      }, 1800);
+    }
+    function start() {
+      // 先查安全上下文：http 页面里有的浏览器连 DeviceOrientationEvent 都不暴露
+      if (location.protocol !== 'https:' || !window.isSecureContext) {
+        say('陀螺仪只在 HTTPS 页面能用。 <a href="' + httpsUrl() + '" style="color:#7fb3e0">点这里用安全地址打开</a>（证书提示点“高级 → 继续前往”）');
+        return;
+      }
+      if (!has) { say('这个浏览器没有陀螺仪接口'); return; }
+      G.on = true; G.got = false; G.base = null; G.baseMode = ''; G.wait = 0;
+      btn.classList.add('on');
+      say('陀螺仪：开 · 把手机竖起来，像举着相机一样转（再按一次关）');
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          G.fs = true;
+          var p = document.documentElement.requestFullscreen();
+          if (p && p.catch) p.catch(function () {});
+        }
+      } catch (e) {}
+      var D = window.DeviceOrientationEvent;
+      if (D && typeof D.requestPermission === 'function') {
+        D.requestPermission().then(function (r) {
+          if (r === 'granted') attach();
+          else { G.on = false; btn.classList.remove('on'); say('陀螺仪权限被拒绝了'); }
+        }).catch(function () { G.on = false; btn.classList.remove('on'); say('陀螺仪权限请求失败'); });
+      } else attach();
+    }
+    function stop() {
+      G.on = false; btn.classList.remove('on');
+      if (G.listening) { window.removeEventListener('deviceorientation', onOrient, true); G.listening = false; }
+      if (G.wait) { clearTimeout(G.wait); G.wait = 0; }
+      say('');
+      try { if (G.fs && document.fullscreenElement && document.exitFullscreen) { var p = document.exitFullscreen(); if (p && p.catch) p.catch(function () {}); } } catch (e) {}
+      G.fs = false;
+      CAM = null;
+    }
+    btn.onclick = function () { if (G.on) stop(); else start(); };
+    window.addEventListener('pagehide', function () { if (G.on) stop(); });
+    // 🧪 调试用：看看陀螺仪到底有没有在动
+    window.__homeGyro = function () { return { on: G.on, got: G.got, mode: mode, baseMode: G.baseMode, walkYaw: walkYaw, walkPitch: walkPitch, yaw: yaw, pitch: pitch }; };
   })();
 
   resize();
