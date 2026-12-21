@@ -14,7 +14,7 @@ const DIR = join(ROOT, 'data', 'house');
 const FILE = join(DIR, 'storage.json');
 
 export const DEFAULT_STORAGE = {
-  n1: ['手机', '眼镜', '书'],
+  n1: ['手机', '眼镜', '书', '母亲的日记'],
   n2: ['手机', '眼镜', '书'],
   n3: ['耳机盒', '手机', '发圈'],
   c1: ['被子', '换洗衣物', '毛巾'],
