@@ -5162,6 +5162,7 @@ export function home3dHtml() {
       if (!has) { say('这个浏览器没有陀螺仪接口'); return; }
       G.on = true; G.got = false; G.base = null; G.baseMode = ''; G.wait = 0;
       btn.classList.add('on');
+      try { var xc = el('xchat'); if (xc) xc.classList.add('hidden'); } catch (e) {}   // VR 时先收起聊天面板
       say('陀螺仪：开 · 把手机竖起来，像举着相机一样转（再按一次关）');
       try {
         if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
