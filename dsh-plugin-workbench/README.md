@@ -2,7 +2,7 @@
 
 DSH 工作台：把 DSH 的所有会话、共享信息、交接文档、共享记忆和人格放在一个地方。
 
-- 输入框下方多一个「🧰 工作台」按钮，点开是全屏面板。
+- 输入框下方多一个「工作台」按钮，点开是全屏面板。
 - 面板里五个页：**会话 / 共享 / 交接 / 记忆 / 人格**。
 - 数据只在本机：`~/.dsh/workbench/`（共享板 shared.json、索引 index.json、记忆 memory.jsonl、人格 persona.md）。
 - 会话记录只读 `.dsh/sessions`，不会写到别处，也不会进公开仓库。
@@ -14,7 +14,8 @@ DSH 工作台：把 DSH 的所有会话、共享信息、交接文档、共享�
 
 ```
 GET  /workbench/                      面板页面
-GET  /workbench/api/sessions          全部会话（标题/目录/时间/大小）
+GET  /workbench/api/sessions          全部会话（标题/目录/时间/大小/分支自谁）
+GET  /workbench/api/graph             会话联系图（分支 / 同题 / 共同话题）
 GET  /workbench/api/shared            共享板
 POST /workbench/api/shared            {label,value} 加一条 / {action:'remove',id}
 GET  /workbench/api/handoffs          交接文档列表

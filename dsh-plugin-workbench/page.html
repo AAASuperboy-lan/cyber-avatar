@@ -46,7 +46,7 @@
 </head>
 <body>
 <header>
-  <h1>🧰 工作台</h1>
+  <h1>工作台</h1>
   <nav class="tabs">
     <button class="tab on" data-tab="sessions">会话</button>
     <button class="tab" data-tab="shared">共享</button>
@@ -57,14 +57,17 @@
   </nav>
   <span class="grow"></span>
   <button class="mini" id="refresh">刷新</button>
+  <button class="mini" id="closeEmbed" style="display:none">关闭</button>
 </header>
 <main>
   <section class="pane on" id="p-sessions">
     <div class="row wrap">
-      <input id="q" type="search" placeholder="搜会话标题 / 目录">
+      <input id="q" type="search" placeholder="搜会话（在树上高亮）">
       <span class="muted" id="sessCount"></span>
     </div>
-    <div id="sessList"></div>
+    <div class="muted" style="margin:6px 0">树：中心「会话」→ 工作区 → 会话；橙线是分支，灰线是归属；紫色虚线是同题，蓝色虚线是共同话题。点节点看详情。</div>
+    <canvas id="treeCv" style="width:100%;height:600px;border:1px solid #1f2833;border-radius:10px;background:#0b1017;display:block;margin:6px 0"></canvas>
+    <div id="treeInfo"></div>
   </section>
 
   <section class="pane" id="p-shared">
@@ -131,10 +134,21 @@
   const fmtT = (ms) => { if (!ms) return ''; const d = new Date(ms); const p = (n) => String(n).padStart(2, '0'); return (d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
   const fmtSize = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
 
+  // 嵌在 DSH 面板里时：能点关闭 / 按 Esc 让外层把面板收起来；同时报告已加载
+  const embedded = (() => { try { return window.parent && window.parent !== window; } catch { return false; } })();
+  const askClose = () => { try { window.parent.postMessage({ workbenchExit: true }, '*'); } catch { /* ignore */ } };
+  if (embedded) {
+    const cb = $('closeEmbed');
+    if (cb) { cb.style.display = ''; cb.onclick = askClose; }
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') askClose(); });
+    try { window.parent.postMessage({ workbenchReady: true }, '*'); } catch { /* ignore */ }
+    try { fetch('/workbench/api/ui-log?stage=page-loaded', { cache: 'no-store' }).catch(() => {}); } catch { /* ignore */ }
+  }
+
   document.querySelectorAll('.tab').forEach((b) => b.onclick = () => {
     document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === b));
     document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('on', p.id === 'p-' + b.dataset.tab));
-    if (b.dataset.tab === 'sessions') loadSessions();
+    if (b.dataset.tab === 'sessions') loadTree();
     if (b.dataset.tab === 'shared') loadShared();
     if (b.dataset.tab === 'handoffs') loadHandoffs();
     if (b.dataset.tab === 'memory') loadMemory();
@@ -143,36 +157,146 @@
   });
   $('refresh').onclick = () => { const t = document.querySelector('.tab.on'); if (t) t.onclick(); };
 
-  let sessions = [];
-  let showSess = null;
-  function renderSessions() {
-    const q = ($('q').value || '').trim().toLowerCase();
-    const list = sessions.filter((s) => !q || ((s.title + ' ' + s.cwd + ' ' + s.workspace).toLowerCase().includes(q)));
-    $('sessCount').textContent = list.length + ' / ' + sessions.length + ' 个会话';
-    const box = $('sessList'); box.textContent = '';
-    for (const s of list) {
-      const c = el('div', 'card');
-      c.appendChild(el('div', 'title', s.title || '(无标题)'));
-      const m = el('div', 'meta');
-      m.textContent = fmtT(s.lastAt) + ' · ' + (s.cwd || s.workspace) + ' · ' + fmtSize(s.size);
-      c.appendChild(m);
-      const row = el('div', 'row wrap'); row.style.marginTop = '6px';
-      const b1 = el('button', 'mini', '展开摘要'); b1.onclick = () => { showSess = showSess === s.id ? null : s.id; renderSessions(); };
-      row.appendChild(b1);
-      const b2 = el('button', 'mini', '复制会话 id'); b2.onclick = () => { navigator.clipboard.writeText(s.id).then(() => toast('已复制 ' + s.id)); };
-      row.appendChild(b2);
-      c.appendChild(row);
-      if (showSess === s.id) {
-        const bd = el('div', 'body');
-        bd.textContent = '会话 id：' + s.id + '\n工作区：' + s.cwd + '\n' + (s.firstUser ? ('开头一句：' + s.firstUser) : '（没有取到用户消息）') + '\n（原始记录只在本机，不进共享板）';
-        c.appendChild(bd);
-      }
-      box.appendChild(c);
+  // ---- 会话树：会话列表 + 联系 合成一张树图 ----
+  let TREE = null, TSEL = null, THIT = [];
+  function countLeaves(n) { return (n.children && n.children.length) ? n.children.reduce((a, c) => a + countLeaves(c), 0) : 1; }
+  function buildTree(g) {
+    const sessions = (g.nodes || []).filter((n) => !(n.title === '(空会话)' && !n.firstUser));
+    const byId = new Map(sessions.map((s) => [s.id, s]));
+    const kids = new Map(), roots = [];
+    for (const s of sessions) {
+      const p = s.parentSession && byId.has(s.parentSession) ? s.parentSession : null;
+      if (p) { if (!kids.has(p)) kids.set(p, []); kids.get(p).push(s); }
+      else roots.push(s);
     }
-    if (!list.length) box.appendChild(el('p', 'muted', '没有会话'));
+    const mk = (s) => ({ id: s.id, kind: 'session', title: s.title || '(无标题)', s, children: (kids.get(s.id) || []).map(mk) });
+    const wsMap = new Map();
+    for (const s of sessions) {
+      const key = s.workspace || s.cwd || '未分组';
+      if (!wsMap.has(key)) {
+        const name = String(s.cwd || key).split(/[\\/]/).filter(Boolean).pop() || '未分组';
+        wsMap.set(key, { id: 'ws:' + key, kind: 'ws', title: name, s, children: [] });
+      }
+    }
+    for (const s of roots) { const w = wsMap.get(s.workspace || s.cwd || '未分组'); if (w) w.children.push(mk(s)); }
+    const root = { id: '__root__', kind: 'root', title: '会话', children: [...wsMap.values()].sort((a, b) => countLeaves(b) - countLeaves(a)) };
+    return { root, byId, sessions, cross: (g.edges || []).filter((e) => e.kind !== 'branch') };
   }
-  async function loadSessions() { try { const j = await api('/workbench/api/sessions'); sessions = j.sessions || []; renderSessions(); } catch (e) { $('sessList').textContent = '读取出错：' + e.message; } }
-  $('q').oninput = renderSessions;
+  async function loadTree() {
+    try { const g = await api('/workbench/api/graph'); TREE = buildTree(g); renderTree(); }
+    catch (e) { $('sessCount').textContent = '读取出错：' + e.message; }
+  }
+  function treeMatch(n, q) {
+    if (!q || n.kind !== 'session') return false;
+    const s = n.s || {};
+    return ((n.title || '') + ' ' + (s.cwd || '') + ' ' + (s.firstUser || '') + ' ' + (s.id || '')).toLowerCase().includes(q);
+  }
+  function renderTree() {
+    if (!TREE) return;
+    const cv = $('treeCv'); if (!cv) return;
+    const W = cv.clientWidth || 900, H = 600;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr;
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const all = [];
+    (function walk(n) { all.push(n); for (const c of n.children || []) walk(c); })(TREE.root);
+    let maxDepth = 0;
+    (function dep(n, d) { maxDepth = Math.max(maxDepth, d); for (const c of n.children || []) dep(c, d + 1); })(TREE.root, 0);
+    const cx = W / 2, cy = H / 2, maxR = Math.min(W, H) / 2 - 46, step = maxR / Math.max(1, maxDepth);
+    const pos = new Map();
+    (function place(n, d, a0, a1) {
+      const a = (a0 + a1) / 2, r = d === 0 ? 0 : step * d;
+      pos.set(n.id, { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, a, d });
+      if (n.children && n.children.length) {
+        const total = countLeaves(n); let cur = a0;
+        for (const c of n.children) { const span = (a1 - a0) * countLeaves(c) / total; place(c, d + 1, cur, cur + span); cur += span; }
+      }
+    })(TREE.root, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2);
+    const q = ($('q').value || '').trim().toLowerCase();
+    let hits = 0; for (const n of all) if (treeMatch(n, q)) hits++;
+    $('sessCount').textContent = TREE.sessions.length + ' 个会话' + (q ? (' · 命中 ' + hits) : '');
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = '10px "Microsoft YaHei",sans-serif';
+    const sel = TSEL;
+    for (const n of all) {
+      for (const c of n.children || []) {
+        const pa = pos.get(n.id), pb = pos.get(c.id);
+        const on = sel && (n.id === sel || c.id === sel);
+        ctx.strokeStyle = n.kind === 'session' ? (on ? 'rgba(255,180,84,.95)' : 'rgba(255,180,84,.5)') : (on ? 'rgba(150,172,196,.9)' : 'rgba(120,145,170,.35)');
+        ctx.lineWidth = n.kind === 'session' ? (on ? 2.6 : 1.8) : 1;
+        ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+      }
+    }
+    for (const e of TREE.cross) {
+      const a = pos.get(e.a), b = pos.get(e.b); if (!a || !b) continue;
+      const on = sel && (e.a === sel || e.b === sel);
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = e.kind === 'same-title' ? (on ? 'rgba(198,155,255,.95)' : 'rgba(198,155,255,.45)') : (on ? 'rgba(110,168,230,.95)' : 'rgba(110,168,230,.4)');
+      ctx.lineWidth = on ? 1.6 : 1.1;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(mx + (mx - cx) * 0.18, my + (my - cy) * 0.18, b.x, b.y); ctx.stroke();
+      if (on || e.kind === 'topic') {
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(200,214,230,.9)';
+        ctx.fillText(String(e.kind === 'same-title' ? '同题' : e.label).slice(0, 24), mx + 4, my - 2);
+      }
+    }
+    ctx.setLineDash([]);
+    for (const n of all) {
+      const p = pos.get(n.id), on = sel === n.id, isM = treeMatch(n, q);
+      let r = 6; if (n.kind === 'root') r = 15; else if (n.kind === 'ws') r = 9; else r = 5 + Math.min(4, Math.log10(Math.max(1, (n.s && n.s.size) || 1)) * 0.7);
+      if (on || isM) r += 2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = on ? '#ffd479' : isM ? '#fff3c4' : (n.kind === 'root' ? '#ffd479' : n.kind === 'ws' ? '#6ea8e6' : ((n.s && n.s.parentSession) ? '#6ea8e6' : '#4fd18b'));
+      ctx.fill(); ctx.strokeStyle = 'rgba(6,10,15,.9)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = on || isM ? '#fff6dc' : '#aab9c9';
+      const right = Math.cos(p.a) >= 0;
+      if (n.kind === 'root') { ctx.textAlign = 'center'; ctx.fillText(n.title, p.x, p.y + 30); ctx.textAlign = 'left'; }
+      else { ctx.textAlign = right ? 'left' : 'right'; ctx.fillText(String(n.title || '').slice(0, n.kind === 'ws' ? 14 : 10), p.x + (right ? r + 4 : -(r + 4)), p.y + 3); }
+    }
+    ctx.textAlign = 'left';
+    THIT = all.map((n) => { const p = pos.get(n.id); return { id: n.id, x: p.x, y: p.y, r: (n.kind === 'root' ? 15 : n.kind === 'ws' ? 9 : 7) + 8 }; });
+    renderTreeInfo(all);
+  }
+  function renderTreeInfo(all) {
+    const info = $('treeInfo'); info.textContent = '';
+    if (!TSEL) { info.appendChild(el('p', 'muted', '点树上的点看详情（会话 / 工作区 / 根）。虚线是跨分支的联系：紫 = 同题，蓝 = 共同话题。')); return; }
+    const node = all.find((n) => n.id === TSEL); if (!node) return;
+    const c = el('div', 'card');
+    if (node.kind === 'session') {
+      const s = node.s;
+      c.appendChild(el('div', 'title', s.title || '(无标题)'));
+      c.appendChild(el('div', 'meta', (s.cwd || '') + ' · ' + fmtT(s.lastAt) + ' · ' + fmtSize(s.size)));
+      const lines = ['会话 id：' + s.id];
+      const par = s.parentSession ? TREE.byId.get(s.parentSession) : null;
+      lines.push(par ? ('分支自：' + (par.title || '') + '（' + par.id + '）') : '根会话（没有分支来源）');
+      if (node.children && node.children.length) lines.push('分支子会话：' + node.children.map((x) => x.title).join('、'));
+      const rel = TREE.cross.filter((e) => e.a === s.id || e.b === s.id);
+      for (const e of rel) { const o = TREE.byId.get(e.a === s.id ? e.b : e.a); lines.push((e.kind === 'same-title' ? '同题：' : '共同话题：') + ((o && o.title) || '?') + (e.kind === 'topic' ? ('  [' + e.label + ']') : '')); }
+      lines.push(s.firstUser ? ('开头一句：' + s.firstUser) : '（没有取到用户消息）');
+      const bd = el('div', 'body'); bd.textContent = lines.join('\n'); c.appendChild(bd);
+      const row = el('div', 'row wrap'); row.style.marginTop = '6px';
+      const cp = el('button', 'mini', '复制会话 id'); cp.onclick = () => navigator.clipboard.writeText(s.id).then(() => toast('已复制 ' + s.id));
+      row.appendChild(cp);
+      c.appendChild(row);
+    } else if (node.kind === 'ws') {
+      c.appendChild(el('div', 'title', '工作区 · ' + node.title));
+      const bd = el('div', 'body'); bd.textContent = '会话数：' + countLeaves(node) + '\n' + (node.children || []).map((x) => '· ' + x.title).join('\n').slice(0, 1200); c.appendChild(bd);
+    } else {
+      c.appendChild(el('div', 'title', '会话 · 总览'));
+      const nS = TREE.sessions.length, nB = TREE.sessions.filter((s) => s.parentSession).length, nC = TREE.cross.length;
+      const bd = el('div', 'body'); bd.textContent = '会话 ' + nS + ' 个（有分支来源的 ' + nB + ' 个）\n跨分支联系 ' + nC + ' 条（同题 + 共同话题）\n工作区：' + TREE.root.children.map((w) => w.title + '(' + countLeaves(w) + ')').join('、'); c.appendChild(bd);
+    }
+    info.appendChild(c);
+  }
+  const tcv = $('treeCv');
+  if (tcv) tcv.addEventListener('click', (ev) => {
+    const r = tcv.getBoundingClientRect(); const x = ev.clientX - r.left, y = ev.clientY - r.top;
+    let hit = null;
+    for (const h of THIT) { if (Math.hypot(x - h.x, y - h.y) <= h.r) { hit = h.id; break; } }
+    if (hit) { TSEL = TSEL === hit ? null : hit; renderTree(); }
+  });
+  $('q').oninput = () => { if (TREE) renderTree(); else loadTree(); };
 
   async function loadShared() {
     try {
@@ -271,8 +395,8 @@
   $('personaSave').onclick = async () => { await post('/workbench/api/persona', { text: $('personaText').value }); toast('已保存'); };
   $('personaCopy').onclick = () => navigator.clipboard.writeText($('personaText').value).then(() => toast('已复制人格文本'));
 
-  loadSessions(); loadShared(); loadPersona();
-  setInterval(() => { if (document.querySelector('.tab.on').dataset.tab === 'sessions') loadSessions(); }, 15000);
+  loadTree(); loadShared(); loadPersona();
+  setInterval(() => { if (document.querySelector('.tab.on').dataset.tab === 'sessions') loadTree(); }, 15000);
 })();
 </script>
 </body>

@@ -1,4 +1,4 @@
-// 🧰 DSH 工作台（宿主侧）
+// DSH 工作台（宿主侧）
 // 所有会话的索引 + 共享板 + 交接文档 + 共享记忆 + 人格文本，全部挂在 /workbench 下。
 // 会话文件只在内存里读、不写到别处；共享板/记忆/人格存在 .dsh/workbench/（本机）。
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
@@ -35,7 +35,7 @@ function textOf(content) {
 }
 
 function extractMeta(file, ws, dirName) {
-  const meta = { id: dirName, workspace: ws, cwd: '', createdAt: null, title: '', titleSource: '', firstUser: '' };
+  const meta = { id: dirName, workspace: ws, cwd: '', createdAt: null, title: '', titleSource: '', firstUser: '', parentSession: null, isSeeded: false };
   let b;
   try { b = readFileSync(file); } catch { return meta; }
   let pos = 0, frames = 0, titleAt = -1, stop = false;
@@ -52,6 +52,8 @@ function extractMeta(file, ws, dirName) {
       if (j.type === 'session') {
         if (j.cwd) meta.cwd = j.cwd;
         if (!meta.createdAt) meta.createdAt = j.createdAt || null;
+        if (j.parentSession) meta.parentSession = j.parentSession;
+        if (j.isSeeded) meta.isSeeded = true;
       } else if (j.type === 'session/title') {
         const d = j.data || {};
         const prov = d.source && d.source.kind === 'provider';
@@ -103,12 +105,12 @@ function getIndex(force = false) {
   for (const f of files) {
     const key = f.s + '@' + f.ws;
     let e = cacheMap[key];
-    if (!e || e.mtime !== f.mtime || e.size !== f.size) {
+    if (!e || e.mtime !== f.mtime || e.size !== f.size || !('parentSession' in e)) {
       const m = extractMeta(f.file, f.ws, f.s);
       e = { ...m, mtime: f.mtime, size: f.size };
       cacheMap[key] = e; changed = true;
     }
-    list.push({ id: e.id, title: e.title, cwd: e.cwd, workspace: e.workspace, createdAt: e.createdAt, firstUser: e.firstUser, lastAt: f.mtime, size: f.size, titleSource: e.titleSource });
+    list.push({ id: e.id, title: e.title, cwd: e.cwd, workspace: e.workspace, createdAt: e.createdAt, firstUser: e.firstUser, lastAt: f.mtime, size: f.size, titleSource: e.titleSource, parentSession: e.parentSession || null, isSeeded: !!e.isSeeded });
   }
   const keys = new Set(files.map((f) => f.s + '@' + f.ws));
   for (const k of Object.keys(cacheMap)) if (!keys.has(k)) { delete cacheMap[k]; changed = true; }
@@ -262,6 +264,60 @@ async function statusList() {
   return { now: Date.now(), sessions: getIndex(false).length, ports };
 }
 
+// ---------- 会话间的联系 ----------
+// 三种边：branch（parentSession 分支）、same-title（同名）、topic（共同话题词）
+const TOPIC_WORDS = ['记忆', '星图', '工作台', '会话', '插件', '人格', '开源', '音乐', '猫娘', '剑灵', '赛博', '分身', '面板', '家里', '身体', '日记', '梦', '群聊', 'QQ', 'B站', '桌宠', '图片', '像素', '算法', '广告', '新葡京', '雷霆', 'Python', 'API', 'DSH', 'Harness', 'Agent', 'GitHub', 'DeepSeek', 'NapCat', 'Node', '3D', '提示词', '值守', '工具', '厨房', '柜子', '家页面', '浏览器', '手机', '后台', '睡眠', '循环', '模型', '测试', '部署', '服务器', '接口', '文件', '脚本', '聊天', '私聊', '女儿', '猫耳', '尾巴', '触手', '新会话', '开场'];
+const TOPIC_ASCII_STOP = new Set(['data', 'docs', 'file', 'files', 'json', 'jsonl', 'node', 'http', 'https', 'true', 'false', 'this', 'that', 'with', 'from', 'have', 'will', 'your', 'just', 'like', 'need', 'read', 'make', 'what', 'when', 'then', 'than', 'them', 'they', 'once', 'over', 'also', 'into', 'about', 'after', 'before', 'should', 'could', 'would', 'there', 'their', 'which', 'where', 'while', 'using', 'used', 'more', 'most', 'some', 'such', 'only', 'even', 'much', 'very', 'back', 'down', 'last', 'next', 'first', 'second', 'third', 'current', 'runtime', 'context']);
+function sessionTopicSet(s) {
+  const text = `${s.title || ''} ${s.firstUser || ''}`;
+  const lower = text.toLowerCase();
+  const set = new Set();
+  for (const w of TOPIC_WORDS) if (lower.includes(w.toLowerCase())) set.add(w === 'DSH' ? 'DSH' : w);
+  for (const w of text.match(/[A-Za-z][A-Za-z0-9_-]{3,}/g) || []) {
+    const lw = w.toLowerCase();
+    if (TOPIC_ASCII_STOP.has(lw)) continue;
+    set.add(lw);
+  }
+  return set;
+}
+function graphData() {
+  const list = getIndex(false).filter((s) => !(s.title === '(空会话)' && !s.firstUser));
+  const byId = new Map(list.map((s) => [s.id, s]));
+  const nodes = list.map((s) => ({
+    id: s.id, title: s.title, cwd: s.cwd, workspace: s.workspace,
+    lastAt: s.lastAt, size: s.size, createdAt: s.createdAt,
+    parentSession: s.parentSession || null, isSeeded: !!s.isSeeded,
+    firstUser: s.firstUser || '',
+    topics: [...sessionTopicSet(s)],
+  }));
+  const edges = [];
+  const seen = new Set();
+  const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
+  const add = (a, b, kind, label) => {
+    if (!byId.has(a) || !byId.has(b) || a === b) return;
+    const k = pairKey(a, b);
+    const old = seen.has(k) ? edges.find((e) => pairKey(e.a, e.b) === k) : null;
+    if (old) { if (kind === 'branch') { old.kind = 'branch'; old.label = label; } return; }
+    seen.add(k);
+    edges.push({ a, b, kind, label });
+  };
+  for (const s of list) if (s.parentSession) add(s.parentSession, s.id, 'branch', '分支');
+  for (let i = 0; i < list.length; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j];
+      if (seen.has(pairKey(a.id, b.id))) continue;
+      if (a.title && a.title === b.title && a.title !== '(空会话)') { add(a.id, b.id, 'same-title', '同题'); continue; }
+      const ta = new Set(sessionTopicSet(a)), tb = new Set(sessionTopicSet(b));
+      const shared = [...ta].filter((w) => tb.has(w));
+      if (shared.length) {
+        shared.sort((x, y) => x.length - y.length);
+        add(a.id, b.id, 'topic', shared.slice(0, 4).join(' · '));
+      }
+    }
+  }
+  return { nodes, edges };
+}
+
 // ---------- HTTP ----------
 function json(res, code, obj) {
   try {
@@ -334,6 +390,12 @@ async function route(req, res, path, url) {
     const c = handoffRead(url.searchParams.get('name'));
     json(res, c == null ? 404 : 200, c == null ? { error: 'not found' } : { content: c }); return;
   }
+  if (method === 'GET' && path === '/api/graph') { json(res, 200, graphData()); return; }
+  if (method === 'GET' && path === '/api/ui-log') {
+    const stage = String(url.searchParams.get('stage') || '').slice(0, 60);
+    if (stage) { try { writeFileSync(join(WB_DIR, 'ui.log'), `${new Date().toISOString()} ${stage} ua=${String((req.headers && req.headers['user-agent']) || '').slice(0, 100)}\n`, { flag: 'a' }); } catch { /* ignore */ } }
+    json(res, 200, { ok: true }); return;
+  }
   if (method === 'GET' && path === '/api/starurl') {
     let pin = '';
     try { const c = JSON.parse(readFileSync(join(HOME, 'Desktop', 'cyber-avatar', 'config.json'), 'utf8')); pin = String((c.bridge && c.bridge.phone_pin) || ''); } catch { /* ignore */ }
@@ -362,6 +424,9 @@ export function apply(ctx) {
             if (p === '/workbench') p = '/';
             else if (p.startsWith('/workbench/')) p = p.slice('/workbench'.length);
             else if (p.startsWith('/workbench')) p = p.slice('/workbench'.length);
+            try {
+              if (p === '/' || p === '/index.html') writeFileSync(join(WB_DIR, 'ui.log'), `${new Date().toISOString()} page-http ua=${String((req.headers && req.headers['user-agent']) || '').slice(0, 100)}\n`, { flag: 'a' });
+            } catch { /* ignore */ }
             route(req, res, p, url).catch((e) => { json(res, 500, { error: String((e && e.message) || e) }); });
           } catch (e) {
             json(res, 500, { error: String((e && e.message) || e) });
