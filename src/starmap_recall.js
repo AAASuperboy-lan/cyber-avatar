@@ -5,7 +5,7 @@
 //
 // 用法：
 //   import { recall } from './starmap_recall.js';
-//   const hits = recall('昨晚内裤那件事', { k: 5 });
+//   const hits = recall('昨晚贴身衣物那件事', { k: 5 });
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

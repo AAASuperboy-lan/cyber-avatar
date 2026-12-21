@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "剑灵：主人那把剑「无极」的剑灵（QQ 机器人，NapCat OneBot11 + DeepSeek）",
+  "description": "Cyber Avatar：自托管的 AI 伴侣 / 数字家人系统（QQ 机器人 + 本地网页 + 记忆星图 + 3D 家）",
   "engines": {
     "node": ">=22"
   },
@@ -12,5 +12,6 @@
     "mock": "node src/index.js --mock --ai mock",
     "sim": "node src/index.js --mock",
     "check": "node --check src/index.js"
-  }
+  },
+  "license": "MIT"
 }

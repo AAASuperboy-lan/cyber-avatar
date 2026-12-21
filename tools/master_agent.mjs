@@ -70,8 +70,8 @@ function persona() {
       if (t) { base = t; break; }
     } catch { /* next */ }
   }
-  // 🧱 SOUL_INVARIANT：本体这一层不被提示词文件里的露骨/R-18 条款牵着走
-  base = base.split('\n').filter((l) => !/R-18|露骨|性行为|那条线可以跨过/.test(l)).join('\n').trim();
+  // 🧱 SOUL_INVARIANT：本体这一层不被提示词文件里的露骨/成人向 条款牵着走
+  base = base.split('\n').filter((l) => !/成人向|露骨|亲密行为|（旧规则）/.test(l)).join('\n').trim();
 
   // 🌊 2026-12-07：形体（尾鳍/背鳍/耳鳍/体温/穿衣）——被问到就照这份答，不现编
   const body = mingBodyBlock();

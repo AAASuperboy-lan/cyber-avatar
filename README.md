@@ -80,4 +80,12 @@ node tools/services_watch.mjs          # 总看门（会拉起其它服务）
 
 ## 许可
 
-还没定。用之前先问一句。
+MIT（见 [LICENSE](LICENSE)）。
+
+## 致谢
+
+- 记忆加固 / 遗忘曲线思路：受 Lysmor 项目启发
+- 周期模型思路：参考 AstrBot 社区的经期插件
+- DSH 插件写法：参考 DeepSeek Harness 社区的 dsh-* 插件
+- 以上均为思路参考，仓库中不包含它们的代码
+

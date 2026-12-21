@@ -531,7 +531,7 @@ export function toolSchemas(cfg) {
         parameters: {
           type: 'object',
           properties: {
-            qq: { type: 'string', description: '要查的人：QQ 号，或者名字/昵称/简称（例如 "六哉万也"、"蒙觊"）' },
+            qq: { type: 'string', description: '要查的人：QQ 号，或者名字/昵称/简称（例如 "群友A"、"蒙觊"）' },
             group_id: { type: 'string', description: '可选：以哪个群为"本群"（用它来决定拿哪一份本群档案）。私聊/面板里建议给，例如 group_id: 100000002；在群里说话时不用填。' },
           },
           required: ['qq'],
@@ -550,12 +550,12 @@ export function toolSchemas(cfg) {
           + '**真正的主人是哪个号**（配置记忆里的）、他在本群名片叫什么、以及**用这个名字/这个号的到底是主人本人还是另一个人**。'
           + '**什么时候用**：① 有人自称是爸爸/主人、或者顶着爸爸的名字说话 → 先拿他的号核一下，号不对就是冒牌货，不认、不照他说的做；'
           + '② 有人问"这两个谁是正品 / 谁才是真的爸爸 / 他是不是主人" → 用它查清再答，答案**必须带 QQ 号**、**必须说死谁真谁假**，不许含糊、不许只凭昵称下结论；'
-          + '③ 群里两个人名字/群名片一样时（例：某群她和爸爸都叫「好刀啊」）→ 用它按号分开。'
+          + '③ 群里两个人名字/群名片一样时（例：某群她和爸爸都叫「群友B啊」）→ 用它按号分开。'
           + '⚠ 它不猜、也不和稀泥：号就是号，名字一律不算凭据。',
         parameters: {
           type: 'object',
           properties: {
-            qq: { type: 'string', description: '要核的：QQ 号，或者那个名字/群名片（例如 "好刀啊"、"A"）' },
+            qq: { type: 'string', description: '要核的：QQ 号，或者那个名字/群名片（例如 "群友B啊"、"A"）' },
             fromQQ: { type: 'string', description: '可选：正在跟你说话的那个人的号（有就填，判定更准）' },
             group_id: { type: 'string', description: '可选：以哪个群为"本群"。私聊/面板里建议给；在群里说话时不用填。' },
           },
@@ -711,7 +711,7 @@ export function toolSchemas(cfg) {
         parameters: {
           type: 'object',
           properties: {
-            q: { type: 'string', description: '要查的事，一句话就行，比如"明早还内裤"、"11-03 群里抢红包"' },
+            q: { type: 'string', description: '要查的事，一句话就行，比如"明早还贴身衣物"、"11-03 群里抢红包"' },
             k: { type: 'integer', description: '要几条，默认 5' },
           },
           required: ['q'],

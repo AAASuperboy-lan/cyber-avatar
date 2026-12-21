@@ -38,7 +38,7 @@ const feed = rows.map((r) => {
   return t + ' ' + (r.why || '') + did + (r.say ? '｜说：' + clip(r.say, 40) : '');
 }).join('\n');
 
-const name = WHO === 'xiao' ? '霄（14 岁，学生）' : '溟（虎鲸娘，妻子、妈妈）';
+const name = WHO === 'xiao' ? '霄（20 岁，学生）' : '溟（虎鲸娘，妻子、妈妈）';
 const PROMPT = `下面是${name}今天自己一个人时的心事记录（每一拍她在想什么、做了什么、说了什么）。
 把它整理成 **1~4 条** 记忆条目，交给她以后翻看。
 

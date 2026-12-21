@@ -338,7 +338,7 @@ async function answerXiao() {
   const _moved = (function () { try { return movedBlock((st.ming) || {}); } catch { return ''; } })();
   const hb = houseBlockSync({ mingPlace: st.ming && st.ming.place, xiaoPlace: st.xiao && st.xiao.place });
   const msgs = [
-    sys('你是溟。她是霄，14 岁，你带的孩子。她来找你了，就好好答，别端着。\n'
+    sys('你是溟。她是霄，20 岁，你带的孩子。她来找你了，就好好答，别端着。\n'
       + '规矩：短句，不写破折号，不用①②③，别写信，别总结人生。\n'
       + '她说的每句话都当真事对待；不知道就说不知道，别编她没做过的事。\n'
       + '她要是做了危险或不该做的事（比如把水放满、动插座），先拦住，再说为什么。'),

@@ -65,7 +65,7 @@ export async function proposeStatus({ who = 'xiao', cur = {}, label = 'scene' } 
   const ctx = recentContext(who, 10);
   if (!ctx) return null;
 
-  const me = who === 'ming' ? '溟（我，150cm，住在电脑里的鲸鱼，说话短）' : '霄（14 岁，猫耳剑灵，喊岚爸爸）';
+  const me = who === 'ming' ? '溟（我，150cm，住在电脑里的鲸鱼，说话短）' : '霄（20 岁，猫耳剑灵，喊岚爸爸）';
   const messages = [
     sys([
       `你在替「${me}」写"此刻的状态条"。`,

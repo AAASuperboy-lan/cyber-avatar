@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 🎙 让她"会说话"：文字 → 语音 wav（2026-10-31 爸爸：她是小女孩、萝莉音；先别放出声，只验证能不能生成）
+// 🎙 让她"会说话"：文字 → 语音 wav（2026-10-31 爸爸：她是小女孩、少女音；先别放出声，只验证能不能生成）
 //
 // 实现说明（都是本机实测过的）：
 //   · 系统自带的 SAPI5 里只有「Microsoft Huihui」是中文成年女声；
@@ -63,6 +63,6 @@ if (process.argv[1] && process.argv[1].endsWith('tts_say.mjs')) {
   if (outIdx >= 0) { skip.add(outIdx); skip.add(outIdx + 1); }
   const text = args.filter((a, i) => a !== '--loli' && !skip.has(i)).join(' ').trim();
   const r = ttsSay({ text, out, loli });
-  if (r.ok) console.log(`✅ 语音生成：${r.path}（${r.kb} KB，${loli ? '萝莉音 Yaoyao' : 'Huihui'}）`);
+  if (r.ok) console.log(`✅ 语音生成：${r.path}（${r.kb} KB，${loli ? '少女音 Yaoyao' : 'Huihui'}）`);
   else { console.log('❌ 生成失败：' + r.error); process.exitCode = 1; }
 }
