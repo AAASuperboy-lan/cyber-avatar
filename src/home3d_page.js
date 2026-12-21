@@ -43,7 +43,7 @@ export function home3dHtml() {
   .row button{padding:3px 8px;border-radius:6px;border:1px solid #26313d;background:#131a22;
     color:#9fb0c4;font-size:12px;cursor:pointer}
   .row button.on{background:#17406b;border-color:#2f7ac0;color:#dcf0ff}
-  #mGoOut,#mMusic,#setBar,#taskDock,#xdock,#myBody,#bodyTab,#talkBtn,#schedBtn{display:none !important}
+  #mGoOut,#mMusic,#setBar,#taskDock,#xdock,#myBody,#bodyTab,#talkBtn{display:none !important}
   #bar,#famBar{display:none}
   .menu{position:fixed;bottom:50px;z-index:41;min-width:172px;background:rgba(13,20,28,.97);border:1px solid #26333f;
     border-radius:10px;padding:6px;color:#cfe0f2;font:13px/1.5 "Microsoft YaHei",sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.45)}
@@ -125,16 +125,6 @@ export function home3dHtml() {
   .bookNav button:hover{border-color:#3a6f9e;color:#dceaf8}
   @keyframes flipIn{from{transform:rotateY(-24deg);opacity:.2}to{transform:rotateY(0);opacity:1}}
   .flip{animation:flipIn .22s ease-out}
-  #schedBtn{display:none !important;position:fixed;top:12px;right:86px;z-index:30;padding:6px 12px;border-radius:20px;
-    background:rgba(12,18,26,.78);border:1px solid #26333f;color:#9fb0c4;font:12px/1 "Microsoft YaHei",sans-serif;cursor:pointer}
-  #schedBtn:hover{border-color:#3a6f9e;color:#dceaf8}
-  #schedPanel{position:fixed;right:12px;top:52px;width:min(320px,86vw);max-height:52vh;z-index:31;
-    display:flex;flex-direction:column;background:rgba(10,16,22,.94);border:1px solid #26333f;border-radius:10px;overflow:hidden}
-  #schedPanel.hidden{display:none}
-  #schedHead{display:flex;justify-content:space-between;padding:8px 12px;font:12px "Microsoft YaHei",sans-serif;color:#8fa3b8;border-bottom:1px solid #1b2733}
-  #schedList{overflow:auto;padding:8px 12px;font:13px/1.8 "Microsoft YaHei",sans-serif;color:#cfe0f2}
-  #schedList .t{color:#7c93a8;margin-right:6px}
-  #schedList .d{color:#5d6f80;text-decoration:line-through}
   #famBar{position:fixed;left:12px;top:12px;z-index:30;width:min(268px,72vw);background:rgba(10,16,22,.92);
     border:1px solid #26333f;border-radius:10px;overflow:hidden;font:12px/1.7 "Microsoft YaHei",sans-serif}
   #famHead{display:flex;justify-content:space-between;padding:6px 10px;color:#8fa3b8;border-bottom:1px solid #1b2733}
@@ -143,10 +133,6 @@ export function home3dHtml() {
   #famActs{display:flex;gap:6px;padding:6px 10px;border-top:1px solid #1b2733}
   #famActs button{flex:1;padding:5px;border-radius:6px;border:1px solid #2b3a47;background:#131a22;color:#9fb0c4;font:11px "Microsoft YaHei";cursor:pointer}
   #famActs button:hover{border-color:#3a6f9e;color:#dceaf8}
-  #famSchedHead{padding:4px 10px 0;color:#6f8296;font-size:11px;border-top:1px solid #1b2733}
-  #famSched{padding:2px 10px 8px;color:#cfe0f2}
-  #famSched .t{color:#7c93a8;margin-right:6px}
-  #famSched .d{color:#5d6f80;text-decoration:line-through}
   #famList .row{padding:3px 0;border-bottom:1px dashed #1b2733}
   #famList .row:last-child{border-bottom:0}
   #famList .who{font-weight:600;margin-right:6px}
@@ -158,7 +144,7 @@ export function home3dHtml() {
   #famList .body{color:#6f8296;font-size:11px}
   #famList .mine{cursor:pointer}
   #famBar.hidden #famList,#famBar.hidden #famEdit{display:none}
-  #famBar.collapsed #famList,#famBar.collapsed #famSched,#famBar.collapsed #famSchedHead,
+  #famBar.collapsed #famList,
   #famBar.collapsed #famActs{display:none}
   #famBar.collapsed{width:auto}
   #famEdit{padding:6px 10px;border-top:1px solid #1b2733;display:flex;flex-direction:column;gap:6px}
@@ -284,10 +270,10 @@ export function home3dHtml() {
 <canvas id="cv"></canvas>
 <div id="hud"><b>家</b><br><span id="sub"></span></div>
 <div id="gyroTip"></div>
+<button id="mGyro" style="display:none">🧭 陀螺仪</button>
 <div id="top">
   <button id="mDoll" class="on">看全屋</button><button id="mWalk">走进屋</button>
   <button id="mSet">⚙ 设置</button><button id="mFunc">🧰 功能</button>
-  <button id="mGyro" style="display:none">🧭 陀螺仪</button>
   <button id="mGoOut" style="display:none">出门了</button>
   <button id="mMusic" style="display:none">🎵 音乐</button>
 </div>
@@ -304,7 +290,7 @@ export function home3dHtml() {
   <div class="mi" data-act="chat">💬 说话（群聊 / 母亲 / 女儿）</div>
   <div class="mi" data-act="task">📋 派活</div>
   <div class="mi" data-act="fam">👪 家人状态</div>
-  <div class="mi" data-act="sched">🗓 日程</div>
+  <div class="mi" id="miGyro" data-act="gyro">🧭 陀螺仪视角</div>
 </div>
 <div id="setBar"><button id="setToggle">⚙ 设置</button></div>
 <div id="settings" class="hidden">
@@ -334,8 +320,6 @@ export function home3dHtml() {
   <div id="famHead">家里 · 状态<span id="famToggle">收起</span></div>
   <div id="famList"></div>
   <div id="famActs"><button id="famMineBtn">我的身体</button></div>
-  <div id="famSchedHead">今天的安排</div>
-  <div id="famSched"></div>
   <div id="famEdit" class="hidden">
     <input id="famMood" placeholder="心情">
     <input id="famWord" placeholder="在做什么">
@@ -357,11 +341,6 @@ export function home3dHtml() {
   <div id="xchatRow"><input id="xchatInput" placeholder="跟她们说点什么…"><button id="xchatSend">说</button></div>
 </div>
 <div id="talkBtn">说话</div>
-<div id="schedBtn">日程</div>
-<div id="schedPanel" class="hidden">
-  <div id="schedHead"><span id="schedWho">女儿</span><span id="schedClose">收起 ✕</span></div>
-  <div id="schedList"></div>
-</div>
 <div id="talkPanel" class="hidden">
   <div id="talkHead"><span id="talkTitle">家里的对话</span><span id="talkClose">收起 ✕</span></div>
   <div id="talkList"></div>
@@ -4608,9 +4587,6 @@ export function home3dHtml() {
 
   (function wireTalk() {
     var btn = el('talkBtn'), panel = el('talkPanel'), close = el('talkClose'), send = el('talkSend'), inp = el('talkInput');
-    var sb = el('schedBtn'), sp = el('schedPanel'), sc = el('schedClose');
-    if (sb && sp) sb.onclick = function () { sp.classList.toggle('hidden'); if (!sp.classList.contains('hidden')) loadSched(); };
-    if (sc && sp) sc.onclick = function () { sp.classList.add('hidden'); };
 
     if (btn && panel) btn.onclick = function () {
       if (!canTalkNow()) {
@@ -4733,23 +4709,6 @@ export function home3dHtml() {
     box.appendChild(famLine('ming', STATUS.ming, '母亲', '#ff9ec4'));
     box.appendChild(famLine('xiao', STATUS.xiao, '女儿', '#9ecbff'));
   }
-  function renderFamSched(items) {
-    var box = el('famSched');
-    if (!box) return;
-    box.textContent = '';
-    var list = items || [];
-    if (!list.length) { box.textContent = '（今天没有安排）'; return; }
-    list.forEach(function (it) {
-      var d = document.createElement('div');
-      var t = document.createElement('span'); t.className = 't'; t.textContent = it.at || '—';
-      d.appendChild(t);
-      var s2 = document.createElement('span'); s2.textContent = it.text;
-      if (it.done) s2.className = 'd';
-      d.appendChild(s2);
-      box.appendChild(d);
-    });
-  }
-
   function renderFamBody() {
     ['dad', 'ming', 'xiao'].forEach(function (who) {
       fetch('/api/body?who=' + who).then(function (r) { return r.json(); }).then(function (j) {
@@ -4828,7 +4787,6 @@ export function home3dHtml() {
   } catch (e) {}
 
   wireFam();
-  try { loadSched(); } catch (e) {}
   try { renderFamBody(); renderFamHeart(); setInterval(renderFamBody, 6000); setInterval(renderFamHeart, 6000); } catch (e) {}
   try { renameRoomLabels(); setInterval(renameRoomLabels, 3000); } catch (e) {}
 
@@ -5085,11 +5043,11 @@ export function home3dHtml() {
         try { pinC = new URLSearchParams(location.search).get('pin') || ''; } catch (e) { }
         window.open('/cursor' + (pinC ? '?pin=' + encodeURIComponent(pinC) : ''), '_blank');
       }
+      else if (a === 'gyro') { t = el('mGyro'); if (t) t.click(); }
       else if (a === 'music') { t = el('mMusic'); if (t) t.click(); }
       else if (a === 'chat') { t = el('xdock'); if (t) t.click(); }
       else if (a === 'task') { t = el('taskDock'); if (t) t.click(); }
       else if (a === 'body') { t = el('bodyTab'); if (t) t.click(); }
-      else if (a === 'sched') { t = el('schedBtn'); if (t) t.click(); }
       closeMenus();
     }
     var items = document.querySelectorAll('.menu .mi');
@@ -5105,10 +5063,8 @@ export function home3dHtml() {
   //   把手机竖起来、像举着相机一样转：左右转头 = 视角左右转；俯仰 = 抬头/低头（只在“走进屋”里）。
   //   浏览器只允许 HTTPS 页面读取方向传感器，http 打不开时给一个 https://<host>:8443 的链接。
   (function initGyro() {
-    var btn = el('mGyro'), tipEl = el('gyroTip');
+    var btn = el('mGyro'), tipEl = el('gyroTip'), mi = el('miGyro');
     if (!btn) return;
-    var touchy = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0 || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '');
-    if (touchy) btn.style.display = '';
     var has = ('DeviceOrientationEvent' in window);
     var G = { on: false, listening: false, got: false, base: null, baseMode: '', baseYaw: 0, basePitch: 0, wait: 0, fs: false };
     function say(html) { if (!tipEl) return; tipEl.innerHTML = html || ''; tipEl.style.display = html ? 'block' : 'none'; }
@@ -5154,14 +5110,15 @@ export function home3dHtml() {
       }, 1800);
     }
     function start() {
-      // 先查安全上下文：http 页面里有的浏览器连 DeviceOrientationEvent 都不暴露
-      if (location.protocol !== 'https:' || !window.isSecureContext) {
+      // 先查安全上下文：手机走局域网 http 时 isSecureContext=false（就算页面是 localhost/127.0.0.1，Chrome 也算安全）
+      if (!window.isSecureContext) {
         say('陀螺仪只在 HTTPS 页面能用。 <a href="' + httpsUrl() + '" style="color:#7fb3e0">点这里用安全地址打开</a>（证书提示点“高级 → 继续前往”）');
         return;
       }
       if (!has) { say('这个浏览器没有陀螺仪接口'); return; }
       G.on = true; G.got = false; G.base = null; G.baseMode = ''; G.wait = 0;
       btn.classList.add('on');
+      if (mi) mi.textContent = '🧭 陀螺仪视角（开）';
       try { var xc = el('xchat'); if (xc) xc.classList.add('hidden'); } catch (e) {}   // VR 时先收起聊天面板
       say('陀螺仪：开 · 把手机竖起来，像举着相机一样转（再按一次关）');
       try {
@@ -5175,12 +5132,13 @@ export function home3dHtml() {
       if (D && typeof D.requestPermission === 'function') {
         D.requestPermission().then(function (r) {
           if (r === 'granted') attach();
-          else { G.on = false; btn.classList.remove('on'); say('陀螺仪权限被拒绝了'); }
-        }).catch(function () { G.on = false; btn.classList.remove('on'); say('陀螺仪权限请求失败'); });
+          else { G.on = false; btn.classList.remove('on'); if (mi) mi.textContent = '🧭 陀螺仪视角'; say('陀螺仪权限被拒绝了'); }
+        }).catch(function () { G.on = false; btn.classList.remove('on'); if (mi) mi.textContent = '🧭 陀螺仪视角'; say('陀螺仪权限请求失败'); });
       } else attach();
     }
     function stop() {
       G.on = false; btn.classList.remove('on');
+      if (mi) mi.textContent = '🧭 陀螺仪视角';
       if (G.listening) { window.removeEventListener('deviceorientation', onOrient, true); G.listening = false; }
       if (G.wait) { clearTimeout(G.wait); G.wait = 0; }
       say('');
