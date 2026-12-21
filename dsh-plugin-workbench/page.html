@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工作台</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: #0e1116; color: #dbe3ec; font: 13px/1.6 "Microsoft YaHei", system-ui, sans-serif; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #1f2833; flex: none; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; white-space: nowrap; }
+  .tabs { display: flex; gap: 4px; }
+  .tab { padding: 4px 12px; border-radius: 999px; border: 1px solid #2a3642; background: transparent; color: #9fb0c4; cursor: pointer; font: inherit; }
+  .tab.on { background: #17406b; border-color: #2f7ac0; color: #dcf0ff; }
+  .grow { flex: 1; }
+  .muted { color: #7f8b99; font-size: 12px; }
+  button.mini { padding: 2px 9px; border-radius: 999px; border: 1px solid #2a3642; background: transparent; color: #9fb0c4; cursor: pointer; font: inherit; font-size: 12px; }
+  button.mini:hover { border-color: #3a6f9e; color: #dceaf8; }
+  main { flex: 1; min-height: 0; overflow: auto; padding: 14px 16px 28px; }
+  .pane { display: none; max-width: 980px; margin: 0 auto; }
+  .pane.on { display: block; }
+  .card { border: 1px solid #1f2833; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: #121820; }
+  .card .title { color: #e8eef6; font-weight: 600; }
+  .card .meta { color: #7f8b99; font-size: 12px; margin-top: 2px; word-break: break-all; }
+  .card .body { margin-top: 8px; color: #c8d4e2; white-space: pre-wrap; word-break: break-word; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row.wrap { flex-wrap: wrap; }
+  input, textarea { background: #0b1017; border: 1px solid #223040; color: #dbe3ec; border-radius: 8px; padding: 7px 9px; font: inherit; outline: none; }
+  input:focus, textarea:focus { border-color: #3a6f9e; }
+  input[type="search"] { flex: 1; min-width: 160px; }
+  textarea { width: 100%; resize: vertical; }
+  .form { display: grid; grid-template-columns: 120px 1fr auto; gap: 6px; margin: 12px 0; }
+  .form input { width: 100%; }
+  .form2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+  .btn { padding: 6px 12px; border-radius: 8px; border: 1px solid #2f7ac0; background: #17406b; color: #dcf0ff; cursor: pointer; font: inherit; }
+  .btn.ghost { border-color: #2a3642; background: transparent; color: #9fb0c4; }
+  .btn:hover { filter: brightness(1.15); }
+  .tag { display: inline-block; padding: 0 7px; border-radius: 999px; border: 1px solid #2a3642; color: #8fa3b8; font-size: 11px; margin-right: 5px; }
+  a { color: #6ea8e6; }
+  pre { white-space: pre-wrap; word-break: break-word; background: #0b1017; border: 1px solid #1f2833; border-radius: 10px; padding: 12px; margin: 10px 0; max-height: none; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #17406b; color: #dcf0ff; border: 1px solid #2f7ac0; border-radius: 999px; padding: 6px 16px; font-size: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧰 工作台</h1>
+  <nav class="tabs">
+    <button class="tab on" data-tab="sessions">会话</button>
+    <button class="tab" data-tab="shared">共享</button>
+    <button class="tab" data-tab="handoffs">交接</button>
+    <button class="tab" data-tab="memory">记忆</button>
+    <button class="tab" data-tab="persona">人格</button>
+    <button class="tab" data-tab="starmap">星图</button>
+  </nav>
+  <span class="grow"></span>
+  <button class="mini" id="refresh">刷新</button>
+</header>
+<main>
+  <section class="pane on" id="p-sessions">
+    <div class="row wrap">
+      <input id="q" type="search" placeholder="搜会话标题 / 目录">
+      <span class="muted" id="sessCount"></span>
+    </div>
+    <div id="sessList"></div>
+  </section>
+
+  <section class="pane" id="p-shared">
+    <div id="sharedList"></div>
+    <div class="form">
+      <input id="shLabel" placeholder="名字（如 仓库 / 文档）">
+      <input id="shValue" placeholder="内容（链接或一句话）">
+      <button class="btn" id="shAdd">记一笔</button>
+    </div>
+  </section>
+
+  <section class="pane" id="p-handoffs">
+    <div id="handoffList"></div>
+    <div id="handoffView"></div>
+  </section>
+
+  <section class="pane" id="p-memory">
+    <div class="row wrap">
+      <input id="mq" type="search" placeholder="搜记忆（两块一起搜）">
+      <button class="mini" id="mSearch">搜</button>
+    </div>
+    <div class="muted" style="margin:12px 0 6px">共享记忆 · DSH 会话一起写的（回填的旧会话也在里面）</div>
+    <div class="form2">
+      <textarea id="mText" rows="2" placeholder="往共享记忆里记一条"></textarea>
+      <div class="row">
+        <input id="mSource" placeholder="来源（可空）" style="flex:1">
+        <button class="btn" id="mAdd">记住</button>
+      </div>
+    </div>
+    <div id="memList"></div>
+    <div class="muted" style="margin:18px 0 6px">家里的记忆 · cyber-avatar data/mem（只读，搜的时候一起搜）</div>
+    <div id="houseList"></div>
+  </section>
+
+  <section class="pane" id="p-persona">
+    <p class="muted">这是所有 DSH 会话共用的人格设定文本，已经自动拼进每个会话的系统提示词；改完保存，从下一轮生效。</p>
+    <textarea id="personaText" rows="10"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="personaSave">保存</button>
+      <button class="btn ghost" id="personaCopy">复制</button>
+    </div>
+  </section>
+
+  <section class="pane" id="p-starmap">
+    <div class="pane" style="display:block;max-width:none;margin:0">
+      <iframe id="starFrame" title="记忆星图" style="width:100%;height:calc(100vh - 130px);border:0;border-radius:10px;background:#04060b"></iframe>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const api = async (url, opts) => {
+    const r = await fetch(url, Object.assign({ cache: 'no-store' }, opts || {}));
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    return j;
+  };
+  const post = (url, body) => api(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const el = (tag, cls, text) => { const d = document.createElement(tag); if (cls) d.className = cls; if (text != null) d.textContent = text; return d; };
+  let toastTimer = 0;
+  const toast = (t) => { const d = $('toast'); d.textContent = t; d.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => d.classList.remove('on'), 1600); };
+  const fmtT = (ms) => { if (!ms) return ''; const d = new Date(ms); const p = (n) => String(n).padStart(2, '0'); return (d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+  const fmtSize = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
+
+  document.querySelectorAll('.tab').forEach((b) => b.onclick = () => {
+    document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('on', p.id === 'p-' + b.dataset.tab));
+    if (b.dataset.tab === 'sessions') loadSessions();
+    if (b.dataset.tab === 'shared') loadShared();
+    if (b.dataset.tab === 'handoffs') loadHandoffs();
+    if (b.dataset.tab === 'memory') loadMemory();
+    if (b.dataset.tab === 'persona') loadPersona();
+    if (b.dataset.tab === 'starmap') loadStarmap();
+  });
+  $('refresh').onclick = () => { const t = document.querySelector('.tab.on'); if (t) t.onclick(); };
+
+  let sessions = [];
+  let showSess = null;
+  function renderSessions() {
+    const q = ($('q').value || '').trim().toLowerCase();
+    const list = sessions.filter((s) => !q || ((s.title + ' ' + s.cwd + ' ' + s.workspace).toLowerCase().includes(q)));
+    $('sessCount').textContent = list.length + ' / ' + sessions.length + ' 个会话';
+    const box = $('sessList'); box.textContent = '';
+    for (const s of list) {
+      const c = el('div', 'card');
+      c.appendChild(el('div', 'title', s.title || '(无标题)'));
+      const m = el('div', 'meta');
+      m.textContent = fmtT(s.lastAt) + ' · ' + (s.cwd || s.workspace) + ' · ' + fmtSize(s.size);
+      c.appendChild(m);
+      const row = el('div', 'row wrap'); row.style.marginTop = '6px';
+      const b1 = el('button', 'mini', '展开摘要'); b1.onclick = () => { showSess = showSess === s.id ? null : s.id; renderSessions(); };
+      row.appendChild(b1);
+      const b2 = el('button', 'mini', '复制会话 id'); b2.onclick = () => { navigator.clipboard.writeText(s.id).then(() => toast('已复制 ' + s.id)); };
+      row.appendChild(b2);
+      c.appendChild(row);
+      if (showSess === s.id) {
+        const bd = el('div', 'body');
+        bd.textContent = '会话 id：' + s.id + '\n工作区：' + s.cwd + '\n' + (s.firstUser ? ('开头一句：' + s.firstUser) : '（没有取到用户消息）') + '\n（原始记录只在本机，不进共享板）';
+        c.appendChild(bd);
+      }
+      box.appendChild(c);
+    }
+    if (!list.length) box.appendChild(el('p', 'muted', '没有会话'));
+  }
+  async function loadSessions() { try { const j = await api('/workbench/api/sessions'); sessions = j.sessions || []; renderSessions(); } catch (e) { $('sessList').textContent = '读取出错：' + e.message; } }
+  $('q').oninput = renderSessions;
+
+  async function loadShared() {
+    try {
+      const j = await api('/workbench/api/shared');
+      const box = $('sharedList'); box.textContent = '';
+      for (const it of (j.items || [])) {
+        const c = el('div', 'card');
+        const r = el('div', 'row');
+        r.appendChild(el('span', 'title', it.label || it.id));
+        r.appendChild(el('span', 'grow'));
+        const del = el('button', 'mini', '删'); del.onclick = async () => { await post('/workbench/api/shared', { action: 'remove', id: it.id }); loadShared(); };
+        r.appendChild(del);
+        c.appendChild(r);
+        const v = el('div', 'body'); v.textContent = it.value || ''; c.appendChild(v);
+        if (it.note) c.appendChild(el('div', 'meta', it.note));
+        box.appendChild(c);
+      }
+      if (!(j.items || []).length) box.appendChild(el('p', 'muted', '共享板是空的'));
+    } catch (e) { $('sharedList').textContent = '出错：' + e.message; }
+  }
+  $('shAdd').onclick = async () => {
+    const label = $('shLabel').value.trim(), value = $('shValue').value.trim();
+    if (!label || !value) return toast('名字和内容都填一下');
+    await post('/workbench/api/shared', { label, value });
+    $('shLabel').value = ''; $('shValue').value = ''; loadShared();
+  };
+
+  async function loadHandoffs() {
+    try {
+      const j = await api('/workbench/api/handoffs');
+      const box = $('handoffList'); box.textContent = '';
+      for (const d of (j.docs || [])) {
+        const c = el('div', 'card');
+        c.appendChild(el('div', 'title', d.title));
+        c.appendChild(el('div', 'meta', d.name + ' · ' + fmtT(d.mtime) + ' · ' + fmtSize(d.size)));
+        const read = el('button', 'mini', '读'); read.style.marginTop = '6px';
+        read.onclick = async () => {
+          const r = await api('/workbench/api/handoff?name=' + encodeURIComponent(d.name));
+          const view = $('handoffView'); view.textContent = '';
+          const bar = el('div', 'row'); bar.style.margin = '10px 0 0';
+          const cp = el('button', 'mini', '复制全文'); cp.onclick = () => navigator.clipboard.writeText(r.content).then(() => toast('已复制，可粘到输入框'));
+          bar.appendChild(cp);
+          view.appendChild(bar);
+          view.appendChild(el('pre', '', r.content));
+          view.scrollIntoView({ block: 'start' });
+        };
+        c.appendChild(read);
+        box.appendChild(c);
+      }
+      if (!(j.docs || []).length) box.appendChild(el('p', 'muted', 'data/docs 里还没有交接文档'));
+    } catch (e) { $('handoffList').textContent = '出错：' + e.message; }
+  }
+
+  async function loadMemory() {
+    try {
+      const q = $('mq').value.trim();
+      const j = await api('/workbench/api/memory?limit=300' + (q ? '&q=' + encodeURIComponent(q) : ''));
+      const box = $('memList'); box.textContent = '';
+      for (const it of (j.items || []).slice().reverse()) {
+        const c = el('div', 'card');
+        c.appendChild(el('div', 'body', it.text));
+        const r = el('div', 'row'); r.style.marginTop = '4px';
+        r.appendChild(el('span', 'meta', fmtT(it.at) + (it.source ? ' · ' + it.source : '')));
+        r.appendChild(el('span', 'grow'));
+        const del = el('button', 'mini', '删'); del.onclick = async () => { await post('/workbench/api/memory', { action: 'remove', at: it.at }); loadMemory(); };
+        r.appendChild(del);
+        c.appendChild(r);
+        box.appendChild(c);
+      }
+      if (!(j.items || []).length) box.appendChild(el('p', 'muted', '还没有记忆条目'));
+      const hbox = $('houseList'); hbox.textContent = '';
+      for (const it of (j.household || [])) {
+        const c = el('div', 'card');
+        c.appendChild(el('div', 'body', it.gist));
+        c.appendChild(el('div', 'meta', (it.day || '') + ' · ' + (it.kind || '') + (it.where ? ' · ' + it.where : '')));
+        hbox.appendChild(c);
+      }
+      if (!(j.household || []).length) hbox.appendChild(el('p', 'muted', '家里记忆里没有匹配的'));
+    } catch (e) { $('memList').textContent = '出错：' + e.message; }
+  }
+  $('mSearch').onclick = loadMemory;
+  $('mq').onkeydown = (e) => { if (e.key === 'Enter') loadMemory(); };
+  $('mAdd').onclick = async () => {
+    const text = $('mText').value.trim(); if (!text) return toast('写一句再记');
+    await post('/workbench/api/memory', { text, source: $('mSource').value.trim() });
+    $('mText').value = ''; loadMemory();
+  };
+
+  let personaText = '';
+  async function loadPersona() { try { const j = await api('/workbench/api/persona'); personaText = j.text || ''; $('personaText').value = personaText; } catch (e) { toast(e.message); } }
+  let starLoaded = false;
+  async function loadStarmap() {
+    if (starLoaded) return;
+    try { const j = await api('/workbench/api/starurl'); $('starFrame').src = j.url; starLoaded = true; } catch (e) { toast(e.message); }
+  }
+  $('personaSave').onclick = async () => { await post('/workbench/api/persona', { text: $('personaText').value }); toast('已保存'); };
+  $('personaCopy').onclick = () => navigator.clipboard.writeText($('personaText').value).then(() => toast('已复制人格文本'));
+
+  loadSessions(); loadShared(); loadPersona();
+  setInterval(() => { if (document.querySelector('.tab.on').dataset.tab === 'sessions') loadSessions(); }, 15000);
+})();
+</script>
+</body>
+</html>

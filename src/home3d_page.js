@@ -298,7 +298,6 @@ export function home3dHtml() {
   <div class="mi" data-act="chat">💬 说话（群聊 / 母亲 / 女儿）</div>
   <div class="mi" data-act="task">📋 派活</div>
   <div class="mi" data-act="fam">👪 家人状态</div>
-  <div class="mi" data-act="body">🫀 身体</div>
   <div class="mi" data-act="sched">🗓 日程</div>
 </div>
 <div id="setBar"><button id="setToggle">⚙ 设置</button></div>
@@ -328,7 +327,7 @@ export function home3dHtml() {
 <div id="famBar" class="collapsed">
   <div id="famHead">家里 · 状态<span id="famToggle">收起</span></div>
   <div id="famList"></div>
-  <div id="famActs"><button id="famBodyBtn">身体详情</button><button id="famMineBtn">我的身体</button></div>
+  <div id="famActs"><button id="famMineBtn">我的身体</button></div>
   <div id="famSchedHead">今天的安排</div>
   <div id="famSched"></div>
   <div id="famEdit" class="hidden">
@@ -361,12 +360,6 @@ export function home3dHtml() {
   <div id="talkHead"><span id="talkTitle">家里的对话</span><span id="talkClose">收起 ✕</span></div>
   <div id="talkList"></div>
   <div id="talkRow"><input id="talkInput" placeholder="说点什么…"><button id="talkSend">说</button></div>
-</div>
-<div id="bodyTab"><span class="bd"></span>身体</div>
-<div id="bodyPanel" class="hidden">
-  <div class="bpHead"><span>身体</span><span id="bodyClose">收起 ✕</span></div>
-  <div class="bpCard" id="bpXiao"></div>
-  <div class="bpCard" id="bpDad"></div>
 </div>
 <div id="bodyToast"></div>
 <div id="privVeil"></div>
@@ -4115,7 +4108,7 @@ export function home3dHtml() {
         });
       }
       buildBar();
-      try { renderFam(); renderFamBody(); renameRoomLabels(); } catch (e) {}
+      try { renderFam(); renderFamBody(); renderFamHeart(); renameRoomLabels(); } catch (e) {}
       if (mode !== 'walk') {
         sub.textContent = '女儿 ' + (j.xiao && j.xiao.place) + ' · ' + ((j.xiao && j.xiao.word) || '') +
           '　我 ' + (j.ming && j.ming.place) + '　父亲 ' + (j.dad && j.dad.place);
@@ -4505,6 +4498,14 @@ export function home3dHtml() {
     bd.id = 'famBody_' + who;
     bd.textContent = '身体：—';
     d.appendChild(bd);
+    // 💗 2026-12-21：九维心境（只有她俩有）
+    if (who === 'ming' || who === 'xiao') {
+      var hd = document.createElement('div');
+      hd.className = 'body';
+      hd.id = 'famHeart_' + who;
+      hd.textContent = '心境：—';
+      d.appendChild(hd);
+    }
     return d;
   }
   function renderFam() {
@@ -4566,6 +4567,20 @@ export function home3dHtml() {
     });
   }
 
+  function renderFamHeart() {
+    fetch('/api/emotion').then(function (r) { return r.json(); }).then(function (j) {
+      ['ming', 'xiao'].forEach(function (who) {
+        var box = el('famHeart_' + who), e = j && j[who];
+        if (!box || !e) return;
+        var dim = e.dims || {};
+        var names = who === 'ming'
+          ? [['attachment', '依恋'], ['curiosity', '好奇'], ['reflection', '反刍'], ['duty', '责任'], ['social', '社交'], ['fatigue', '疲惫'], ['intimacy', '亲密'], ['stress', '压力'], ['joy', '喜悦']]
+          : [['attachment', '依恋'], ['curiosity', '好奇'], ['reflection', '反刍'], ['duty', '责任'], ['social', '社交'], ['fatigue', '疲惫'], ['security', '安心'], ['stress', '压力'], ['joy', '喜悦']];
+        box.textContent = '心境：' + (e.stateLabel || '—') + '｜' + names.map(function (x) { return x[1] + Math.round(Number(dim[x[0]]) || 0); }).join(' ') + (e.doubt >= 20 ? '｜怀疑 ' + e.doubt : '');
+      });
+    }).catch(function () {});
+  }
+
   function wireFam() {
     var tg = el('famToggle'), bar = el('famBar'), save = el('famSave');
     if (tg && bar) tg.onclick = function () {
@@ -4614,7 +4629,7 @@ export function home3dHtml() {
 
   wireFam();
   try { loadSched(); } catch (e) {}
-  try { renderFamBody(); setInterval(renderFamBody, 6000); } catch (e) {}
+  try { renderFamBody(); renderFamHeart(); setInterval(renderFamBody, 6000); setInterval(renderFamHeart, 6000); } catch (e) {}
   try { renameRoomLabels(); setInterval(renameRoomLabels, 3000); } catch (e) {}
 
   // 调试：?openscreen=pc 直接开那块屏（查排版用）

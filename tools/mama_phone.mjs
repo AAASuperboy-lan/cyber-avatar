@@ -289,6 +289,7 @@ function authed(req, url) {
     if (fromLocal && /^\/api\/(body|house)(\/|$)/.test(url.pathname)) return true;
     if (fromLocal && /^\/api\/music(\/|$)/.test(url.pathname)) return true;
     if (fromLocal && /^\/api\/storage(\/|$)/.test(url.pathname)) return true;
+    if (fromLocal && /^\/api\/emotion(\/|$)/.test(url.pathname)) return true;
     if (/^\/music\/song\//.test(url.pathname)) return true;
   } catch { /* ignore */ }
   const q = url.searchParams.get('pin');
@@ -911,6 +912,17 @@ const server = http.createServer(async (req, res) => {
         log: (body.log || []).slice(-8),
       });
     } catch (e) { return json(res, 500, { ok: false, error: e.message }); }
+  }
+
+  // 💗 九维心境（2026-12-21）
+  if (u === '/api/emotion' && req.method === 'GET') {
+    try {
+      const e = await import('../src/emotion.js');
+      const all = e.heartAll();
+      const w0 = String(url.searchParams.get('who') || '');
+      if (w0 === 'ming' || w0 === 'xiao') return json(res, 200, { ok: true, ...all[w0] });
+      return json(res, 200, { ok: true, ...all });
+    } catch (e2) { return json(res, 500, { ok: false, error: e2.message }); }
   }
 
   // 🫀 手动调身体（0~100 传百分比；也认 drink/eat/toilet/shower）

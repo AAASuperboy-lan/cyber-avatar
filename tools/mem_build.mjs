@@ -231,6 +231,27 @@ let mindN = 0;
   }
 }
 
+// ⑤ DSH 工作台的共享记忆 → 事件（kind='dsh'）
+//    .dsh/workbench/memory.jsonl 是 DSH 会话（含旧会话回填）写的；并进家里这一套，星图和召回都看得到
+let dshN = 0;
+{
+  const wb = join(process.env.USERPROFILE || ROOT, '.dsh', 'workbench', 'memory.jsonl');
+  if (existsSync(wb)) {
+    for (const r of readJsonl(wb)) {
+      if (!r || !r.text) continue;
+      const t = Number(r.at) || Date.now();
+      const day = dayOf(t);
+      events.push({
+        id: 'w-' + (dshN + 1) + '-' + day,
+        t, day, kind: 'dsh', where: 'DSH 工作台', who: [], topic: [],
+        gist: clip(String(r.text), 220), raw: ['.dsh/workbench/memory.jsonl'],
+        imp: 0.6, n: 1,
+      });
+      dshN++;
+    }
+  }
+}
+
 // ---------- 封存 ----------
 let sealed = 0;
 for (const e of events) {

@@ -15,6 +15,7 @@ import { syncActions } from '../src/action_sync.js';           // 🎭 括号里
 import { applyGearFromText } from '../src/gear_from_text.js';   // 👗 说话里提到换衣服就真换
 import { recallBlock } from '../src/starmap_recall.js';          // 🗂 分层召回（人 / 生活 / 私聊）
 import { musicLine } from '../src/music.js';                      // 🎵 她的 MP3
+import { hear, heartLine } from '../src/emotion.js';               // 💗 九维心境
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const B = 'http://127.0.0.1:8098';
@@ -134,6 +135,8 @@ function contextFor(who) {
   try { if (st.dad && st.dad.word) parts.push((who === 'xiao' ? '【爸爸现在】' : '【父亲现在】') + st.dad.word); } catch (e) { }
   // 🎵 2026-12-20：耳机里在放什么（女儿说一首循环好久没换了）
   try { const ml = String(musicLine(who) || ''); if (ml) parts.push(ml); } catch (e) { }
+  // 💗 2026-12-21：九维心境（自己的那份）
+  try { const hl = heartLine(who); if (hl) parts.push(hl); } catch (e) { }
   return { parts, st, me };
 }
 
@@ -318,6 +321,15 @@ async function handle(which) {
     try { verdict = await shouldReply(last, rows); } catch { verdict = { ming: 1, xiao: 0 }; }
     log('群聊判断：我 ' + verdict.ming + ' ｜女儿 ' + verdict.xiao + '（' + verdict.why + '）');
     if (!verdict.ming && !verdict.xiao) { setMark(which, Number(last.t)); return; }
+  }
+  // 💗 2026-12-21：父亲说的话先落到她俩的九维心境里（谁回谁听；三条线都算）
+  if (last.from === 'dad') {
+    const txt0 = String(last.text || '');
+    const at0 = Number(last.t) || Date.now();
+    try {
+      if (which === 'mama' || (which === 'house' && verdict.ming > 0)) hear('ming', txt0, { at: at0 });
+      if (which === 'dm' || (which === 'house' && verdict.xiao > 0)) hear('xiao', txt0, { at: at0 });
+    } catch (e) { log('心境没听见：' + e.message); }
   }
   try {
     const ming = (which === 'dm' || verdict.ming === 0) ? '' : await mingReply(which, last);

@@ -1,4 +1,4 @@
-﻿// ⭐ 星图页面 v2：3D + 遗忘曲线（亮度/大小随时间衰减）+ 重要性分层
+// ⭐ 星图页面 v2：3D + 遗忘曲线（亮度/大小随时间衰减）+ 重要性分层
 // 纯 canvas 3D，零依赖、不联网、不引 CDN
 export function starmapHtml() {
   return `<!doctype html><html lang="zh-CN"><head>
@@ -46,6 +46,7 @@ export function starmapHtml() {
   <span data-kind="chat_session"><i class="dot" style="background:#ff9ec4"></i>私聊一场</span>
   <span data-kind="mind"><i class="dot" style="background:#ffd479"></i>心事</span>
   <span data-kind="dream"><i class="dot" style="background:#9ecbff"></i>梦</span>
+  <span data-kind="dsh"><i class="dot" style="background:#a6e22e"></i>DSH 会话</span>
 </div>
 <script>
 const cv = document.getElementById('cv');
@@ -80,6 +81,7 @@ const COLOR = {
   bili: '#ffb454',   // 🪐 B 站看过的：行星色（暖橙）
   // 🩹 2026-12-20：事件层的 kind 以前没配色，全落成灰蓝 —— 图例上的颜色根本对不上
   group_day: '#8ec5ff', chat_session: '#ff9ec4', mind: '#ffd479', dream: '#9ecbff',
+  dsh: '#a6e22e',   // 🧰 DSH 工作台写进来的（2026-12-21）
 };
 
 function resize() {

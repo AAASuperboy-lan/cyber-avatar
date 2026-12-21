@@ -21,6 +21,7 @@ import { readAway } from '../src/away.js';
 import { musicLine, currentTrack, nextTrack } from '../src/music.js';   // 🎵 她的 MP3
 import { listTodos } from '../src/shelf_books.js';                      // 📋 手上有活
 import { cycleFeel } from '../src/body.js';                            // 🌙 周期里的感觉
+import { heartLine } from '../src/emotion.js';                         // 💗 九维心境
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (name, dflt) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : dflt; };
@@ -126,6 +127,7 @@ function perceive() {
       (isAsleep(WHO) ? '【我在睡】现在睡着了，不用做什么，也不用说话' : ''),
       (function () { try { return musicLine(WHO); } catch { return ''; } })(),
       (function () { try { return cycleFeel(WHO); } catch { return ''; } })(),
+      (function () { try { return heartLine(WHO); } catch { return ''; } })(),
       (function () {
         try {
           const open = listTodos(WHO).filter((x) => !x.done).slice(0, 3);

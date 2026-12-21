@@ -1,0 +1,5 @@
+- insert:
+    - id: workbench
+      name: 'dsh-plugin-workbench'
+    - id: workbench-client
+      name: 'dsh-plugin-workbench/client'

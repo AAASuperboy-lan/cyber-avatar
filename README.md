@@ -12,6 +12,8 @@
 🧠 记忆      记忆星图（重要度衰减 + 被想起就加固）+ 生活层（每天的日报/日记）
              召回按"问的是人 / 事 / 私聊"分层查，群里不召回私聊
 🧥 状态      位置、心情、体力、身体（渴/饿/憋/疲劳/干净）、衣着六个槽位
+💗 心境      九维（依恋/好奇/反刍/责任/社交/疲惫/亲密|安心/压力/喜悦）+ 五档 + 怀疑，
+             每条消息推动、45 分钟回落、耦合、热度折扣、每日上限
 📅 作息      到点睡、到点醒、小睡、睡眠债；日程和任务
 🗜 上下文    长期上下文压缩（攒够 N 条压成一段摘要）+ 本轮临时记忆
 🛡 值守      常驻进程回答问题；总看门负责把挂掉的服务拉回来
@@ -26,7 +28,9 @@
 🗂 记忆三层  事件层 / 索引层 / 原文层；星图缩放、搜索、按类别筛选、点主题展开
 🧹 八股清理  去掉动作模板、固定段数的日记、重复的收尾句
 🧠 心事循环  变化驱动（不是每 120 秒硬想一次）；睡着就停；"我"/"父亲"的说话人标清楚
-🪟 DSH 插件  两个可选插件（dsh-plugin-xiao / -ui），接进 DeepSeek Harness 的侧栏
+💗 九维心境  两个角色各一份（data/emotion/<who>.json）；孩子那一方没有「亲密」维，换成「安心」
+🪟 DSH 插件  三个可选插件（dsh-plugin-xiao / -ui / -workbench），接进 DeepSeek Harness 的侧栏；
+             工作台会列全部会话、共享板、交接文档、共享记忆和人格，并回写到家里的记忆层
 ```
 
 ## 结构
@@ -40,16 +44,18 @@ src/            核心模块（大多纯函数 + 文件读写）
   ctx_ephemeral.js 本轮临时记忆（只属于这一轮）
   auto_gear.js    场景 → 衣着
   gear_from_text.js 从对话里认出"我换衣服了"
-tools/          可独立运行的服务
-  mama_phone.mjs  网页端（家/私聊/身体/星图），带口令闸门 + 失败限速
-  chatter.mjs     三条线合一的说活进程
-  ming_duty.mjs   私聊值守
+  emotion.js      九维心境（依恋/好奇/反刍/责任/社交/疲惫/亲密|安心/压力/喜悦）
+tools/            可独立运行的服务
+  mama_phone.mjs    网页端（家/私聊/身体/星图/心境），带口令闸门 + 失败限速
+  chatter.mjs       三条线合一的说活进程
+  ming_duty.mjs     私聊值守
   roam.mjs        逛屋子 + 按场景换衣
   starmap_build.mjs  从日志重建记忆星图
   memory_rhythm.mjs  遗忘曲线（艾宾浩斯风格，逐条曲线）
   memory_scenes.mjs  记忆场景树
   ctx_compress.mjs   上下文压缩
   services_watch.mjs 总看门
+dsh-plugin-*/   可选的 DeepSeek Harness 插件（xiao / xiao-ui / workbench）
 data/           运行时数据（**不在仓库里**，见下）
 ```
 
@@ -85,7 +91,8 @@ MIT（见 [LICENSE](LICENSE)）。
 ## 致谢
 
 - 记忆加固 / 遗忘曲线思路：受 Lysmor 项目启发
+- 九维心境 / 做梦 / 小约定：[鱼的心 · Vivy33/astrbot_plugin_fish_heart](https://github.com/Vivy33/astrbot_plugin_fish_heart)（MIT）
 - 周期模型思路：参考 AstrBot 社区的经期插件
 - DSH 插件写法：参考 DeepSeek Harness 社区的 dsh-* 插件
-- 以上均为思路参考，仓库中不包含它们的代码
+- 以上均为思路参考；九维心境是按鱼的心模型重写的 JS 版，仓库中不包含对方的 Python 代码
 

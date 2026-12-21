@@ -1,0 +1,30 @@
+{
+  "name": "dsh-plugin-workbench",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "DSH 工作台：所有会话 + 共享信息 + 共享记忆 + 人格",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "page.html",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

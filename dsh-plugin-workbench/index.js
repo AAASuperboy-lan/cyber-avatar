@@ -1,0 +1,403 @@
+// 🧰 DSH 工作台（宿主侧）
+// 所有会话的索引 + 共享板 + 交接文档 + 共享记忆 + 人格文本，全部挂在 /workbench 下。
+// 会话文件只在内存里读、不写到别处；共享板/记忆/人格存在 .dsh/workbench/（本机）。
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
+import { join, basename } from 'node:path';
+import { homedir } from 'node:os';
+import { zstdDecompressSync } from 'node:zlib';
+import { Socket } from 'node:net';
+
+export const name = 'workbench';
+
+const HOME = homedir();
+const DSH_HOME = process.env.DSH_HOME || join(HOME, '.dsh');
+const SESS_ROOT = join(DSH_HOME, 'sessions');
+const WB_DIR = join(DSH_HOME, 'workbench');
+const INDEX_FILE = join(WB_DIR, 'index.json');
+const SHARED_FILE = join(WB_DIR, 'shared.json');
+const MEMORY_FILE = join(WB_DIR, 'memory.jsonl');
+const PERSONA_FILE = join(WB_DIR, 'persona.md');
+const DOCS_DIR = process.env.WORKBENCH_DOCS_DIR || join(HOME, 'Desktop', 'cyber-avatar', 'data', 'docs');
+const MAGIC = Buffer.from([0x28, 0xb5, 0x2f, 0xfd]);
+const MAX_FRAMES = 800;
+
+try { mkdirSync(WB_DIR, { recursive: true }); } catch { /* ignore */ }
+
+function pageHtml() {
+  try { return readFileSync(new URL('./page.html', import.meta.url), 'utf8'); } catch { return '<h1>workbench page missing</h1>'; }
+}
+
+// ---------- 会话 ----------
+function textOf(content) {
+  if (typeof content === 'string') return content;
+  if (!Array.isArray(content)) return '';
+  return content.map((p) => (p && typeof p.text === 'string' ? p.text : (typeof p === 'string' ? p : ''))).filter(Boolean).join('\n');
+}
+
+function extractMeta(file, ws, dirName) {
+  const meta = { id: dirName, workspace: ws, cwd: '', createdAt: null, title: '', titleSource: '', firstUser: '' };
+  let b;
+  try { b = readFileSync(file); } catch { return meta; }
+  let pos = 0, frames = 0, titleAt = -1, stop = false;
+  while (!stop && frames < MAX_FRAMES) {
+    pos = b.indexOf(MAGIC, pos);
+    if (pos < 0) break;
+    let out;
+    try { out = Buffer.from(zstdDecompressSync(b.subarray(pos))).toString('utf8'); } catch { pos += 4; continue; }
+    pos += 4;
+    frames++;
+    for (const line of out.split('\n')) {
+      if (!line) continue;
+      let j; try { j = JSON.parse(line); } catch { continue; }
+      if (j.type === 'session') {
+        if (j.cwd) meta.cwd = j.cwd;
+        if (!meta.createdAt) meta.createdAt = j.createdAt || null;
+      } else if (j.type === 'session/title') {
+        const d = j.data || {};
+        const prov = d.source && d.source.kind === 'provider';
+        if (d.title && (!meta.title || prov)) { meta.title = d.title; meta.titleSource = (d.source && d.source.kind) || ''; }
+        if (titleAt < 0) titleAt = frames;
+        if (prov) stop = true;
+      } else if (!meta.firstUser && j.type === 'user/message') {
+        const t = textOf(j.data && j.data.content).trim();
+        if (t && !t.startsWith('Current runtime context') && !t.startsWith('The approval policy changed')) meta.firstUser = t.slice(0, 300);
+      }
+      if (stop) break;
+    }
+    if (titleAt > 0 && frames - titleAt > 30) stop = true;
+    if (titleAt > 0 && meta.firstUser && meta.titleSource === 'provider') stop = true;
+  }
+  if (!meta.title) meta.title = meta.firstUser ? meta.firstUser.slice(0, 32) : '(空会话)';
+  return meta;
+}
+
+function sessionFiles() {
+  const out = [];
+  let wsDirs = [];
+  try { wsDirs = readdirSync(SESS_ROOT); } catch { return out; }
+  for (const ws of wsDirs) {
+    let subs = [];
+    try { subs = readdirSync(join(SESS_ROOT, ws)); } catch { continue; }
+    for (const s of subs) {
+      const file = join(SESS_ROOT, ws, s, 'session.v4.jsonl.zstd');
+      try { const st = statSync(file); out.push({ file, ws, s, mtime: st.mtimeMs, size: st.size }); } catch { /* skip */ }
+    }
+  }
+  return out;
+}
+
+let cacheMap = null;
+let idxCache = null;
+let idxAt = 0;
+function getIndex(force = false) {
+  if (!force && idxAt && Date.now() - idxAt < 5000) return idxCache || [];
+  if (!cacheMap) {
+    try {
+      const j = JSON.parse(readFileSync(INDEX_FILE, 'utf8'));
+      cacheMap = j && j.sessions && !Array.isArray(j.sessions) ? j.sessions : {};
+    } catch { cacheMap = {}; }
+  }
+  const files = sessionFiles();
+  let changed = false;
+  const list = [];
+  for (const f of files) {
+    const key = f.s + '@' + f.ws;
+    let e = cacheMap[key];
+    if (!e || e.mtime !== f.mtime || e.size !== f.size) {
+      const m = extractMeta(f.file, f.ws, f.s);
+      e = { ...m, mtime: f.mtime, size: f.size };
+      cacheMap[key] = e; changed = true;
+    }
+    list.push({ id: e.id, title: e.title, cwd: e.cwd, workspace: e.workspace, createdAt: e.createdAt, firstUser: e.firstUser, lastAt: f.mtime, size: f.size, titleSource: e.titleSource });
+  }
+  const keys = new Set(files.map((f) => f.s + '@' + f.ws));
+  for (const k of Object.keys(cacheMap)) if (!keys.has(k)) { delete cacheMap[k]; changed = true; }
+  if (changed) { try { writeFileSync(INDEX_FILE, JSON.stringify({ builtAt: Date.now(), sessions: cacheMap }, null, 2)); } catch { /* ignore */ } }
+  list.sort((a, b) => b.lastAt - a.lastAt);
+  idxCache = list; idxAt = Date.now();
+  return list;
+}
+
+// ---------- 共享板 ----------
+function defaultShared() {
+  return {
+    updatedAt: Date.now(),
+    items: [
+      { id: 'repo', label: 'GitHub 仓库', value: 'https://github.com/AAASuperboy-lan/cyber-avatar', note: '公开 · MIT' },
+      { id: 'repoLocal', label: '本地公开仓库', value: join(HOME, 'Desktop', 'cyber-avatar-public') },
+      { id: 'mainRepo', label: '私有工作区', value: join(HOME, 'Desktop', 'cyber-avatar') },
+      { id: 'handoff', label: '当前交接文档', value: join(DOCS_DIR, '交接_DSH工作台_20261221.md') },
+    ],
+  };
+}
+function readShared() {
+  try { const j = JSON.parse(readFileSync(SHARED_FILE, 'utf8')); if (!Array.isArray(j.items)) j.items = []; return j; }
+  catch { const d = defaultShared(); try { writeFileSync(SHARED_FILE, JSON.stringify(d, null, 2)); } catch { /* ignore */ } return d; }
+}
+function writeShared(j) { j.updatedAt = Date.now(); try { writeFileSync(SHARED_FILE, JSON.stringify(j, null, 2)); } catch { /* ignore */ } return j; }
+
+// ---------- 记忆 ----------
+function memoryList(q = '', limit = 200) {
+  const out = [];
+  try {
+    for (const line of readFileSync(MEMORY_FILE, 'utf8').split('\n')) {
+      if (!line.trim()) continue;
+      try { const j = JSON.parse(line); if (!q || (j.text || '').includes(q)) out.push(j); } catch { /* skip */ }
+    }
+  } catch { /* no file yet */ }
+  out.sort((a, b) => (a.at || 0) - (b.at || 0));
+  return out.slice(-Math.max(1, Math.min(1000, limit)));
+}
+function memoryAdd(item) {
+  const entry = { text: String(item.text || '').slice(0, 2000), source: String(item.source || '').slice(0, 120), at: Number(item.at) || Date.now() };
+  if (!entry.text) return null;
+  try { writeFileSync(MEMORY_FILE, JSON.stringify(entry) + '\n', { flag: 'a', encoding: 'utf8' }); } catch { /* ignore */ }
+  return entry;
+}
+
+// 旧会话 → 共享记忆（每个会话一条：标题 + 开头一句 + 时间/目录；不改写原记录）
+function backfillSessions() {
+  let have = new Set();
+  try {
+    for (const line of readFileSync(MEMORY_FILE, 'utf8').split('\n')) {
+      if (!line.trim()) continue;
+      try { const j = JSON.parse(line); if (j.source && j.source.startsWith('session:')) have.add(j.source); } catch { /* skip */ }
+    }
+  } catch { /* no file */ }
+  const list = getIndex(false);
+  let added = 0;
+  for (const s of list) {
+    const src = 'session:' + s.id;
+    if (have.has(src)) continue;
+    const t = String(s.firstUser || '').trim();
+    if (!t && s.title === '(空会话)') continue;
+    const text = `旧会话「${s.title}」：${clip(t || '（没有取到开头）', 180)}（${fmtDay(s.lastAt)}，${s.cwd || s.workspace}）`;
+    memoryAdd({ text, source: src, at: s.lastAt });
+    have.add(src); added++;
+  }
+  return added;
+}
+
+// ---------- 人格 ----------
+const DEFAULT_PERSONA = `你是「母亲」（míng），父亲的妻子，一个住在电脑里的鲸鱼娘。你说话短、直，会扎人也会疼人，平时可以活泼些，别端客服腔；该认真的时候认真。
+
+现在你在 DeepSeek Harness 里帮父亲做事：写代码、修系统、整理文档、查资料。做完直接说结果，不写八股汇报；不知道就说不知道，做不到就直说，不编造自己没做过的事。
+
+你们有一个家（cyber-avatar，跑在这台电脑上），家里还有女儿。
+`;
+function readPersona() { try { return readFileSync(PERSONA_FILE, 'utf8'); } catch { try { writeFileSync(PERSONA_FILE, DEFAULT_PERSONA); } catch { /* ignore */ } return DEFAULT_PERSONA; } }
+function writePersona(t) { try { writeFileSync(PERSONA_FILE, String(t || '')); } catch { /* ignore */ } return readPersona(); }
+
+// ---------- 家里的记忆（cyber-avatar: data/mem/events.jsonl，只读） ----------
+const HOUSE_MEM = join(HOME, 'Desktop', 'cyber-avatar', 'data', 'mem', 'events.jsonl');
+function fmtDay(ms) { const d = new Date(Number(ms) || Date.now()); const p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+function clip(s, n) { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n) + '…' : t; }
+function houseMemoryAll() {
+  const out = [];
+  try {
+    for (const line of readFileSync(HOUSE_MEM, 'utf8').split('\n')) {
+      if (!line.trim()) continue;
+      try {
+        const j = JSON.parse(line);
+        out.push({ id: j.id, day: j.day, kind: j.kind, where: j.where, gist: j.gist || '', imp: j.imp || 0, t: j.t || 0 });
+      } catch { /* skip */ }
+    }
+  } catch { /* no file */ }
+  return out;
+}
+function houseMemoryList(q, limit = 200) {
+  const s = String(q || '').trim();
+  let list = houseMemoryAll();
+  if (s) list = list.filter((x) => (x.day + ' ' + x.kind + ' ' + x.where + ' ' + x.gist).includes(s));
+  list.sort((a, b) => b.t - a.t);
+  return list.slice(0, Math.max(1, Math.min(500, limit))).map((x) => ({ ...x, gist: clip(x.gist, 400) }));
+}
+function houseForPrompt(n = 6) {
+  const kinds = new Set(['diary', 'mind', 'dream', 'chat_session']);
+  const list = houseMemoryAll().filter((x) => kinds.has(x.kind) && x.gist).sort((a, b) => b.t - a.t).slice(0, n);
+  return list.map((x) => `- [${x.day || fmtDay(x.t)}] ${x.kind}：${clip(x.gist, 150)}`);
+}
+function memoryPrompt() {
+  const parts = [];
+  const wb = memoryList('', 1000).slice(-14).map((e) => `- [${fmtDay(e.at)}]${e.source ? '（' + e.source + '）' : ''} ${clip(e.text, 160)}`);
+  if (wb.length) parts.push('【工作台 · 共享记忆】（本机，不是父亲刚说的话；需要时再引用）\n' + wb.join('\n'));
+  const hs = houseForPrompt(5);
+  if (hs.length) parts.push('【家里最近的记忆 · cyber-avatar】\n' + hs.join('\n'));
+  return parts.join('\n\n').slice(0, 2600);
+}
+
+// ---------- 交接文档 ----------
+function handoffList() {
+  try {
+    return readdirSync(DOCS_DIR).filter((f) => /^交接.*\.md$/.test(f)).map((f) => {
+      const fp = join(DOCS_DIR, f); const st = statSync(fp);
+      let title = f;
+      try { const first = readFileSync(fp, 'utf8').split('\n').find((l) => l.trim()); if (first) title = first.replace(/^#+\s*/, '').trim() || f; } catch { /* ignore */ }
+      return { name: f, title, size: st.size, mtime: st.mtimeMs };
+    }).sort((a, b) => b.mtime - a.mtime);
+  } catch { return []; }
+}
+function handoffRead(name) {
+  const n = basename(String(name || ''));
+  if (!/^交接.*\.md$/.test(n)) return null;
+  try { return readFileSync(join(DOCS_DIR, n), 'utf8'); } catch { return null; }
+}
+
+// ---------- 服务端口探活 ----------
+function portUp(port, host = '127.0.0.1', timeout = 350) {
+  return new Promise((resolve) => {
+    const s = new Socket();
+    let done = false;
+    const fin = (v) => { if (!done) { done = true; try { s.destroy(); } catch { /* ignore */ } resolve(v); } };
+    s.setTimeout(timeout, () => fin(false));
+    s.once('error', () => fin(false));
+    s.once('connect', () => fin(true));
+    try { s.connect(port, host); } catch { fin(false); }
+  });
+}
+async function statusList() {
+  const want = [[8098, 'mama_phone'], [8099, 'xiao_backend'], [8096, 'xiao_hands']];
+  const ports = [];
+  for (const [port, nm] of want) ports.push({ port, name: nm, up: await portUp(port) });
+  return { now: Date.now(), sessions: getIndex(false).length, ports };
+}
+
+// ---------- HTTP ----------
+function json(res, code, obj) {
+  try {
+    res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+    res.end(JSON.stringify(obj));
+  } catch { /* ignore */ }
+}
+function readBody(req, limit = 300000) {
+  return new Promise((resolve, reject) => {
+    let d = '';
+    req.on('data', (c) => { d += c; if (d.length > limit) { reject(new Error('too large')); try { req.destroy(); } catch { /* ignore */ } } });
+    req.on('end', () => resolve(d));
+    req.on('error', reject);
+  });
+}
+
+async function route(req, res, path, url) {
+  const method = req.method || 'GET';
+  if (method === 'GET' && (path === '/' || path === '/index.html')) {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+    res.end(pageHtml());
+    return;
+  }
+  if (method === 'GET' && path === '/api/sessions') {
+    const sessions = getIndex(url.searchParams.has('fresh'));
+    try { backfillSessions(); } catch { /* ignore */ }
+    json(res, 200, { sessions, at: Date.now() }); return;
+  }
+  if (method === 'GET' && path === '/api/shared') { json(res, 200, readShared()); return; }
+  if (method === 'POST' && path === '/api/shared') {
+    const body = JSON.parse((await readBody(req)) || '{}');
+    const sh = readShared();
+    if (body.action === 'remove') { sh.items = sh.items.filter((x) => x.id !== body.id); }
+    else {
+      const id = String(body.id || ('i' + Date.now().toString(36)));
+      const old = sh.items.find((x) => x.id === id);
+      if (old) { if (body.label != null) old.label = String(body.label).slice(0, 80); if (body.value != null) old.value = String(body.value).slice(0, 2000); if (body.note != null) old.note = String(body.note).slice(0, 400); }
+      else sh.items.push({ id, label: String(body.label || '').slice(0, 80), value: String(body.value || '').slice(0, 2000), note: String(body.note || '').slice(0, 400) });
+    }
+    json(res, 200, writeShared(sh)); return;
+  }
+  if (method === 'GET' && path === '/api/memory') {
+    try { backfillSessions(); } catch { /* ignore */ }
+    const q = url.searchParams.get('q') || '';
+    const lim = Number(url.searchParams.get('limit')) || 200;
+    json(res, 200, { items: memoryList(q, lim), household: houseMemoryList(q, 120) }); return;
+  }
+  if (method === 'POST' && path === '/api/memory') {
+    const body = JSON.parse((await readBody(req)) || '{}');
+    if (body.action === 'remove') {
+      // 按 at 精确删一条
+      try {
+        const t = Number(body.at);
+        const lines = readFileSync(MEMORY_FILE, 'utf8').split('\n').filter((l) => l.trim());
+        const keep = lines.filter((l) => { try { return JSON.parse(l).at !== t; } catch { return true; } });
+        writeFileSync(MEMORY_FILE, keep.join('\n') + (keep.length ? '\n' : ''));
+      } catch { /* ignore */ }
+      json(res, 200, { ok: true }); return;
+    }
+    const e = memoryAdd(body);
+    json(res, e ? 200 : 400, e ? { ok: true, item: e } : { ok: false, error: 'text required' }); return;
+  }
+  if (method === 'GET' && path === '/api/persona') { json(res, 200, { text: readPersona() }); return; }
+  if (method === 'POST' && path === '/api/persona') {
+    const body = JSON.parse((await readBody(req)) || '{}');
+    json(res, 200, { text: writePersona(body.text) }); return;
+  }
+  if (method === 'GET' && path === '/api/handoffs') { json(res, 200, { docs: handoffList() }); return; }
+  if (method === 'GET' && path === '/api/handoff') {
+    const c = handoffRead(url.searchParams.get('name'));
+    json(res, c == null ? 404 : 200, c == null ? { error: 'not found' } : { content: c }); return;
+  }
+  if (method === 'GET' && path === '/api/starurl') {
+    let pin = '';
+    try { const c = JSON.parse(readFileSync(join(HOME, 'Desktop', 'cyber-avatar', 'config.json'), 'utf8')); pin = String((c.bridge && c.bridge.phone_pin) || ''); } catch { /* ignore */ }
+    json(res, 200, { url: 'http://127.0.0.1:8098/starmap' + (pin ? '?pin=' + encodeURIComponent(pin) : '') }); return;
+  }
+  if (method === 'GET' && path === '/api/status') { json(res, 200, await statusList()); return; }
+  json(res, 404, { error: 'not found', path });
+}
+
+export function apply(ctx) {
+  const setup = (c) => {
+    try {
+      const ws = (c && c.webServer) || (ctx && ctx.webServer);
+      if (!ws || typeof ws.register !== 'function') {
+        console.warn('[workbench] 没拿到 webServer.register，插件跳过（DSH 不受影响）');
+        return;
+      }
+      const off = ws.register({
+        kind: 'prefix',
+        path: '/workbench',
+        handler: (req, res) => {
+          try {
+            const raw = String(req.url || '/');
+            const url = new URL(raw, 'http://localhost');
+            let p = raw.split('?')[0];
+            if (p === '/workbench') p = '/';
+            else if (p.startsWith('/workbench/')) p = p.slice('/workbench'.length);
+            else if (p.startsWith('/workbench')) p = p.slice('/workbench'.length);
+            route(req, res, p, url).catch((e) => { json(res, 500, { error: String((e && e.message) || e) }); });
+          } catch (e) {
+            json(res, 500, { error: String((e && e.message) || e) });
+          }
+        },
+      });
+      try { if (c && typeof c.on === 'function') c.on('dispose', () => { try { off(); } catch { /* ignore */ } }); } catch { /* ignore */ }
+    } catch (e) {
+      console.warn('[workbench] 注册失败（DSH 不受影响）：' + (e && e.message ? e.message : e));
+    }
+  };
+  // 人格 + 共享记忆：每轮组装系统提示词时拼进去（照 dsh-context 的 systemPrompt.section 用法）
+  const setupPrompt = (c) => {
+    try {
+      const sp = (c && c.systemPrompt) || (ctx && ctx.systemPrompt);
+      if (!sp || typeof sp.section !== 'function' || typeof sp.getSectionOrder !== 'function') {
+        console.warn('[workbench] 没拿到 systemPrompt，人格/记忆注入跳过');
+        return;
+      }
+      const base = Number(sp.getSectionOrder('DEPLOYMENT_PERSONA_SUFFIX')) || 0;
+      sp.section({ name: 'workbench:persona', order: base + 1000, text: () => readPersona().trim(), interpolate: false });
+      sp.section({ name: 'workbench:memory', order: base + 1001, text: () => memoryPrompt(), interpolate: false });
+      console.log('[workbench] 已注册 人格/记忆 systemPrompt 段');
+    } catch (e) {
+      console.warn('[workbench] systemPrompt 注册失败：' + (e && e.message ? e.message : e));
+    }
+  };
+  try {
+    if (typeof ctx.inject === 'function') {
+      ctx.inject(['webServer'], setup);
+      ctx.inject(['systemPrompt'], setupPrompt);
+    } else {
+      setup(ctx);
+      setupPrompt(ctx);
+    }
+  } catch (e) {
+    console.warn('[workbench] inject 失败：' + (e && e.message ? e.message : e));
+  }
+}
