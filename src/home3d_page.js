@@ -291,6 +291,7 @@ export function home3dHtml() {
 <div id="menuSet" class="menu hidden">
   <div class="mi" data-act="temp">温度 · 灯光</div>
   <div class="mi" data-act="pos">位置</div>
+  <div class="mi" data-act="cursor">🛰 遥控光标（手机点地图）</div>
   <div class="mi" data-act="away">出门 / 回家</div>
   <div class="mi" data-act="famEdit">改家人状态（心情 / 在做 / 体力）</div>
   <div class="mi" data-act="myBody">我的身体 / 衣着</div>
@@ -3186,6 +3187,7 @@ export function home3dHtml() {
   var CARRYING = false;   // 我把她抱起来了没
   var __seededPlace = false;
   var __lastDadRoom = "", __lastDadAt = 0, __lastCarryRoom = "";   // 谁在哪（显示用，慢慢追）
+  var __remoteApplied = 0, __lastDadSendAt = 0, __lastDadSentX = 0, __lastDadSentZ = 0;   // 🛰 遥控光标 / 精确定位同步
 
   var WALK = {};   // 谁在走、走到哪一步
 
@@ -3481,6 +3483,12 @@ export function home3dHtml() {
   }
 
   function personPos(who) {
+    if (who === 'dad') {
+      // 🛰 2026-12-21：父亲自己的光标就是他真实的 3D 位置——屋里、门口、院子都跟脚
+      var hereR = roomAt(P.x, P.z);
+      var hereP = hereR || (inRect(P.x, P.z, GARDEN, 0) ? YARD : '走廊');
+      return [P.x, P.z, hereP, hereR || hereP];
+    }
     var st = STATUS && STATUS[who];
     var place = (st && st.place) || '客厅';
     place = PLACE_ALIAS[place] || place;
@@ -3729,7 +3737,15 @@ export function home3dHtml() {
       if (curRoom !== __lastDadRoom || nowT - (__lastDadAt || 0) > 10 * 60000) {
         __lastDadRoom = curRoom; __lastDadAt = nowT;
         fetch('/api/status/set', { method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ who: 'dad', place: curRoom, placeWhy: '情景判断', auto: true }) }).catch(function () {});
+          body: JSON.stringify({ who: 'dad', place: curRoom, x: P.x, z: P.z, placeWhy: '情景判断', auto: true }) }).catch(function () {});
+        __lastDadSentX = P.x; __lastDadSentZ = P.z; __lastDadSendAt = Date.now();
+      }
+      // 🛰 2026-12-21：走动时也把精确坐标存下来（每 2.5 秒 / 挪了 15cm 才发），刷新后光标仍在原地
+      var nowS = Date.now();
+      if (nowS - (__lastDadSendAt || 0) > 2500 && Math.hypot(P.x - (__lastDadSentX || 0), P.z - (__lastDadSentZ || 0)) > 0.15) {
+        __lastDadSentX = P.x; __lastDadSentZ = P.z; __lastDadSendAt = nowS;
+        fetch('/api/status/set', { method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ who: 'dad', place: curRoom, x: P.x, z: P.z, placeWhy: '情景判断', auto: true }) }).catch(function () {});
       }
     }
     // 🛁 浴缸水面跟水位走（放水 → 慢慢涨；放掉 → 退下去）
@@ -3738,7 +3754,7 @@ export function home3dHtml() {
       if (lvl > 0.02) {
         var WH = 0.12 + 0.36 * lvl;                 // 水面高度
         var wob = 0.004 * Math.sin(performance.now() / 700);   // 一点点晃
-        box(dyn, 4.50, 8.70, 1.34, 0.64, WH, '#8fc6dd', 0.14, '浴室', { noTop: true });
+        box(dyn, 4.70, 8.70, 1.74, 0.64, WH, '#8fc6dd', 0.14, '浴室', { noTop: true });
         // 水面（稍微亮一点，随着晃）
         pushQ(dyn, [
           [4.50 - 0.67, 0.14 + WH + wob, 8.70 - 0.32],
@@ -4240,9 +4256,14 @@ export function home3dHtml() {
         if (pair[0] === 'dad') cur = roomAt(P.x, P.z) || cur;
         if (cur === p) b.className = 'on';
         b.onclick = function () {
+          var pl = { who: pair[0], place: p, placeWhy: '手动', placeManual: pair[0] === 'dad' };
+          if (pair[0] === 'dad') {
+            var sp1 = SPOT[p] || SPOT['客厅'];
+            if (sp1 && canStand(sp1[0], sp1[1])) { P.x = sp1[0]; P.z = sp1[1]; pl.x = P.x; pl.z = P.z; __lastDadSentX = P.x; __lastDadSentZ = P.z; __lastDadSendAt = Date.now(); }
+          }
           fetch('/api/status/set', {
             method: 'POST', headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ who: pair[0], place: p, placeWhy: '手动', placeManual: pair[0] === 'dad' })
+            body: JSON.stringify(pl)
           }).then(refresh).catch(function () { });
         };
         row.appendChild(b);
@@ -4255,10 +4276,17 @@ export function home3dHtml() {
     fetch('/api/status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       STATUS = j;
       // 🎯 第一次拿到状态时，把"我"直接放到我实际那间屋（不从走廊走过去）
+      var d0 = j.dad || {};
       if (!__seededPlace) {
-        var dPlace = PLACE_ALIAS[(j.dad && j.dad.place) || ''] || (j.dad && j.dad.place) || '';
-        var sp0 = SPOT[dPlace];
-        if (sp0) { P.x = sp0[0]; P.z = sp0[1]; __seededPlace = true; }
+        if (typeof d0.x === 'number' && typeof d0.z === 'number' && canStand(d0.x, d0.z)) {
+          P.x = d0.x; P.z = d0.z; __seededPlace = true;
+          __lastDadSentX = P.x; __lastDadSentZ = P.z; __lastDadSendAt = Date.now();
+          __remoteApplied = Number(d0.remoteAt || 0);
+        } else {
+          var dPlace = PLACE_ALIAS[d0.place || ''] || d0.place || '';
+          var sp0 = SPOT[dPlace];
+          if (sp0) { P.x = sp0[0]; P.z = sp0[1]; __seededPlace = true; }
+        }
         // 她俩也直接就位（不先走一段）
         // 🐛 2026-12-21：首帧 STATUS 还没来的时候 draw 已经按"客厅"建过 WALK 了，
         //    这里原来 if (WALK[w]) return 会跳过 → 光标一直卡在客厅。现在清掉重来。
@@ -4267,6 +4295,13 @@ export function home3dHtml() {
           var pp0 = personPos(w);
           WALK[w] = { x: pp0[0], z: pp0[1], to: STATUS && STATUS[w] && STATUS[w].place, path: null, node: 0 };
         });
+      } else if (typeof d0.x === 'number' && typeof d0.z === 'number' && Number(d0.remoteAt || 0) > __remoteApplied) {
+        // 🛰 手机/外面遥控：服务端时间戳比上次应用的新 → 把我挪过去
+        __remoteApplied = Number(d0.remoteAt || 0);
+        if (canStand(d0.x, d0.z)) {
+          P.x = d0.x; P.z = d0.z;
+          __lastDadSentX = P.x; __lastDadSentZ = P.z; __lastDadSendAt = Date.now();
+        }
       }
       buildBar();
       try { renderFam(); renderFamBody(); renderFamHeart(); renameRoomLabels(); } catch (e) {}
@@ -5040,6 +5075,11 @@ export function home3dHtml() {
         var pin = '';
         try { pin = new URLSearchParams(location.search).get('pin') || ''; } catch (e) { }
         window.open('/body?pin=' + pin, '_blank');
+      }
+      else if (a === 'cursor') {
+        var pinC = '';
+        try { pinC = new URLSearchParams(location.search).get('pin') || ''; } catch (e) { }
+        window.open('/cursor' + (pinC ? '?pin=' + encodeURIComponent(pinC) : ''), '_blank');
       }
       else if (a === 'music') { t = el('mMusic'); if (t) t.click(); }
       else if (a === 'chat') { t = el('xdock'); if (t) t.click(); }
