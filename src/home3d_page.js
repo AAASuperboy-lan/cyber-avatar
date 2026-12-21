@@ -368,7 +368,7 @@ export function home3dHtml() {
 <div id="tip"></div>
 <div id="hint"></div>
 <div id="musicBox" class="hidden">
-  <div class="muHead"><span>听音乐</span><span id="muClose">收起 ✕</span></div>
+  <div class="muHead"><span>听音乐</span><span><a id="muLib" href="#" style="color:#6f9fd0;font-size:11px;margin-right:8px;text-decoration:none">曲库 / 上传</a><span id="muClose">收起 ✕</span></span></div>
   <div class="muNow" id="muNow">—</div>
   <div class="muBar">
     <button id="muPrev">⏮</button><button id="muPlay">▶</button><button id="muNext">⏭</button>
@@ -3836,6 +3836,7 @@ export function home3dHtml() {
     var mb = el('mMusic'), box = el('musicBox');
     if (mb && box) mb.onclick = function () { box.classList.toggle('hidden'); if (!box.classList.contains('hidden') && !MU.list.length) muLoad(); };
     var mc = el('muClose'); if (mc && box) mc.onclick = function () { box.classList.add('hidden'); };
+    var mlk = el('muLib'); if (mlk) mlk.onclick = function (e) { if (e) e.preventDefault(); var pin = ''; try { pin = new URLSearchParams(location.search).get('pin') || ''; } catch (x) {} window.open('/music' + (pin ? '?pin=' + encodeURIComponent(pin) : ''), '_blank'); };
     var bp = el('muPlay'); if (bp) bp.onclick = function () { if (MU.cur < 0 && MU.list.length) { muPlay(0); return; } if (muAu.paused) { var p = muAu.play(); if (p && p.catch) p.catch(function () { }); } else muAu.pause(); };
     var bn = el('muNext'); if (bn) bn.onclick = function () { var n = muNextIdx(false); if (n >= 0) muPlay(n); };
     var bv = el('muPrev'); if (bv) bv.onclick = function () { if (!MU.list.length) return; if (muAu.currentTime > 3) { try { muAu.currentTime = 0; } catch (e) { } return; } var j = MU.cur - 1; if (j < 0) j = MU.list.length - 1; muPlay(j); };
