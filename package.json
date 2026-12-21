@@ -1,0 +1,16 @@
+{
+  "name": "cyber-avatar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "剑灵：主人那把剑「无极」的剑灵（QQ 机器人，NapCat OneBot11 + DeepSeek）",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "mock": "node src/index.js --mock --ai mock",
+    "sim": "node src/index.js --mock",
+    "check": "node --check src/index.js"
+  }
+}

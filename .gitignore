@@ -1,0 +1,23 @@
+# 数据与密钥：一律不进仓库
+config.json
+config.json.*
+data/
+!data/.gitkeep
+
+# 依赖与构建产物
+node_modules/
+dist/
+*.exe
+*.msi
+*.dll
+
+# 备份 / 临时 / 日志
+*.log
+*.bak
+*.bak-*
+*.zip
+*.7z
+*.tmp
+tmp/
+.DS_Store
+Thumbs.db

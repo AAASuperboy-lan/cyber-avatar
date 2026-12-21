@@ -1,0 +1,159 @@
+{
+  "owner_qq": "123456789",
+  "owner_nickname_default": "",
+  "target_qq": "",
+  "target_nickname_default": "",
+  "deepseek": {
+    "api_key": "",
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-chat",
+    "temperature": 1.05
+  },
+  "napcat": {
+    "ws_url": "ws://127.0.0.1:3001",
+    "access_token": "",
+    "self_id": ""
+  },
+  "sleep": {
+    "enabled": true,
+    "bed_time": "01:00",
+    "wake_time": "08:00",
+    "target_minutes": 420,
+    "deep_after_minutes": 10,
+    "nap_max_minutes": 40,
+    "nap_chance_per_hour": 0.05,
+    "greet_on_wake": true,
+    "goodnight_on_sleep": true,
+    "consolidate_on_night_sleep": true,
+    "random_jitter_minutes": 30,
+    "note": "作息/睡眠：本地时间；每晚 bed_time 前后 random_jitter_minutes 分钟内浮动，睡够 target_minutes；睡下超过 deep_after_minutes 分钟进入深睡（只有 master_qq 能叫醒）；夜间那次睡眠会整理当天记忆（日记 + 归档原始日志）"
+  },
+  "behavior": {
+    "manual_mode": true,
+    "avatar_active": false,
+    "recall_window_seconds": 600,
+    "group_cooldown_seconds": 20,
+    "hourly_msg_cap": 10,
+    "owner_active_pause_sec": 60,
+    "reply_delay_min": 2,
+    "reply_delay_max": 8,
+    "active_hours": [],
+    "max_reply_chars": 400,
+    "max_recent_context": 16,
+    "allow_self_trigger": true,
+    "allow_terse_reply": true,
+    "no_self_continuation": false,
+    "plus_one_like": true,
+    "plus_one_like_note": "+1 跟风贴表情：群里别人发「+1」（整条消息就是 +1/＋1，或 +1+1 这种接力跟风）时，只给那条消息贴一个表情回应（66 赞 / 182 笑哭），**不发文字消息**。默认开；改成 false 就完全不管。实现在 src/plus_one.js，接线在 src/qq_actions.js 的 maybeCasualAction 第 0 步。",
+    "fire_mode": false,
+    "fire_mode_note": "🔥 火力全开（爸爸 2026-10-16 加）：true=允许阴阳怪气/嘲讽/毒舌/怼回去，并临时覆盖【语气】里那两条软化规矩（别人越冲你越软 / 不呛人不刺人）；false=跟没有这个模式一样（默认）。开着时她自己说过的冲话也不再从上下文里隐去（HIDDEN_HARSH_SELF），关掉下一轮立刻恢复。QQ 里说「火力全开」开、「关闭火力全开」关（**只有主人说的才算**，别人说无效只记日志），控制台「设置」页第三个复选框写的就是这一项。⏱ 额度：**同一个群、滚动 30 分钟窗口内最多 20 次**（一次 = 她在该群发出的一条火力全开状态下的消息；计数器落盘在 data/fire_mode.json，**重启不刷新**）；用完 20 次 → **自动关闭该模式** + 冷却 30 分钟，冷却期内说「火力全开」会被拒绝并告知还要等多久，冷却过去才允许重开（重开 = 新窗口、计数清零）。📜 群规优先：有群规就必须遵守群规，火力全开不得违反群规。🕊 矛盾已解决就不再追究（不许无端开新战线/补刀/翻旧账）。⚠ 绝对底线（违法/危害他人/不鼓励自伤/不泄露隐私/认父与群规里的内容安全硬拦截）**不受这个开关影响**，写死在 src/fire.js 顶部。",
+    "owner_reply_mode": "self",
+    "reply_to_dm": true,
+    "stale_message_seconds": 120,
+    "tone_gate": {
+      "sass_window_minutes": 30,
+      "sass_max_per_window": 2,
+      "provoke_window_seconds": 300,
+      "provoke_streak_for_soft": 2,
+      "sass_dedupe_seconds": 60,
+      "tone_rewrite": true,
+      "note": "语气闸门（爸爸口径：偶尔凶一点没关系，但长期性格不能这么凶）。第一层（脏话/辱骂/人身攻击/威胁/歧视/嘲讽家人/阴阳怪气式羞辱）永远硬拦；第二层（顶嘴/吐槽/小脾气/翻白眼，如「哼」「不跟你说了」「你这人真行」）允许但限量：sass_window_minutes 分钟内最多 sass_max_per_window 次，第 3 次起强制软化重写。provoke_streak_for_soft：同一波挑衅（provoke_window_seconds 秒内）被挑到第 N 次，连这点刺也收起来（越被激越要软只针对这个场景）。tone_rewrite=false 则不调模型重写，直接上温和版兜底。词表在 src/guard.js 的 FORBIDDEN_PATTERNS / SASSY_PATTERNS。"
+    },
+    "interject": {
+      "enabled": true,
+      "mode": "free",
+      "free_probability": 0.3,
+      "free_max_per_hour": 8,
+      "free_min_gap_seconds": 90,
+      "min_gap_seconds": 300,
+      "max_per_hour": 2,
+      "min_active_messages": 6
+    },
+    "drop_message": {
+      "enabled": true,
+      "min_score": 35,
+      "repeat_window_seconds": 300,
+      "repeat_threshold": 3,
+      "quiet_max_chars": 12,
+      "log_dropped": true,
+      "note": "🗑 主动丢消息（爸爸 2026-10-22 加）：她不是收到消息就必回 —— 命中触发之后、真正开口之前先做一道「该不该开口」的判断，综合分低于 min_score 就**直接丢弃、不产生回复**（只在日志里留一条记录）。判丢弃的四条理由：① 闲聊/没信息量（纯表情、+1、哈哈哈、嗯哦啊、单字、纯标点）；② 重复消息（repeat_window_seconds 秒内同一句第 repeat_threshold 次）；③ 自己刚说过（跟她自己最近 3 条一模一样 = 回声）；④ 没被@且跟她无关（她最近在聊的关键词一个都不沾，又不是提问）。**永不丢**：@她 / 喊她名字 / 回复她（@我必回）、主人号本人说的话（指令必执行）、以 / # ！ ! 开头的指令。enabled=false 就跟没加这个机制一样。min_score 越高越爱丢（0~100，默认 35）。实现在 src/drop_message.js，接线在 src/bot.js 的「命中触发」之后；可用 self_config 改：behavior.drop_message.enabled / behavior.drop_message.min_score / behavior.drop_message.repeat_threshold 等。"
+    }
+  },
+  "agent": {
+    "enabled": true,
+    "max_steps": 3,
+    "master_steps": 5,
+    "tool_max_tokens": 2000,
+  "group_tools_note": "群聊里（群友触发）能用的工具白名单：默认只有 qq_send / qq_recall_last / qq_poke / qq_emoji_like / qq_member_info / qq_history_search / qq_recent。其中后两个是【认人】专用的：别人提起一个你不认识/想不起来的人名时，按名字模糊找人 + 在群聊记录里搜这个名字（只读本群自己的记录，不联网、不烧额度）。想让群友也能用联网搜索/看图/发文件/记事情，把 group_allow_search / group_allow_send_file / group_allow_memory 打开；group_full_tools=true 是全放开（不建议）。爸爸本人的指令通道不受这些开关影响，一直是全套。",
+    "note": "剑灵可以自己调用的工具：QQ 操作 + 浏览器操作 + 电脑操作（开应用/跑命令/截图/文件/窗口/按键）+ 自己的编程 agent。tool_max_tokens 是模型决定调工具时单次回复的 token 上限，太小会把 write_docx 这类长参数截断成非法 JSON（参数就会变成空），默认 2000。"
+  },
+  "pc": {
+    "enabled": true,
+    "allow_destructive": false,
+    "note": "电脑操作总开关；allow_destructive=false 时关机/格式化/删盘这类危险命令会被拦下"
+  },
+  "vision": {
+    "enabled": true,
+    "mode": "ocr",
+    "base_url": "",
+    "api_key": "",
+    "model": "",
+    "vl_note": "不打算用 VL 就留空（base_url / api_key / model 三样都留空 = 只用本机 OCR 认字，绝不走视觉模型）",
+    "timeout_ms": 60000,
+    "note": "只做 OCR 认字（本机 Windows 自带 OCR，中英文都行）；图里没文字就跳过：不评论画面、不猜内容、不假装看见（连带不计入她的上下文）。mode 默认 ocr（只用本地 OCR）；想用视觉模型才填 base_url+api_key+model 并把 mode 改成 auto/vl。",
+    "auto_trigger": true,
+    "auto_min_interval_ms": 30000,
+    "ocr_lang": "zh-Hans-CN",
+    "ocr_timeout_ms": 30000,
+    "max_image_bytes": 8388608
+  },
+  "coding": {
+    "enabled": true,
+    "prefer_cli": true,
+    "cli_command": "",
+    "cli_candidates": ["ocx", "opencode", "codex", "claude"],
+    "cli_timeout_ms": 600000,
+    "use_opencodex": true,
+    "base_url": "http://127.0.0.1:10100/v1",
+    "model": "deepseek/deepseek-v4-flash",
+    "api_key": "opencodex",
+    "timeout_ms": 600000,
+    "max_steps": 24,
+    "work_dir": "data/coding",
+    "log_file": "data/coding_log.jsonl",
+    "allow_git": true,
+    "command": "",
+    "note": "编程能力三层自动降级：① 外部 CLI（ocx/opencode/codex/claude，prefer_cli=false 可关）→ ② opencodex 代理 + 自带工具循环（use_opencodex=true 时走本地 10100）→ ③ 直连 DeepSeek。cli_command 留空=自动探测；每次任务的层/降级原因/改动文件都记到 data/coding_log.jsonl"
+  },
+  "groups": {},
+  "features": {
+    "welcome": true,
+    "farewell": true,
+    "poke_back": true,
+    "auto_react": true,
+    "react_probability": 0.25,
+    "auto_rules": true,
+    "reminders": true,
+    "admin_actions": false,
+    "send_images": false,
+    "sign_in": false
+  },
+  "token_usage": {
+    "enabled": true,
+    "note": "大模型用量记账（爸爸要的）：每次调 DeepSeek/LLM 拿到 response 后，把 usage（prompt/completion/total tokens）+ 时间戳 + 模型名 + 群号追加写一行到 data/dev/token_usage.jsonl（每行一条 JSON）；接口没返回 usage 就记 null 并标 no_usage=true。enabled=false 才关（默认开）。统计当天用量：node tools/token_stats.mjs（或问她「token 用量」）"
+  },
+  "identity_line": "",
+  "spirit_name": "",
+  "owner_secret": "",
+  "master_qq": "1000000000",
+  "command_mode": {
+    "enable_phrase": "开工",
+    "disable_phrase": "收工",
+    "ack_phrases": [
+      "我是你主人",
+      "我是主人",
+      "我才是主人",
+      "我是你的主人"
+    ]
+  }
+}
