@@ -1,4 +1,4 @@
-﻿// 🐟 霄的后台面板（2026-10-30 v1.3）
+﻿// 🐟 女儿的后台面板（2026-10-30 v1.3）
 // 结论（从桌面端主进程 Electron main.js 的 protocol.handle 里读出来的，不是猜的）：
 //   页面跑在 dsh-app://app 上，主进程对「非 /index.html、非 /assets/*」的请求**全部转发给后端 HTTP 服务**，
 //   而我们的宿主插件 dsh-plugin-xiao 就把后台挂在后端服务的 /xiao 上。
@@ -57,15 +57,15 @@ window.__ModuleLoader__.load({
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
       }, [onClose]);
-      return h('div', { style: S.mask, role: 'dialog', 'aria-label': '霄的后台' },
+      return h('div', { style: S.mask, role: 'dialog', 'aria-label': '女儿的后台' },
         h('div', { style: S.head },
-          h('span', null, '🐟 霄 · 后台（大肥鱼 ↔ 霄）'),
+          h('span', null, '🐟 女儿 · 后台（大肥鱼 ↔ 女儿）'),
           h('span', { style: { opacity: 0.6, fontSize: 12 } }, url),
           h('span', { style: { flex: 1 } }),
           h('button', { type: 'button', style: S.btn, onClick: () => { try { window.open(url, '_blank'); } catch { /* ignore */ } } }, '外部打开'),
           h('button', { type: 'button', style: S.btn, onClick: onClose }, '关闭 (Esc)'),
         ),
-        h('div', { style: S.box }, h('iframe', { src: url, style: S.frame, title: '霄的后台' })),
+        h('div', { style: S.box }, h('iframe', { src: url, style: S.frame, title: '女儿的后台' })),
       );
     }
 
@@ -81,7 +81,7 @@ window.__ModuleLoader__.load({
       }, []);
       return h('div', null,
         h('div', { style: S.wrap },
-          h('button', { type: 'button', style: S.btn, onClick: () => setOpen((v) => !v) }, '🐟 霄 · 后台'),
+          h('button', { type: 'button', style: S.btn, onClick: () => setOpen((v) => !v) }, '🐟 女儿 · 后台'),
           ),
         open ? h(Panel, { onClose: () => setOpen(false) }) : null,
       );

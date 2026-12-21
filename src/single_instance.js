@@ -70,7 +70,7 @@ export function decideInstance(opts) {
   if (alive && sameBoot && statusMatches) {
     return {
       action: 'exit', reason: 'running', oldPid,
-      message: `已经有霄在运行（PID ${oldPid}，status.json ${Math.round(st.ageSec)} 秒前刚写过），本次启动退出。要重启请先停止它。`,
+      message: `已经有女儿在运行（PID ${oldPid}，status.json ${Math.round(st.ageSec)} 秒前刚写过），本次启动退出。要重启请先停止它。`,
     };
   }
   if (alive && !sameBoot) {

@@ -1,4 +1,4 @@
-// 她能发截图了（岚 2026-11-23：B 站私聊里能发文字、发不了截图）
+// 她能发截图了（父亲 2026-11-23：B 站私聊里能发文字、发不了截图）
 //   ① 先把图上传到 B 站的图床（api.vc.bilibili.com/api/v1/drawImage/upload）
 //   ② 再用 msg_type=2 发出去，content 里放 url/宽/高
 import { readFileSync, existsSync, statSync } from 'node:fs';

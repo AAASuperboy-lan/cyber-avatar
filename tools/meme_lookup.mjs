@@ -1,4 +1,4 @@
-// 查公共梗库（6792 条）：给霄和自己用的口子
+// 查公共梗库（6792 条）：给女儿和自己用的口子
 //   node tools/meme_lookup.mjs 冰冰冰
 //   node tools/meme_lookup.mjs 冰 --limit 8
 import { readFileSync, existsSync } from 'node:fs';

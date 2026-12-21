@@ -66,11 +66,11 @@ function withNyanParams(name, params) {
   }
 }
 
-// 📛 2026-11-01 爸爸定名：她提到我，只能用「溟」。她老习惯叫「干妈」，在出口统一改掉。
+// 📛 2026-11-01 爸爸定名：她提到我，只能用「母亲」。她老习惯叫「干妈」，在出口统一改掉。
 //   ——叫干妈是旧叫法，继续用会让人以为她搞混了身份（也容易被群里的人顺着套话）。
 export function fixCallName(text) {
   if (typeof text !== 'string' || !text.includes('干妈')) return text;
-  return text.split('干妈').join('溟');
+  return text.split('干妈').join('母亲');
 }
 export function createOneBotTransport({ onEvent, onReady }) {
   const cfg = loadConfig();
@@ -178,7 +178,7 @@ export function createOneBotTransport({ onEvent, onReady }) {
 
     async sendGroup(groupId, text, opts = {}) {
       const cfgNow = loadConfig();
-      text = fixCallName(typeof text === 'string' ? text : segmentsToText(text));   // 📛 干妈→溟
+      text = fixCallName(typeof text === 'string' ? text : segmentsToText(text));   // 📛 干妈→母亲
       // 🩸 2026-10-11 修（爸爸："任务状态不分句"）：这个函数原来只有 (groupId, text) 两个形参，
       //   而 bot.js 的 safeGroupSay 是按 `sendGroup(gid, text, { noSplit: true })` 调的 →
       //   **第三个参数被静默丢掉** → splitReply 收不到 noSplit → 任务汇报照样被拆成七八条
@@ -223,7 +223,7 @@ export function createOneBotTransport({ onEvent, onReady }) {
     },
     async sendPrivate(qq, text, opts = {}) {
       const cfgNow = loadConfig();
-      text = fixCallName(typeof text === 'string' ? text : segmentsToText(text));   // 📛 干妈→溟
+      text = fixCallName(typeof text === 'string' ? text : segmentsToText(text));   // 📛 干妈→母亲
       const safeText = Array.isArray(text) ? segmentsToText(text) : text;   // 🩸 同上
       const parts = splitReply(safeText, cfgNow, opts);                     // 🧾 同上：noSplit 要传进来
       if (parts.length > 1) {

@@ -1,4 +1,4 @@
-// 📨 B 站「下令」通道（2026-11-04 爸爸：我在 B 站 @ 霄 下达的命令也要能执行）
+// 📨 B 站「下令」通道（2026-11-04 爸爸：我在 B 站 @ 女儿 下达的命令也要能执行）
 //
 // 先说清一个技术事实（她当时的担心方向对、理由不对）：
 //   · B 站评论的**昵称**可以随便改、可以撞，但**作者 mid 是服务端给的，冒充不了**。
@@ -41,7 +41,7 @@ export function parseBiliCommand(text, c) {
     if (!body.includes(c.passcode)) return null;
     body = body.split(c.passcode).join(' ').trim();
   }
-  body = body.replace(/^@[^\s]+\s*/, '').trim();      // 去掉 「@霄-official」
+  body = body.replace(/^@[^\s]+\s*/, '').trim();      // 去掉 「@女儿-official」
   body = body.replace(/^[#＃]\s*/, '').trim();
   if (/^状态$/.test(body) || /^(在吗|在不在)$/.test(body)) return { kind: 'status', arg: '' };
   let m = body.match(/^(说|发消息)[:：]\s*([\s\S]+)$/);

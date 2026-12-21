@@ -21,7 +21,7 @@ const FILES = {
   events: join(ROOT, 'data', 'mem', 'events.jsonl'),
 };
 
-// 🗂 2026-12-07 岚：星图不该一锅端。按"问的是什么"分层查：
+// 🗂 2026-12-07 父亲：星图不该一锅端。按"问的是什么"分层查：
 //   问人 → 人物档案｜问事 → 生活层｜私聊 → 先私密线｜群里绝不召回私聊
 const LAYERS = {
   person: ['events', 'memory'],
@@ -374,8 +374,8 @@ export function recall(q, { k = 6, which, minScore = 0.08, channel = '', layer =
         if (/群里|群聊|群日报/.test(qRaw) && n.kind === 'group_day') sc += 0.9;
         if (/日记/.test(qRaw) && n.kind === 'diary') sc += 0.9;
         if (/私聊|我们俩|咱俩|咱两个/.test(qRaw) && n.kind === 'chat_session') sc += 0.5;
-        // 在跟溟的私聊里问「我们俩」→ 优先溟那条线，别让霄的私聊片段抢答
-        if (/我们俩|我们两个|咱俩|咱两个/.test(qRaw) && n.kind === 'chat_session' && /溟/.test(String(n.where || ''))) sc += 0.8;
+        // 在跟母亲的私聊里问「我们俩」→ 优先母亲那条线，别让女儿的私聊片段抢答
+        if (/我们俩|我们两个|咱俩|咱两个/.test(qRaw) && n.kind === 'chat_session' && /母亲/.test(String(n.where || ''))) sc += 0.8;
         if (/心事|心里想|惦记/.test(qRaw) && n.kind === 'mind') sc += 0.9;
         const nd = String(n.day || '');
         if (qDate && nd.slice(5) === qDate) sc += 2.4;
@@ -477,7 +477,7 @@ export function recallBlock(q, { k = 5, channel = '', layer = '' } = {}) {
   if (!hits.length) return '';
   const lines = hits.map((h) => {
     const when = h.t ? new Date(h.t).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
-    const tag = { diary: '我的日记', daily: '群日报', person_index: '群友', person: '旧记录', dad: '他说的', ming: '我说的', mama: '我', xiao: '霄' }[h.kind] || h.kind;
+    const tag = { diary: '我的日记', daily: '群日报', person_index: '群友', person: '旧记录', dad: '他说的', ming: '我说的', mama: '我', xiao: '女儿' }[h.kind] || h.kind;
     // 🩹 2026-11-14：作废的旧记录不许再当事实念，提示词里直接标"不成立"
     const c = h.stale || correctFor(h.text);
     const body = c

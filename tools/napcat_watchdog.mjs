@@ -1,4 +1,4 @@
-// tools/napcat_watchdog.mjs —— 霄 的 NapCat/剑灵 值守（2026-10-03 第2版）
+// tools/napcat_watchdog.mjs —— 女儿 的 NapCat/剑灵 值守（2026-10-03 第2版）
 // ⚠ 第1版用 tasklist 数 QQ 进程判断 NapCat 死活 —— 在这台机器上**进程探测会假阴性**
 //   （tasklist/GetProcessById/枚举/WMI 都可能看不到活着的进程），结果它反复"拉起 NapCat"造出重复实例。
 //   所以第2版**只看端口**（端口监听与进程可见性无关）+ 心跳文件：
@@ -65,7 +65,7 @@ for (;;) {
   if (!napcatUp) {
     if (now - lastNapcatLaunch > 90000) {
       log('6099/3001 都没有监听 → 判定 NapCat 不在，拉起');
-      runTask('霄_NapCat');
+      runTask('女儿_NapCat');
       lastNapcatLaunch = now;
     }
   }
@@ -74,7 +74,7 @@ for (;;) {
   if (!hb || hb.ageSec > 90) {
     if (now - lastBotLaunch > 90000) {
       log(`剑灵心跳异常（${hb ? 'status.json 已 ' + hb.ageSec + ' 秒没更新, pid=' + hb.pid : '读不到 status.json'}）→ 重启剑灵`);
-      runTask('霄_剑灵');
+      runTask('女儿_剑灵');
       lastBotLaunch = now;
     }
   }
@@ -82,7 +82,7 @@ for (;;) {
   // ③ 3001 一开就记录上线
   if (onebot && !onlineLogged) {
     onlineLogged = true;
-    log(`★ NapCat 的 OneBot 3001 已监听 → 霄应该连上了（napcatConnected=${hb ? hb.napcat : '?'}）`);
+    log(`★ NapCat 的 OneBot 3001 已监听 → 女儿应该连上了（napcatConnected=${hb ? hb.napcat : '?'}）`);
     try { fs.writeFileSync(MARK, `OneBot 3001 上线于 ${new Date().toLocaleString('sv-SE')}\n`); } catch {}
   }
   if (!onebot) onlineLogged = false;

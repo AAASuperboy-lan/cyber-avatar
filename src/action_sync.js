@@ -1,4 +1,4 @@
-// 🎭 说话和动作同步（岚 2026-11-27：括号里说的动作，得真的发生）
+// 🎭 说话和动作同步（父亲 2026-11-27：括号里说的动作，得真的发生）
 //
 // 她（和我）说话时常常带括号：（坐进浴缸）、（把灯关了）、（走回小卧）。
 // 这些不是修辞，是动作。这个模块把括号里的动词落到家里：
@@ -94,7 +94,7 @@ export async function syncActions(text, who = 'xiao') {
   try {
     const r = await fetch(BASE + '/api/status', { signal: AbortSignal.timeout(4000) });
     const j = await r.json();
-    const cur = j[who] || j.xiao || {};   // 2026-12-13：岚自己也走这条路（不然他的状态条永远停在"在电脑前"）
+    const cur = j[who] || j.xiao || {};   // 2026-12-13：父亲自己也走这条路（不然他的状态条永远停在"在电脑前"）
     place = String(cur.place || '');
   } catch { /* 拿不到就算了 */ }
   let doing = '';
@@ -180,7 +180,7 @@ export async function syncActions(text, who = 'xiao') {
       } else if (a.kind === 'lock') {
         const name = /小卧/.test(seg) ? '小卧门' : /主卧/.test(seg) ? '主卧门' : /入户|大门/.test(seg) ? '入户门' : '';
         if (!name) break;
-        await post('/api/house', { lock: name, locked: a.locked, who: who === 'xiao' ? '霄' : who === 'ming' ? '溟' : '岚' });
+        await post('/api/house', { lock: name, locked: a.locked, who: who === 'xiao' ? '女儿' : who === 'ming' ? '母亲' : '父亲' });
         done.push((a.locked ? '锁' : '开') + name);
       }
       break;

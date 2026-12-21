@@ -9,7 +9,7 @@ const ok = (s) => console.log('  ✅ ' + s);
 const warn = (s) => console.log('  ⚠️  ' + s);
 const fail = (s) => console.log('  ❌ ' + s);
 
-console.log('===== 剑灵「霄」 上线前自检 =====');
+console.log('===== 剑灵「女儿」 上线前自检 =====');
 
 // 1 Node
 const nodeMajor = Number(process.versions.node.split('.')[0]);

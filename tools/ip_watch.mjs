@@ -47,7 +47,7 @@ async function notify(ip) {
   const lines = [
     `局域网地址变了：${ip}`,
     `你↔我  http://${ip}:8098/ming?pin=${p}`,
-    `你↔霄  http://${ip}:8098/dm?pin=${p}`,
+    `你↔女儿  http://${ip}:8098/dm?pin=${p}`,
     `频道   http://${ip}:8098/`,
   ];
   try {

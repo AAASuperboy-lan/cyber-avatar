@@ -26,7 +26,7 @@ for (const w of want) {
 // ---------- 2 状态 ----------
 const st = (await get('/api/status')).json || {};
 add('【状态】');
-for (const [k, name] of [['ming', '溟'], ['xiao', '霄'], ['dad', '岚']]) {
+for (const [k, name] of [['ming', '母亲'], ['xiao', '女儿'], ['dad', '父亲']]) {
   const v = st[k] || {};
   add('  ' + name + '：' + (v.place || '—') + ' · ' + (v.word || '—') + '（' + (v.placeWhy || '—') + '）');
 }

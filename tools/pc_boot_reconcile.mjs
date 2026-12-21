@@ -5,7 +5,7 @@
 //   超过 15 分钟 → 当作她睡了这么久：补一条 asleep 记录、抵掉相应睡眠债，然后把她叫醒。
 //   不超过 15 分钟 → 什么都不做（重启而已，不算睡）。
 //
-// 由计划任务「霄-开机对账」在登录时调用。
+// 由计划任务「女儿-开机对账」在登录时调用。
 import { readFileSync, writeFileSync, existsSync, statSync, appendFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

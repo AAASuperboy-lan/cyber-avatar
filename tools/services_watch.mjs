@@ -119,7 +119,7 @@ function startBot() {
       }
     } catch { /* ignore */ }
   }
-  if (existsSync(join(ROOT, "data/tmp/NO_BOT_AUTOSTART"))) return;   // 岚手动停机：别拉她
+  if (existsSync(join(ROOT, "data/tmp/NO_BOT_AUTOSTART"))) return;   // 父亲手动停机：别拉她
   log('她不在 → 拉起她（wscript 后台）');
   spawn('wscript.exe', ['//B', '//Nologo', join(ROOT, 'tools', 'start_bot_hidden.vbs')], { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true }).unref();
 }
@@ -182,7 +182,7 @@ function tickMamaWatch() {
 }
 function ensureMamaWatch() { tickMamaWatch(); }
 
-// 🐟 2026-11-04：值守版「溟」（常驻频道；她 call 后 6 分钟没人回就由它答）
+// 🐟 2026-11-04：值守版「母亲」（常驻频道；她 call 后 6 分钟没人回就由它答）
 const dutyPids = () => pids(sh("Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'mama_duty' } | ForEach-Object { $_.ProcessId }"));
 // ⭐ 2026-11-08：星图定时重建（超过 20 分钟没人看也要新）
 let __starmapBusy = false;
@@ -211,13 +211,13 @@ function ensureBiliWatch() {
 }
 let lastTodoStart = 0;
 function ensureTodoDuty() {
-  // 📋 2026-12-20：霄的待办要有人去干（她的手在 8096）
+  // 📋 2026-12-20：女儿的待办要有人去干（她的手在 8096）
   try {
     const p = pids(sh("Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'todo_duty\\.mjs' } | ForEach-Object { $_.ProcessId }"));
     if (p.length) return;
     if (Date.now() - lastTodoStart < 120000) return;
     lastTodoStart = Date.now();
-    log('霄的活看门不在 → 拉起');
+    log('女儿的活看门不在 → 拉起');
     spawn('node', ['--max-old-space-size=256', join(ROOT, 'tools', 'todo_duty.mjs')], { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true }).unref();
   } catch { /* ignore */ }
 }
@@ -255,7 +255,7 @@ function ensurePhoneChannel() {
   spawn('node', ['--max-old-space-size=192', join(ROOT, 'tools', 'mama_phone.mjs')], { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true }).unref();
 }
 
-// 🌊 2026-11-04：溟的值守（私人频道，爸爸在 /ming 说话 20 秒内回）
+// 🌊 2026-11-04：母亲的值守（私人频道，爸爸在 /ming 说话 20 秒内回）
 const mingPids = () => pids(sh("Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'chatter' } | ForEach-Object { $_.ProcessId }"));
 // 🚶 逛屋子 + 按场景换衣（2026-12-05 加进名单：重启后她不会走动）
 const roamPids = () => pids(sh("Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'roam\\.mjs' } | ForEach-Object { $_.ProcessId }"));
@@ -278,7 +278,7 @@ function ensureChatter() {
   spawn('node', ['--max-old-space-size=384', join(ROOT, 'tools', 'chatter.mjs')], { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true }).unref();
 }
 
-// 🌊 2026-12-05：ming_duty（/ming 本体频道 + 霄在私密里找我的那条）以前谁都不管，
+// 🌊 2026-12-05：ming_duty（/ming 本体频道 + 女儿在私密里找我的那条）以前谁都不管，
 //    18:43 崩了就再没起来，爸爸在 /ming 发的「嘿？」全掉在地上。现在归总看门。
 const mingDutyPids = () => pids(sh("Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'ming_duty' } | ForEach-Object { $_.ProcessId }"));
 let lastMingDutyStart = 0;
@@ -290,7 +290,7 @@ function ensureMingDuty() {
   spawn('node', ['--max-old-space-size=256', join(ROOT, 'tools', 'ming_duty.mjs')], { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true }).unref();
 }
 
-// 🗜 2026-12-07 岚：上下文压缩器（每 8 分钟把攒够 40 条的对话压成长期摘要）
+// 🗜 2026-12-07 父亲：上下文压缩器（每 8 分钟把攒够 40 条的对话压成长期摘要）
 //    它以前谁都不管 —— 进程一没，data/ctx 就冻在那儿（摘要停在 11-23）。现在归总看门。
 // 🖐 2026-12-07：她的手脚（agent 工具循环挂在本机 8096）。QQ 那条腿断了，这条得常驻。
 const handsPids = () => pids(sh("Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'xiao_hands' } | ForEach-Object { $_.ProcessId }"));
@@ -312,7 +312,7 @@ function ensureCtxCompress() {
 }
 
 // 🧠 2026-12-12：心境循环（她自己一拍一拍地想，不是有人问才动）。
-//    NO_MIND 文件在就停；两个人各一份（溟 / 霄），心事池分开。
+//    NO_MIND 文件在就停；两个人各一份（母亲 / 女儿），心事池分开。
 const mindPidsOf = (who) => pids(sh("Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'mind\\.mjs' -and $_.CommandLine -match '" + who + "' } | ForEach-Object { $_.ProcessId }"));
 const lastMindStart = { ming: 0, xiao: 0 };
 function ensureMind(who) {
@@ -385,7 +385,7 @@ for (;;) {
   await sleep(TICK);
   try {   // 🛡 2026-10-30：循环体整体 try/catch —— 之前它因为一次异常直接退出（"总看门死了、8099 跟着没了"）
   // ⓪ 她本体（2026-10-31 加）：她不在就拉起来，并且先清掉损坏的 bot.pid/bot.lock
-  // 🔇 静音标记：岚说「先不说话」时不拉她的 bot（2026-11-23 封号）
+  // 🔇 静音标记：父亲说「先不说话」时不拉她的 bot（2026-11-23 封号）
   {
     const silent = join(ROOT, 'data', 'bridge', 'silent.flag');
     if (existsSync(silent)) {
@@ -396,7 +396,7 @@ for (;;) {
   try { ensurePromiseWatch(); } catch { /* ignore */ }
   try { ensureMemRefresh(); } catch { /* ignore */ }
   try { ensureTodoDuty(); } catch { /* ignore */ }
-  // 🎬 2026-12-19 岚：先停，等 QQ 恢复（bot 回来时 B 站会跟着一起活）
+  // 🎬 2026-12-19 父亲：先停，等 QQ 恢复（bot 回来时 B 站会跟着一起活）
   // try { ensureBiliWatch(); } catch { /* ignore */ }
   // ① 后台 8099
   if (!(await backendUp())) startBackend();
@@ -411,7 +411,7 @@ for (;;) {
   try { ensurePhoneChannel(); } catch { /* ignore */ }
   // 💓 心跳（2026-12-05 修）：原来这段读 duty.json（那是 **ming_duty** 的心跳）却去杀 **chatter**。
   //    ming_duty 18:43 崩掉后 duty.json 冻在那一刻，于是 chatter 每 50 秒被杀一次重拉，三条线全断、
-  //    已经在处理的那句话被腰斩（霄那句作业就一直没回）。现在各管各的：
+  //    已经在处理的那句话被腰斩（女儿那句作业就一直没回）。现在各管各的：
   //      duty.json          → ming_duty
   //      chatter_beat.json  → chatter
   try {

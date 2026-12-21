@@ -1,4 +1,4 @@
-// 🖥 霄的控制台（网页版，2026-11-21 岚：「把霄的控制台做出网页版的，等我们调整完
+// 🖥 女儿的控制台（网页版，2026-11-21 父亲：「把女儿的控制台做出网页版的，等我们调整完
 //    再打包成 exe，网址通过私密频道发我」）
 //
 // 这一页就是原来那个 WinForms 控制台窗口的网页替身，只干三件事：
@@ -51,7 +51,7 @@ export function consolePageHtml() {
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>霄 · 控制台</title>
+<title>女儿 · 控制台</title>
 <style>
   :root { --bg:#0f1115; --panel:#161a21; --line:#242a34; --txt:#e6e8ee; --dim:#8b93a3; --acc:#5cc8ff; --ok:#4ade80; --warn:#fbbf24; }
   * { box-sizing:border-box; }
@@ -89,7 +89,7 @@ export function consolePageHtml() {
 <body>
 <header>
   <span id="dot"></span>
-  <h1>霄 · 控制台</h1>
+  <h1>女儿 · 控制台</h1>
   <span class="badge" id="where">状态读取中…</span>
   <span class="badge" id="meta"></span>
 </header>
@@ -123,7 +123,7 @@ export function consolePageHtml() {
     thread.textContent = '';
     for (const r of rows) {
       const row = el('div', 'row ' + (r.side === 'me' ? 'me' : 'her'));
-      row.appendChild(el('div', 'who', r.side === 'me' ? '爸爸' : '霄'));
+      row.appendChild(el('div', 'who', r.side === 'me' ? '爸爸' : '女儿'));
       const b = el('div', 'bubble kind-' + r.kind, r.text);
       row.appendChild(b);
       row.appendChild(el('div', 'time', r.at));
@@ -198,7 +198,7 @@ export function consoleShellHtml() {
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>霄 · 控制台</title>
+<title>女儿 · 控制台</title>
 <style>
   :root { --bg:#0f1115; --panel:#161a21; --line:#242a34; --txt:#e6e8ee; --dim:#8b93a3; --acc:#5cc8ff; --ok:#4ade80; }
   * { box-sizing:border-box; }
@@ -220,7 +220,7 @@ export function consoleShellHtml() {
 </style></head>
 <body>
 <nav>
-  <div class="brand">霄 · 控制台<small>调好了再打包 exe</small></div>
+  <div class="brand">女儿 · 控制台<small>调好了再打包 exe</small></div>
   ${tabs}
 </nav>
 <div id="wrap">

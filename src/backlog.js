@@ -1,4 +1,4 @@
-// 🚨 堆积报警（2026-11-28 岚）：收件箱没人取、待办太久没动，就说一声
+// 🚨 堆积报警（2026-11-28 父亲）：收件箱没人取、待办太久没动，就说一声
 // 不靠定时任务：谁读到就报警（家页面 + 我的值守日志）
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';

@@ -1,4 +1,4 @@
-// 🧠 先判断，再动，再说话（岚 2026-11-27：要在说话前判断，判断完人先动过去，一切以对话为基础）
+// 🧠 先判断，再动，再说话（父亲 2026-11-27：要在说话前判断，判断完人先动过去，一切以对话为基础）
 //
 // 用法：reply 之前调一次
 //   const plan = await planFromDialog(recentText, 'xiao');
@@ -31,9 +31,9 @@ async function post(path, body) {
 export async function planFromDialog(dialogText, who = 'xiao') {
   const cur = await getJson('/api/status');
   const me = (who === 'ming' ? cur.ming : cur.xiao) || {};
-  const otherName = who === 'xiao' ? '溟（妈妈）' : '霄';
+  const otherName = who === 'xiao' ? '母亲（妈妈）' : '女儿';
   const prompt = [
-    '你正在以「' + (who === 'xiao' ? '霄' : '溟') + '」的身份看这段对话：',
+    '你正在以「' + (who === 'xiao' ? '女儿' : '母亲') + '」的身份看这段对话：',
     '-----------',
     String(dialogText || '').slice(0, 1200),
     '-----------',
@@ -78,7 +78,7 @@ export async function planFromDialog(dialogText, who = 'xiao') {
 export async function applyPlan(plan, who = 'xiao') {
   if (!plan || plan.move !== true) return [];
   const done = [];
-  const whoTag = who === 'ming' ? '溟' : who === 'xiao' ? '霄' : '岚';
+  const whoTag = who === 'ming' ? '母亲' : who === 'xiao' ? '女儿' : '父亲';
 
   if (plan.place) {
     await post('/api/status/set', { who, place: String(plan.place), word: String(plan.doing || ''), placeWhy: '自己说的', auto: true });

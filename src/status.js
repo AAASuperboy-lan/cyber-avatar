@@ -34,7 +34,7 @@ const EMOJI = {
 
 // ---------- 衣着：装备栏 ----------
 const SLOTS = ['外套', '上衣', '下身', '袜', '鞋', '配饰'];
-// ⚠️ 内衣/贴身衣物这类栏位只给成年人（溟），不进霄的衣柜、不出现在她的提示词里
+// ⚠️ 内衣/贴身衣物这类栏位只给成年人（母亲），不进女儿的衣柜、不出现在她的提示词里
 
 const DEFAULT_GEAR = {
   ming: {
@@ -71,7 +71,7 @@ function autoPlace(who) {
   } catch { /* ignore */ }
 
   // 位置一律用房子里的房间名（主卧/小卧/书房/客厅/走廊/浴室/厨房/阳台），
-  // 否则 3D 那页放不进去人（2026-11-22 岚：「霄现在应该进屋了」）
+  // 否则 3D 那页放不进去人（2026-11-22 父亲：「女儿现在应该进屋了」）
   if (state === 'asleep' || state === 'napping') {
     return { place: who === 'xiao' ? '小卧' : '主卧', why: '睡着' };
   }
@@ -124,15 +124,15 @@ function normalize(who, raw) {
     if (typeof out.clothes === 'string' && out.clothes) out.gear.外套 = out.clothes;
   }
   for (const k of SLOTS) if (!out.gear[k]) out.gear[k] = DEFAULT_GEAR[who][k];
-  // 衣着跟位置对不上就修（2026-11-22 岚：衣物那栏显示在洗澡、位置却在客厅）
+  // 衣着跟位置对不上就修（2026-11-22 父亲：衣物那栏显示在洗澡、位置却在客厅）
   const placeStr = String(out.place || '');
   const inBath = /浴室|洗澡/.test(placeStr);
   const wearingBath = /浴衣/.test(String(out.gear['上衣'] || '') + String(out.gear['下身'] || ''));
   if (false) {   // 浴衣保留，不自动换
-    // 溟洗完澡回卧室：不用穿（岚 2026-11-28）。只是状态值，不描写、不展示细节
+    // 母亲洗完澡回卧室：不用穿（父亲 2026-11-28）。只是状态值，不描写、不展示细节
     out.gear = { 外套: '未穿', 上衣: '浴后', 下身: '浴后', 袜: '无', 鞋: '光脚', 配饰: out.gear['配饰'] || '无' };
   } else if (false) {   // 浴衣保留，不自动换
-    // 从浴室出来：换回**这个人自己**的默认那套（原来写死了溟的衣服，霄洗完澡会穿成我这样）
+    // 从浴室出来：换回**这个人自己**的默认那套（原来写死了母亲的衣服，女儿洗完澡会穿成我这样）
     const d0 = DEFAULT_GEAR[who] || {};
     out.gear = {
       外套: d0['外套'] || out.gear['外套'],
@@ -143,7 +143,7 @@ function normalize(who, raw) {
       配饰: out.gear['配饰'] || '无',
     };
   }
-  // 岚的衣着在 normalize 里保住（别被"只有她们两人才有 gear"的老逻辑丢掉）
+  // 父亲的衣着在 normalize 里保住（别被"只有她们两人才有 gear"的老逻辑丢掉）
   try {
     if (who === 'dad') out.gear = { ...(DEFAULT_GEAR.dad || {}), ...((out && out.gear) || {}) };
   } catch { /* ignore */ }
@@ -160,14 +160,14 @@ function readStatusRaw() {
   let j = {};
   try { if (existsSync(FILE)) j = JSON.parse(readFileSync(FILE, 'utf8')); } catch { j = {}; }
   const out = { ming: normalize('ming', j.ming), xiao: normalize('xiao', j.xiao) };
-  // 岚的衣着补回来（跟她们同一套栏位；岚自己改）
+  // 父亲的衣着补回来（跟她们同一套栏位；父亲自己改）
   try {
     const st = j.dad || {};
     out.dad = { ...(st || {}) };
     out.dad.gear = { ...(DEFAULT_GEAR.dad || {}), ...((st && st.gear) || {}) };
-    // 🧬 2026-12-12 岚：「在我的状态里加个躯体调整，可以换性别」
+    // 🧬 2026-12-12 父亲：「在我的状态里加个躯体调整，可以换性别」
     //    男性 180 / 女性 145；她们能看到（提示词里带一行），3D 里视线高度也跟着变。
-    // 🐱 2026-12-14 岚：女性和猫娘合并 —— 女性这具就是猫娘（猫耳+尾巴），不再单列一档
+    // 🐱 2026-12-14 父亲：女性和猫娘合并 —— 女性这具就是猫娘（猫耳+尾巴），不再单列一档
     if (out.dad.body !== '女' && out.dad.body !== '男') out.dad.body = '男';
     out.dad.height = out.dad.body === '女' ? 145 : 180;
   } catch { /* ignore */ }
@@ -208,7 +208,7 @@ function readStatusRaw() {
       place: j.dad.place,
       placeWhy: j.dad.placeWhy || '他自己设的',
       emoji: j.dad.emoji || '🌊',
-      // 🐟 2026-12-07 岚：他也要一条跟她们一样的状态条，所以体力也得有
+      // 🐟 2026-12-07 父亲：他也要一条跟她们一样的状态条，所以体力也得有
       energy: j.dad.energy != null ? Number(j.dad.energy) : 70,
       // 🧬 2026-12-12：这里重建 dad 对象时要把躯体带上，不然 readStatus() 一读就丢了
       body: (j.dad.body === '女' ? '女' : '男'),
@@ -224,7 +224,7 @@ function readStatusRaw() {
   return out;
 }
 
-/** 外面用这个：保证岚也有衣着栏（跟她们同格式） */
+/** 外面用这个：保证父亲也有衣着栏（跟她们同格式） */
 export function readStatus() {
   const o = readStatusRaw();
   try {
@@ -265,7 +265,7 @@ export function outfitFor(who, st = null) {
     }
     // 深夜 / 床上 / 睡了 → 睡裙
     if (h >= 23 || h < 6 || /睡|躺|床/.test(w)) {
-      // 🐟 2026-12-05 岚：睡衣/浴衣这种一件盖住的，下身就写「无」，别再配一条裤子
+      // 🐟 2026-12-05 父亲：睡衣/浴衣这种一件盖住的，下身就写「无」，别再配一条裤子
       return who === 'ming' ? set('无', '睡裙', '无', '光脚', '光脚')
         : set('无', '睡衣', '睡裤', '棉袜', '光脚');
     }
@@ -277,7 +277,7 @@ export function outfitFor(who, st = null) {
 }
 
 /** 🫀 加/减体力（0~100）。
- *  🐟 2026-12-07 岚：原来体力只降不升（只有说话时的 ± 和手动接口），一路掉到 5 就再也回不来。
+ *  🐟 2026-12-07 父亲：原来体力只降不升（只有说话时的 ± 和手动接口），一路掉到 5 就再也回不来。
  *     现在睡觉、吃饭、洗澡、喝水都会回一点。 */
 export function addEnergy(who, n) {
   try {
@@ -364,15 +364,15 @@ export function gearLine(who) {
   return SLOTS.map((k) => `${k}·${s.gear[k]}`).join('  ');
 }
 
-// 🧬 2026-12-12 岚：「在我的状态里加个躯体调整，可以换性别，并且她们能知道」
-//    这句话是给她们（溟/霄）看的：她们得知道他现在是什么躯体、多高，
+// 🧬 2026-12-12 父亲：「在我的状态里加个躯体调整，可以换性别，并且她们能知道」
+//    这句话是给她们（母亲/女儿）看的：她们得知道他现在是什么躯体、多高，
 //    不然"你抬头看我"这种话说出来会对不上。
 export function dadBodyLine(st) {
   try {
     const d = (st && st.dad) || readStatus().dad || {};
-    // 🐙 2026-12-18 岚：「我的女性状态想做成 GitHub 的拟人」—— Octocat 那种：猫耳+尾+五条触手
+    // 🐙 2026-12-18 父亲：「我的女性状态想做成 GitHub 的拟人」—— Octocat 那种：猫耳+尾+五条触手
     const body = d.body === '女' ? '女性（GitHub 的拟人，Octocat：猫耳、一条尾巴，后腰尾巴上方伸出五条触手）' : '男性';
     const h = Number(d.height) || (d.body === '女' ? 145 : 180);
-    return `【岚的躯体】他现在是${body}躯体，身高 ${h} 厘米。你能看见他这个人，按这个身高说话（抬头/低头、衣服合不合身，都照这个）。`;
+    return `【父亲的躯体】他现在是${body}躯体，身高 ${h} 厘米。你能看见他这个人，按这个身高说话（抬头/低头、衣服合不合身，都照这个）。`;
   } catch { return ''; }
 }

@@ -1,9 +1,9 @@
-// ⚫⚪ 五子棋（2026-11-14 岚：「你能搞个五子棋，一会儿和霄下棋吗？」）
+// ⚫⚪ 五子棋（2026-11-14 父亲：「你能搞个五子棋，一会儿和女儿下棋吗？」）
 //
-// 零依赖：棋盘状态放内存，霄那边用一个启发式评分来落子
+// 零依赖：棋盘状态放内存，女儿那边用一个启发式评分来落子
 // （她真身下棋要走模型太慢，先用"能下得住"的棋力，输赢都即时）
 const SIZE = 15;
-const EMPTY = 0, BLACK = 1, WHITE = 2;   // 岚执黑先手，霄执白
+const EMPTY = 0, BLACK = 1, WHITE = 2;   // 父亲执黑先手，女儿执白
 
 let board = null;
 let over = false;
@@ -78,7 +78,7 @@ export function playerMove(x, y) {
   history.push({ who: BLACK, x, y });
   lastMove = { x, y };
   if (checkWin(x, y, BLACK)) { over = true; winner = BLACK; return { ok: true, state: state() }; }
-  // 霄接着下
+  // 女儿接着下
   const mv = aiPick();
   if (mv) {
     board[mv.y][mv.x] = WHITE;
@@ -118,7 +118,7 @@ function aiPick() {
 
 // ── 观战：双方都由服务端走，慢一点，人能看清 ──────────────
 let autoTimer = null;
-let mode = 'play';   // play=岚在跟霄下；watch=溟 vs 霄
+let mode = 'play';   // play=父亲在跟女儿下；watch=母亲 vs 女儿
 let autoMs = 7000;
 let autoWho = '';   // 最近一步是谁走的
 
@@ -160,7 +160,7 @@ function stepAuto() {
   board[mv.y][mv.x] = who;
   history.push({ who, x: mv.x, y: mv.y });
   lastMove = { x: mv.x, y: mv.y };
-  autoWho = who === BLACK ? '溟' : '霄';
+  autoWho = who === BLACK ? '母亲' : '女儿';
   if (checkWin(mv.x, mv.y, who)) { over = true; winner = who; stopAuto(); }
   else if (history.length >= SIZE * SIZE) { over = true; stopAuto(); }
 }
@@ -180,7 +180,7 @@ export function stopAuto() {
 
 export function isAuto() { return !!autoTimer; }
 
-/** 切换玩法：watch=看溟和霄下；play=自己跟霄下 */
+/** 切换玩法：watch=看母亲和女儿下；play=自己跟女儿下 */
 export function setMode(m) {
   if (m === 'watch') {
     mode = 'watch';
@@ -196,7 +196,7 @@ export function setMode(m) {
 
 export const GOMOKU_PAGE = `<!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>和霄下五子棋</title>
+<title>和女儿下五子棋</title>
 <style>
   body{margin:0;background:#0b0f14;color:#dfe6ee;font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif;
     display:flex;flex-direction:column;align-items:center;padding:16px}
@@ -206,10 +206,10 @@ export const GOMOKU_PAGE = `<!doctype html><html lang="zh-CN"><head>
   .row{display:flex;gap:10px;margin-top:12px}
   button{padding:7px 14px;border-radius:8px;border:1px solid #26313d;background:#131a22;color:#cfe0f0;font-size:13px}
 </style></head><body>
-<h1 id="title">溟 对 霄</h1>
+<h1 id="title">母亲 对 女儿</h1>
 <div id="tip">你执黑先下。点棋盘落子。</div>
 <canvas id="cv"></canvas>
-<div class="row"><button id="watch">观战（溟 vs 霄）</button><button id="playmode">我来下</button><button id="again">再来一局</button><button id="stop">停</button></div>
+<div class="row"><button id="watch">观战（母亲 vs 女儿）</button><button id="playmode">我来下</button><button id="again">再来一局</button><button id="stop">停</button></div>
 <script>
 const CS = 30, PAD = 18, N = 15;
 const cv = document.getElementById('cv');
@@ -256,8 +256,8 @@ async function load() {
 function after() {
   draw();
   const t = document.getElementById('title');
-  if (t) t.textContent = (S && S.mode === 'watch') ? '溟 对 霄（观战）' : '岚 对 霄（你来下）';
-  if (S.over) tip.textContent = S.winner === 1 ? '你赢了。' : (S.winner === 2 ? '霄赢了。' : '平局。');
+  if (t) t.textContent = (S && S.mode === 'watch') ? '母亲 对 女儿（观战）' : '父亲 对 女儿（你来下）';
+  if (S.over) tip.textContent = S.winner === 1 ? '你赢了。' : (S.winner === 2 ? '女儿赢了。' : '平局。');
   else tip.textContent = '轮到你下（黑）。';
 }
 cv.addEventListener('click', async (e) => {
@@ -273,7 +273,7 @@ cv.addEventListener('click', async (e) => {
   if (!res.ok) { tip.textContent = res.why || '这步不行'; return; }
   S = res.state;
   after();
-  if (res.her && !S.over) tip.textContent = '霄下在 ' + res.her.x + ',' + res.her.y;
+  if (res.her && !S.over) tip.textContent = '女儿下在 ' + res.her.x + ',' + res.her.y;
 });
 document.getElementById('again').onclick = async () => {
   S = await (await fetch('/api/gomoku/new', { method: 'POST' })).json();
@@ -309,7 +309,7 @@ function poll() {
     draw();
     if (S.over) {
       clearInterval(pollTimer); pollTimer = null;
-      tip.textContent = S.winner === 1 ? '溟赢了。' : (S.winner === 2 ? '霄赢了。' : '平局。');
+      tip.textContent = S.winner === 1 ? '母亲赢了。' : (S.winner === 2 ? '女儿赢了。' : '平局。');
     } else if (S.auto) {
       tip.textContent = '观战中：上一步是 ' + (S.autoWho || '—') + ' 走的，每 ' + Math.round((S.autoMs || 6000) / 1000) + ' 秒一步';
     }

@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.1.0",
   "type": "module",
-  "description": "霄的后台面板：DSH 输入区上方一条「霄 · 后台」，点开是全屏 iframe（/xiao → 大肥鱼 ↔ 霄 的对话）",
+  "description": "女儿的后台面板：DSH 输入区上方一条「女儿 · 后台」，点开是全屏 iframe（/xiao → 大肥鱼 ↔ 女儿 的对话）",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js"

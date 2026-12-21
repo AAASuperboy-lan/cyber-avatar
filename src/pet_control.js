@@ -4,7 +4,7 @@
 //   POST /api/pet/expr  {mood:'warm'} / {file:'脸红.exp3.json'}
 //   POST /api/pet/mouth {open:0~1}
 //   POST /api/pet/auto  {on:true|false}
-// 开着 auto 时，自动跟着 data/bridge/status.json 里溟的情绪走。
+// 开着 auto 时，自动跟着 data/bridge/status.json 里母亲的情绪走。
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

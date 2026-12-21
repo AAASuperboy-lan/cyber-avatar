@@ -39,7 +39,7 @@ if (HEADERS_ONLY) {
       const days = new Set(dates).size;
       const span = `｜覆盖 ${days} 天（最早 ${dates[0]}）`;
       const lines = txt.split('\n');
-      const i = lines.findIndex((l) => l.startsWith('> 霄自己写的'));
+      const i = lines.findIndex((l) => l.startsWith('> 女儿自己写的'));
       if (i < 0) continue;
       n++;
       if (lines[i].includes('覆盖')) continue;

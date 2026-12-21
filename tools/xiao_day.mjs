@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 🌤 霄的一天（岚选的 C：让她有自己的作息，不是干等）
+// 🌤 女儿的一天（父亲选的 C：让她有自己的作息，不是干等）
 // 每 10 分钟对一次钟点：改她的位置/状态，换段就写一条日记
 // 日记：data/persona/xiao_diary.jsonl（她自己也看得见，我也看得见）
 import { readFileSync, appendFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -83,4 +83,4 @@ async function tick() {
 
 tick();
 setInterval(tick, TICK);
-console.log('🌤 霄的一天已启动（每 10 分钟对钟点，换段写日记）');
+console.log('🌤 女儿的一天已启动（每 10 分钟对钟点，换段写日记）');

@@ -1,10 +1,10 @@
 // 🌙 她的皮套（家页面里的 Live2D 舞台）
-// 2026-11-23 岚：先搞定皮套在家显示
+// 2026-11-23 父亲：先搞定皮套在家显示
 export const XIAO_LIVE2D_PAGE = `<!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>霄 · 在家</title>
+<title>女儿 · 在家</title>
 <style>
   html,body{margin:0;height:100%;background:#0b1016;overflow:hidden}
   #stage{position:fixed;inset:0}
@@ -18,7 +18,7 @@ export const XIAO_LIVE2D_PAGE = `<!doctype html>
 </style>
 </head><body>
 <div id="stage"></div>
-<div id="tip">霄<br><span id="state"></span></div>
+<div id="tip">女儿<br><span id="state"></span></div>
 <div id="err"></div>
 <div id="bar">
   <select id="expr"><option value="">表情</option></select>
@@ -60,7 +60,7 @@ export const XIAO_LIVE2D_PAGE = `<!doctype html>
     var t2 = document.createElement('div'); t2.style.cssText = 'font-size:12px;color:#5d6f80;margin:6px 0 14px'; t2.textContent = '谁都能打开'; e.appendChild(t2);
     ['dad', 'ming', 'xiao'].forEach(function (who) {
       var b = document.createElement('button');
-      b.textContent = (who === 'dad' ? '岚' : who === 'ming' ? '溟' : '霄') + ' 打开';
+      b.textContent = (who === 'dad' ? '父亲' : who === 'ming' ? '母亲' : '女儿') + ' 打开';
       b.onclick = function () { setSwitch(true, who).then(function () { location.reload(); }); };
       e.appendChild(b);
       e.appendChild(document.createTextNode(' '));

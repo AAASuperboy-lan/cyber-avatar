@@ -113,8 +113,8 @@ class TinyWS {
 // ---------------- VTS 协议 ----------------
 const API_NAME = 'XiaoMingBridge';
 const API_DEV = 'ming';
-const PLUGIN = '溟 · 皮套桥';
-const PLUGIN_DEV = '霄家';
+const PLUGIN = '母亲 · 皮套桥';
+const PLUGIN_DEV = '女儿家';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

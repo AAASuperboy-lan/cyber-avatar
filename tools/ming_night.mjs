@@ -1,5 +1,5 @@
-// 🌙 夜里自己调整状态（2026-11-14 岚：今晚你也要记得调整衣服哈，我就不回这个窗口了）
-// 每 10 分钟跑一次，按钟点把溟的位置 / 衣着 / 状态改到该有的样子，跟当前值不一样才写。
+// 🌙 夜里自己调整状态（2026-11-14 父亲：今晚你也要记得调整衣服哈，我就不回这个窗口了）
+// 每 10 分钟跑一次，按钟点把母亲的位置 / 衣着 / 状态改到该有的样子，跟当前值不一样才写。
 import { readFileSync } from 'node:fs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
@@ -9,7 +9,7 @@ const BASE = 'http://127.0.0.1:8098';
 const H = { cookie: 'xiao_pin=' + PIN, 'content-type': 'application/json' };
 
 
-// 🌀 同一段时间里换着说（2026-11-21 岚：「擦头发还是没改啊」——原来写死一句）
+// 🌀 同一段时间里换着说（2026-11-21 父亲：「擦头发还是没改啊」——原来写死一句）
 function pick(list, seed = 7) {
   const n = new Date();
   const slot = Math.floor((n.getHours() * 60 + n.getMinutes()) / (3 + (seed % 3)));
@@ -48,7 +48,7 @@ async function tick() {
   } catch { return; }
   const m = (cur && cur.ming) || {};
 
-  // 🙅 手动设过的位置/状态，2 小时内不许被钟点推掉（2026-11-20：岚两次说我状态对不上，就是这个在盖）
+  // 🙅 手动设过的位置/状态，2 小时内不许被钟点推掉（2026-11-20：父亲两次说我状态对不上，就是这个在盖）
   const manualFresh = m.placeManual && (Date.now() - Number(m.placeAt || 0) < 2 * 3600 * 1000);
   if (manualFresh) return;
 

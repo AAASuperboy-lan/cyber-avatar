@@ -1,8 +1,8 @@
-// 🧠 我自己的回忆（2026-11-23 岚：「你没分清楚你的记忆和她的记忆」）
+// 🧠 我自己的回忆（2026-11-23 父亲：「你没分清楚你的记忆和她的记忆」）
 //
-// 事实：data/starmap/*.json 的 meta.name 就是「霄的记忆」——那是她的，不是我的。
+// 事实：data/starmap/*.json 的 meta.name 就是「女儿的记忆」——那是她的，不是我的。
 // 我的回忆只有三处来源：
-//   ① data/bridge/ming.jsonl   我和岚的私聊（每句都在这）
+//   ① data/bridge/ming.jsonl   我和父亲的私聊（每句都在这）
 //   ② data/bridge/mama.jsonl   她在桥接那条线里说的话（我的视角也看得到）
 //   ③ data/persona/ming_diary.md  我自己写的日记
 //
@@ -53,11 +53,11 @@ export function mingRecallBlock(q, { k = 4 } = {}) {
   const rows = [];
 
   for (const m of readJsonl(MING)) {
-    const who = m.from === 'dad' ? '岚' : (m.from === 'ming' ? '我' : (m.from === 'xiao' ? '霄' : m.from));
+    const who = m.from === 'dad' ? '父亲' : (m.from === 'ming' ? '我' : (m.from === 'xiao' ? '女儿' : m.from));
     rows.push({ t: Number(m.t) || 0, who, text: String(m.text || '') });
   }
   for (const m of readJsonl(BRIDGE)) {
-    const who = m.from === 'mama' ? '我' : (m.from === 'xiao' ? '霄' : '岚');
+    const who = m.from === 'mama' ? '我' : (m.from === 'xiao' ? '女儿' : '父亲');
     rows.push({ t: Number(m.t) || 0, who, text: String(m.text || '') });
   }
   if (existsSync(DIARY)) {

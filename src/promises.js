@@ -1,11 +1,11 @@
-// 🤝 小约定（2026-12-13 岚：「你决定吧」）
+// 🤝 小约定（2026-12-13 父亲：「你决定吧」）
 //
 // 来源：B 站开源插件「鱼的心」里的 promises.py —— 她答应了什么、还没做，得记着。
 // 做法很朴素，宁可漏也不乱记：
 //   · 只认她"自己说出口的、带时间词或答应词的句子"（"等下给你""明天我拿""我答应你"）
 //   · 一天最多记 3 条，重复的合并
 //   · 3 天没兑现就标过期（不是骂她，只让提示词里不再挂这条）
-//   · 岚说"好了/做到了/弄完了"时，把最近那条标成兑现
+//   · 父亲说"好了/做到了/弄完了"时，把最近那条标成兑现
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -65,8 +65,8 @@ export function openPromises(who, limit = 3) {
     .slice(0, limit);
 }
 
-/** 岚说"好了/做到了" → 把她最近那条标成兑现 */
-export function settleRecent(who, why = '岚说做到了') {
+/** 父亲说"好了/做到了" → 把她最近那条标成兑现 */
+export function settleRecent(who, why = '父亲说做到了') {
   const j = load();
   const it = j.items.filter((x) => x.who === who && !x.done && Date.now() - x.at < 3 * DAY).sort((a, b) => b.at - a.at)[0];
   if (!it) return null;

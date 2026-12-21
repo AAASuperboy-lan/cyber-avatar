@@ -19,7 +19,7 @@ const PROMPT = process.argv[2] || '用三句话介绍一下福州，口语一点
 async function run(name, { url, key, model, maxTokens = 300 }) {
   const body = {
     model,
-    messages: [{ role: 'system', content: '你是剑灵「霄」，说话口语、简短。' }, { role: 'user', content: PROMPT }],
+    messages: [{ role: 'system', content: '你是剑灵「女儿」，说话口语、简短。' }, { role: 'user', content: PROMPT }],
     temperature: 0.8, stream: false, max_tokens: maxTokens,
   };
   const t0 = Date.now();

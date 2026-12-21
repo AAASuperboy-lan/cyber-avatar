@@ -22,7 +22,7 @@ if (cmd === 'add') {
   if (!text) { console.log('要写什么？'); process.exit(1); }
   const stamp = new Date().toLocaleString('zh-CN', { hour12: false });
   const block = `\n### 交接 · ${stamp}\n\n${text}\n`;
-  const cur = existsSync(FILE) ? readFileSync(FILE, 'utf8') : '# 溟 · 交接\n';
+  const cur = existsSync(FILE) ? readFileSync(FILE, 'utf8') : '# 母亲 · 交接\n';
   writeFileSync(FILE, cur.trimEnd() + '\n' + block, 'utf8');
   console.log('已写入交接：' + text.slice(0, 60));
   process.exit(0);

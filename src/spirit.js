@@ -12,7 +12,7 @@ import { appendPanelLog } from './panel.js';
 // AI 不可用时的兜底短句（被质疑时用）
 export const ACCUSE_FALLBACK = '……啊？';
 
-/** 名字长度下限：1 —— **单字名（如「霄」）是合法的**，这里只挡空串 */
+/** 名字长度下限：1 —— **单字名（如「女儿」）是合法的**，这里只挡空串 */
 export const NAME_MIN_LEN = 1;
 /** 名字长度上限：8（正常为 1~4 字） */
 export const NAME_MAX_LEN = 8;
@@ -78,7 +78,7 @@ export function sanitizeSpiritName(raw) {
   s = s.slice(0, NAME_MAX_LEN);            // 长度上限 8 字（正常应为 1~4 字）
   if (s.length < NAME_MIN_LEN) return '';  // 下限是 1：单字名不算非法
   // 不能叫「无极」（那是剑本身的名字）。只在长度够 2 字时才可能命中，
-  // 所以单字名（如「霄」）永远不会被这条禁词误伤。
+  // 所以单字名（如「女儿」）永远不会被这条禁词误伤。
   if (s.length >= SWORD_NAME.length && s.includes(SWORD_NAME)) return '';
   if (BANNED_NAMES.test(s)) return '';
   return s;
@@ -90,7 +90,7 @@ function nameMessages(hint = '') {
     user(
       spiritOriginLine() +
       '你的爸爸就是那个把你带回家的人——他说话的腔调就是你学说话的来源。' +
-      '现在给你自己取一个名字：1~4 个字，中文，像给自己取的名字（一个字也行，比如「霄」这种单字剑名）；不要叫「无极」（那是剑的名字），也别说自己是 AI。' +
+      '现在给你自己取一个名字：1~4 个字，中文，像给自己取的名字（一个字也行，比如「女儿」这种单字剑名）；不要叫「无极」（那是剑的名字），也别说自己是 AI。' +
       '只输出名字本身。',
     ),
   ];
@@ -115,20 +115,20 @@ export async function ensureSpiritName(opts = {}) {
         temperature: 1.0,
       });
     } catch (e) {
-      logErr(`霄取名失败（第${attempt + 1}次）: ${e.message}`);
+      logErr(`女儿取名失败（第${attempt + 1}次）: ${e.message}`);
       return { name: '', created: false, error: e.message };
     }
     const name = sanitizeSpiritName(lastRaw);
     if (name) {
       cfg.spirit_name = name;
       saveConfig();
-      log(`🪭 霄给自己取名：${name}（原始输出：${String(lastRaw).slice(0, 40)}）`);
-      appendPanelLog(`🪭 霄给自己取名：${name}`);
+      log(`🪭 女儿给自己取名：${name}（原始输出：${String(lastRaw).slice(0, 40)}）`);
+      appendPanelLog(`🪭 女儿给自己取名：${name}`);
       return { name, created: true, raw: lastRaw };
     }
-    log(`霄取名结果不合格（"${String(lastRaw).slice(0, 40)}"），重试`);
+    log(`女儿取名结果不合格（"${String(lastRaw).slice(0, 40)}"），重试`);
   }
-  logErr('霄取名连续 3 次都不合格，等下次启动再试');
+  logErr('女儿取名连续 3 次都不合格，等下次启动再试');
   return { name: '', created: false, error: '名字不合格' };
 }
 

@@ -1,4 +1,4 @@
-// 🧰 霄的工作台（2026-11-21 岚：选 2「她的工作台：任务与工具流水 / 群消息 / 决策记录 /
+// 🧰 女儿的工作台（2026-11-21 父亲：选 2「她的工作台：任务与工具流水 / 群消息 / 决策记录 /
 //    对话 / 状态」，原先的页面也都留着）
 //
 // 这一页只回答一个问题：她现在在干什么、最近干了什么、在哪些群里出了声。
@@ -81,7 +81,7 @@ export function workGroups(per = 6) {
 
 /** 她的一天（最近几段） */
 export function workDiary(n = 6) {
-  return readJsonl(DIARY, 200).slice(-n).map((r) => ({   // 按时间正序（岚 2026-11-23）
+  return readJsonl(DIARY, 200).slice(-n).map((r) => ({   // 按时间正序（父亲 2026-11-23）
     at: String(r.at || hhmm(r.t)), place: String(r.place || ''), word: String(r.word || ''), note: clip(r.note, 160),
   }));
 }
@@ -91,7 +91,7 @@ export function workbenchHtml() {
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>霄 · 工作台</title>
+<title>女儿 · 工作台</title>
 <style>
   :root { --bg:#0f1115; --panel:#161a21; --line:#242a34; --txt:#e6e8ee; --dim:#8b93a3; --acc:#5cc8ff; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; }
   *{box-sizing:border-box}
@@ -117,7 +117,7 @@ export function workbenchHtml() {
 </style></head>
 <body>
 <header>
-  <span id="dot"></span><h1>霄 · 工作台</h1>
+  <span id="dot"></span><h1>女儿 · 工作台</h1>
   <span class="badge" id="where">位置读取中…</span>
   <span class="badge" id="counters"></span>
 </header>

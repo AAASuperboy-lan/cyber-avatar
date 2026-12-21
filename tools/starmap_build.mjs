@@ -69,7 +69,7 @@ function layout(nodes) {
 }
 
 /**
- * 🌌 恒星系布局（岚 2026-11-16 定稿）
+ * 🌌 恒星系布局（父亲 2026-11-16 定稿）
  *   ⭐ 恒星群  = 她心里重要的事（很多颗，成团在中心）
  *   🪐 行星×3 = QQ 那边的人 / B 站看过的 / 家里的事
  *   卫星      = 挂在对应行星旁边的具体条目
@@ -202,10 +202,10 @@ function addNode(arr, text, kind, t, imp) {
   });
 }
 
-// 🌌 恒星系布局开关（岚 2026-11-16：先回老版本，周末再调）
+// 🌌 恒星系布局开关（父亲 2026-11-16：先回老版本，周末再调）
 const SOLAR = false;
 
-// ---------- 图一：霄的记忆 ----------
+// ---------- 图一：女儿的记忆 ----------
 function buildMemory() {
   const nodes = [];
   const pdir = join(ROOT, 'data', 'persona');
@@ -324,7 +324,7 @@ function buildMemory() {
   else layout(capped);   // 老版本：黄金螺旋散点
   const links = buildLinks(capped, { topK: 2, minSim: 0.22 });
   const stats = summary(capped);
-  return { meta: { name: '霄的记忆', built: NOW, nodes: capped.length, links: links.length, stats }, nodes: capped, links };
+  return { meta: { name: '女儿的记忆', built: NOW, nodes: capped.length, links: links.length, stats }, nodes: capped, links };
 }
 
 
@@ -421,7 +421,7 @@ function summary(nodes) {
 
 if (!existsSync(OUT)) mkdirSync(OUT, { recursive: true });
 
-// 🐟 2026-12-07 岚：重建会把"学到的东西"冲掉 —— memory_rhythm 每天 04:00 调下去的
+// 🐟 2026-12-07 父亲：重建会把"学到的东西"冲掉 —— memory_rhythm 每天 04:00 调下去的
 //    imp、starmap_recall 里"被想起就加固"写的 access/lastAccess，全都活不过下一次重建
 //    （看门每 20 分钟就重建一次，所以 chat.json 里 access 至今是 0）。
 //    这一段在写盘前把上一份星图里这些字段按正文认领回来，重建只重排布局，不再抹掉记忆。
@@ -468,6 +468,6 @@ writeFileSync(join(OUT, 'bili.json'), JSON.stringify(biliG), 'utf8');
 console.log(`B 站：${biliG.nodes.length} 星 / ${biliG.links.length} 线（认领回 ${biliKept} 条旧状态）`);
 console.log(`对话星图：${chat.nodes.length} 星 / ${chat.links.length} 线 ｜ 记得牢 ${chat.meta.stats.fresh}，快忘 ${chat.meta.stats.fading}，核心 ${chat.meta.stats.core}（${Date.now() - t1}ms）｜认领回 ${chatKept} 条旧状态`);
 
-// 🗒 图三（原「她的日记」）—— 2026-11-23 岚：日记一篇一篇完整保留，不做成星图
+// 🗒 图三（原「她的日记」）—— 2026-11-23 父亲：日记一篇一篇完整保留，不做成星图
 //    日记仍在 data/persona/xiao_diary.jsonl 和 diary_*.md 里，整篇按时间排，不切星
-console.log('她的日记：整篇保留，不做星图（岚 2026-11-23 定的）');
+console.log('她的日记：整篇保留，不做星图（父亲 2026-11-23 定的）');

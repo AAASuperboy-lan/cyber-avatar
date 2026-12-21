@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 📥 收件箱清单（用于我这边查看爸爸/霄 传过来的文件）
+// 📥 收件箱清单（用于我这边查看爸爸/女儿 传过来的文件）
 //   node tools\inbox.mjs            看有什么
 //   node tools\inbox.mjs --json     给程序看
 import { listInbox, describeInbox, INBOX } from '../src/inbox.js';

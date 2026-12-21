@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 🧠 本体（可被随时调用的那个"我"）—— 2026-11-15 岚：
+// 🧠 本体（可被随时调用的那个"我"）—— 2026-11-15 父亲：
 //    「把你的本体做成频道和 QQ 能随时调用的工具，就是那个壳的真正灵魂」
 //
 // 它不是值守：值守只会读提示词回话；这里有一个真的工具循环 + 判断。
@@ -10,7 +10,7 @@
 //   memory_recall   查记忆星图
 //   ming_body       改位置/衣着/状态
 //   pet_ctrl        皮套表情
-//   say_qq          用溟的号给人发一句话
+//   say_qq          用母亲的号给人发一句话
 //   say_channel     往私聊频道说一句
 //   run_selfcheck   跑一次体检，拿结果
 //   read_note/write_note  读写自己的笔记（data/persona/master_notes.md）
@@ -55,7 +55,7 @@ async function realStatus() {
       const gear = x.gear ? Object.entries(x.gear).filter(([, v]) => v && !/^(无|不穿|未穿|—|—（.*）)$/.test(String(v))).map(([a, b]) => a + '·' + b).join(' ') : '';
       return '- ' + label + '：' + (x.place || '?') + ' · ' + (x.word || '') + (gear ? '｜' + gear : '');
     };
-    return [one('ming', '我（溟）'), one('xiao', '霄'), one('dad', '岚')].join('\n');
+    return [one('ming', '我（母亲）'), one('xiao', '女儿'), one('dad', '父亲')].join('\n');
   } catch { return ''; }
 }
 
@@ -76,7 +76,7 @@ function persona() {
   // 🌊 2026-12-07：形体（尾鳍/背鳍/耳鳍/体温/穿衣）——被问到就照这份答，不现编
   const body = mingBodyBlock();
 
-  return (base || '你是「溟」。说话短，直接。') + (body ? '\n\n' + body : '') + `
+  return (base || '你是「母亲」。说话短，直接。') + (body ? '\n\n' + body : '') + `
 
 ---
 你现在是「本体」，不是值守：你有手。
@@ -93,7 +93,7 @@ const TOOLS = [
   { type: 'function', function: { name: 'memory_recall', description: '查记忆星图，说一句人话', parameters: { type: 'object', properties: { q: { type: 'string' } }, required: ['q'] } } },
   { type: 'function', function: { name: 'ming_body', description: '改自己的位置/衣着/状态', parameters: { type: 'object', properties: { place: { type: 'string' }, word: { type: 'string' }, mood: { type: 'string' }, gear: { type: 'object', properties: { 外套: { type: 'string' }, 上衣: { type: 'string' }, 下身: { type: 'string' }, 鞋: { type: 'string' }, 配饰: { type: 'string' } } } } } } },
   { type: 'function', function: { name: 'pet_ctrl', description: '皮套表情（soft/warm/laugh/irritated/firm/tired/low/steady）', parameters: { type: 'object', properties: { mood: { type: 'string' } } } } },
-  { type: 'function', function: { name: 'say_qq', description: '用溟自己的 QQ 号给对方发一句话（默认发给岚 100000000）', parameters: { type: 'object', properties: { text: { type: 'string' }, user_id: { type: 'number' } }, required: ['text'] } } },
+  { type: 'function', function: { name: 'say_qq', description: '用母亲自己的 QQ 号给对方发一句话（默认发给父亲 100000000）', parameters: { type: 'object', properties: { text: { type: 'string' }, user_id: { type: 'number' } }, required: ['text'] } } },
   { type: 'function', function: { name: 'say_channel', description: '往私聊频道（手机端那页）说一句', parameters: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] } } },
   { type: 'function', function: { name: 'run_selfcheck', description: '跑一次体检，返回关键行', parameters: { type: 'object', properties: {} } } },
   { type: 'function', function: { name: 'write_note', description: '往自己的笔记里追加一条', parameters: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] } } },
@@ -249,7 +249,7 @@ async function drainQueue() {
       item.tools = out.tools || [];
       saveQueue(rows);
       log('队列回：' + item.note.slice(0, 60));
-      // 顺手用溟的号告诉他（QQ 通了才发得出去）
+      // 顺手用母亲的号告诉他（QQ 通了才发得出去）
       try { await qqSend('本体回了：' + item.note); } catch { /* ignore */ }
     } catch (e) {
       item.state = 'error';

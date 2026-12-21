@@ -11,7 +11,7 @@
 export function petPage() {
   return `<!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8">
-<title>霄 · 皮套</title>
+<title>女儿 · 皮套</title>
 <style>
   html,body{margin:0;height:100%;background:transparent;overflow:hidden}
   body.chroma{background:#00ff00}

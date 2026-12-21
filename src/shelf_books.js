@@ -1,11 +1,11 @@
-// 📚 书架与任务（2026-11-23 岚：
-//   「书房书架放霄写过的文档和你的日记，霄的房间书架放她自己的日记，
-//     电脑放你的任务（我可以在这里给你塞任务），电视放霄的任务和你们最近的活动」）
+// 📚 书架与任务（2026-11-23 父亲：
+//   「书房书架放女儿写过的文档和你的日记，女儿的房间书架放她自己的日记，
+//     电脑放你的任务（我可以在这里给你塞任务），电视放女儿的任务和你们最近的活动」）
 //
-//   · 书房书架：霄写的文档 + 溟的日记
-//   · 小卧书架：霄的日记（一天一本）
-//   · 电脑：溟的任务（可新增）
-//   · 电视：霄的任务 + 最近活动
+//   · 书房书架：女儿写的文档 + 母亲的日记
+//   · 小卧书架：女儿的日记（一天一本）
+//   · 电脑：母亲的任务（可新增）
+//   · 电视：女儿的任务 + 最近活动
 import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -16,29 +16,29 @@ const HOUSE = join(ROOT, 'data', 'house.json');
 
 // ---------- 书架 ----------
 const DOC_RULES = [
-  { re: /^tasks_.*\.md$/, who: '霄', tag: '干过的活' },
-  { re: /^improvements\.md$/, who: '霄', tag: '改进记录' },
-  { re: /^进度存档_.*\.md$/, who: '霄', tag: '进度存档' },
-  { re: /^交接_.*\.md$/, who: '霄', tag: '交接' },
-  { re: /^style\.md$/, who: '霄', tag: '说话风格' },
+  { re: /^tasks_.*\.md$/, who: '女儿', tag: '干过的活' },
+  { re: /^improvements\.md$/, who: '女儿', tag: '改进记录' },
+  { re: /^进度存档_.*\.md$/, who: '女儿', tag: '进度存档' },
+  { re: /^交接_.*\.md$/, who: '女儿', tag: '交接' },
+  { re: /^style\.md$/, who: '女儿', tag: '说话风格' },
 ];
 
 function bookList(shelf = 'bedroom') {
   const out = [];
   if (!existsSync(PERSONA)) return out;
 
-  // 霄的日记（两个书架都放，书房那份归到"文档"里不重复，所以这里只给小卧）
+  // 女儿的日记（两个书架都放，书房那份归到"文档"里不重复，所以这里只给小卧）
   if (shelf === 'bedroom') {
     for (const f of readdirSync(PERSONA)) {
       const m = f.match(/^diary_(\d{4}-\d{2}-\d{2})\.md$/);
       if (!m) continue;
-      out.push({ id: 'diary:' + m[1], who: '霄', kind: '日记', date: m[1], title: m[1] + ' 的日记' });
+      out.push({ id: 'diary:' + m[1], who: '女儿', kind: '日记', date: m[1], title: m[1] + ' 的日记' });
     }
-    // 闲书（溟写的短东西，放在她书架的空位上）
+    // 闲书（母亲写的短东西，放在她书架的空位上）
     for (const f of readdirSync(PERSONA)) {
       if (!f.startsWith('闲书_') || !f.endsWith('.md')) continue;
       const title = f.replace(/^闲书_/, '').replace(/\.md$/, '');
-      out.push({ id: 'story:' + f, who: '溟', kind: '闲书', date: '', title });
+      out.push({ id: 'story:' + f, who: '母亲', kind: '闲书', date: '', title });
     }
   }
 
@@ -55,12 +55,12 @@ function bookList(shelf = 'bedroom') {
     }
     // 我的日记
     if (existsSync(join(PERSONA, 'ming_diary.md'))) {
-      out.push({ id: 'ming', who: '溟', kind: '日记', date: '', title: '溟的日记' });
+      out.push({ id: 'ming', who: '母亲', kind: '日记', date: '', title: '母亲的日记' });
     }
   }
 
   out.sort((a, b) => {
-    if (a.who !== b.who) return a.who === '溟' ? -1 : 1;
+    if (a.who !== b.who) return a.who === '母亲' ? -1 : 1;
     return String(a.date || a.title) < String(b.date || b.title) ? -1 : 1;
   });
   return out;
@@ -71,24 +71,24 @@ function readBook(id) {
   const s = String(id);
   if (s === 'ming') {
     const p = join(PERSONA, 'ming_diary.md');
-    return existsSync(p) ? { id: s, who: '溟', kind: '日记', date: '', title: '溟的日记', text: readFileSync(p, 'utf8') } : null;
+    return existsSync(p) ? { id: s, who: '母亲', kind: '日记', date: '', title: '母亲的日记', text: readFileSync(p, 'utf8') } : null;
   }
   let m = s.match(/^diary:(\d{4}-\d{2}-\d{2})$/);
   if (m) {
     const p = join(PERSONA, 'diary_' + m[1] + '.md');
-    return existsSync(p) ? { id: s, who: '霄', kind: '日记', date: m[1], title: m[1] + ' 的日记', text: readFileSync(p, 'utf8') } : null;
+    return existsSync(p) ? { id: s, who: '女儿', kind: '日记', date: m[1], title: m[1] + ' 的日记', text: readFileSync(p, 'utf8') } : null;
   }
   m = s.match(/^story:(.+\.md)$/);
   if (m) {
     const p = join(PERSONA, m[1]);
     return existsSync(p)
-      ? { id: s, who: '溟', kind: '闲书', date: '', title: m[1].replace(/^闲书_/, '').replace(/\.md$/, ''), text: readFileSync(p, 'utf8') }
+      ? { id: s, who: '母亲', kind: '闲书', date: '', title: m[1].replace(/^闲书_/, '').replace(/\.md$/, ''), text: readFileSync(p, 'utf8') }
       : null;
   }
   m = s.match(/^doc:(.+\.md)$/);
   if (m) {
     const p = join(PERSONA, m[1]);
-    return existsSync(p) ? { id: s, who: '霄', kind: '文档', date: '', title: m[1].replace(/\.md$/, ''), text: readFileSync(p, 'utf8') } : null;
+    return existsSync(p) ? { id: s, who: '女儿', kind: '文档', date: '', title: m[1].replace(/\.md$/, ''), text: readFileSync(p, 'utf8') } : null;
   }
   return null;
 }
@@ -135,7 +135,7 @@ function addTodo(text, group = 'ming') {
   return { ok: true, item };
 }
 
-// ✅ 2026-12-20：把一条待办做掉（霄用手脚做完之后要能真的销掉）
+// ✅ 2026-12-20：把一条待办做掉（女儿用手脚做完之后要能真的销掉）
 function doneTodo(id, result = '') {
   try {
     const j = readTodos();
@@ -159,7 +159,7 @@ function recentActivity(n = 6) {
     if (existsSync(HOUSE)) {
       const h = JSON.parse(readFileSync(HOUSE, 'utf8'));
       for (const r of (h.log || []).slice(-n)) {
-        const who = r.who === 'xiao' ? '霄' : (r.who === 'ming' ? '溟' : '岚');
+        const who = r.who === 'xiao' ? '女儿' : (r.who === 'ming' ? '母亲' : '父亲');
         out.push({ t: r.t, text: who + '在' + r.room + ' ' + (r.what || '') });
       }
     }

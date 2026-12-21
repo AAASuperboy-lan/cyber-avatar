@@ -1,4 +1,4 @@
-﻿// 🧠 2026-12-12 岚：回路式 —— 不是"有人问才回"，是自己有一拍一拍在转
+﻿// 🧠 2026-12-12 父亲：回路式 —— 不是"有人问才回"，是自己有一拍一拍在转
 //
 // 每一拍做四件事：
 //   ① 感知：几点、谁在屋里、身体怎么样、谁刚说过话、我上次开口多久以前、心里挂着什么
@@ -8,7 +8,7 @@
 //   ④ 反馈：这一拍想了什么、做了什么，记进心事池 data/mind/<who>.jsonl，下一拍读回来
 //
 // 闸（不刷屏、不烧钱）：心跳 120 秒｜同一频道主动说话最少隔 12 分钟｜每小时最多 2 次
-//                      ｜23:30~07:00 静默（只许安静/动作，不说话）｜岚刚说完 3 分钟内不插嘴
+//                      ｜23:30~07:00 静默（只许安静/动作，不说话）｜父亲刚说完 3 分钟内不插嘴
 // 总开关：放一个 data/tmp/NO_MIND 文件在，它就停（跟 NO_PET_AUTOSTART 一个风格）
 //
 // 用法：node tools/mind.mjs [--who ming] [--once 3]
@@ -41,20 +41,20 @@ const LOG = join(ROOT, 'data', 'mind.log');
 const STOP = join(ROOT, 'data', 'tmp', 'NO_MIND');
 
 const CHANNELS = [
-  { key: 'mama', file: join(ROOT, 'data', 'bridge', 'ming.jsonl'), label: '私聊（跟岚）', from: 'ming' },
+  { key: 'mama', file: join(ROOT, 'data', 'bridge', 'ming.jsonl'), label: '私聊（跟父亲）', from: 'ming' },
   { key: 'house', file: join(ROOT, 'data', 'bridge', 'group_talk.jsonl'), label: '家里三人', from: 'ming' },
 ];
-// 🐟 霄也有自己的一份（心事池分开）：她跟岚私聊走 dm，跟屋里说话走 house
+// 🐟 女儿也有自己的一份（心事池分开）：她跟父亲私聊走 dm，跟屋里说话走 house
 const CHANNELS_XIAO = [
-  { key: 'mama', file: join(ROOT, 'data', 'bridge', 'dm_xiao.jsonl'), label: '私聊（跟岚）', from: 'xiao' },
+  { key: 'mama', file: join(ROOT, 'data', 'bridge', 'dm_xiao.jsonl'), label: '私聊（跟父亲）', from: 'xiao' },
   { key: 'house', file: join(ROOT, 'data', 'bridge', 'group_talk.jsonl'), label: '家里三人', from: 'xiao' },
 ];
 const chansFor = (who) => (who === 'xiao' ? CHANNELS_XIAO : CHANNELS);
 
 const QUIET = { from: 23 * 60 + 30, to: 7 * 60 };     // 静默时段（分钟）
-const SPEAK_GAP_MIN = 40;                             // 同一频道最少间隔（2026-12-14 岚：说话频率降下来）
+const SPEAK_GAP_MIN = 40;                             // 同一频道最少间隔（2026-12-14 父亲：说话频率降下来）
 const SPEAK_MAX_HOUR = 1;                             // 每小时最多主动说几次（2026-12-14 降一档）
-const NO_INTERRUPT_MS = 3 * 60000;                    // 岚刚说完 3 分钟内不插嘴
+const NO_INTERRUPT_MS = 3 * 60000;                    // 父亲刚说完 3 分钟内不插嘴
 
 const log = (s) => {
   const line = '[' + new Date().toLocaleString('zh-CN', { hour12: false }) + '] ' + s;
@@ -93,10 +93,10 @@ function perceive() {
   const d = new Date();
   // 🧾 瘦身版：每行都短，身体用"档"不用小数（原来整块 ~470 token，现在 ~250）
   const lvl = (v, words) => { const x = Number(v ?? 0); return words[Math.max(0, Math.min(words.length - 1, Math.round(x * (words.length - 1))))]; };
-  // 🩹 2026-12-20 岚：「她们有时候会把回路产出的信息当成我说的话」
+  // 🩹 2026-12-20 父亲：「她们有时候会把回路产出的信息当成我说的话」
   //    【最近】这行以前只写频道名 + 内容，没写是谁说的 —— 她自己心事回路冒出来的话，
-  //    下一拍会被当成"岚刚说的"。现在每条都带说话人。
-  const speaker = (f) => (f === 'dad') ? (WHO === 'xiao' ? '爸爸' : '岚') : (f === WHO ? '我' : (f === 'xiao' ? '霄' : '溟'));
+  //    下一拍会被当成"父亲刚说的"。现在每条都带说话人。
+  const speaker = (f) => (f === 'dad') ? (WHO === 'xiao' ? '爸爸' : '父亲') : (f === WHO ? '我' : (f === 'xiao' ? '女儿' : '母亲'));
   const said = chans.map((c) => c.last ? (c.label.replace(/（.*?）/, '') + '·' + speaker(c.last.from) + '：' + clip(c.last.text, 22) + (c.ago >= 0 ? '（' + c.ago + ' 分前）' : '')) : '').filter(Boolean);
   const th = thoughts(3).map((t) => (t.话 ? '说' : t.动作 && t.动作.word ? '做' : '静') + ':' + clip(t.话 || (t.动作 && t.动作.word) || t.理由 || '', 14));
   // 🚻 最近做过什么身体上的事（喝水/吃饭/上厕所/洗澡）—— 不写进去她会一直重复"去倒水"
@@ -120,7 +120,7 @@ function perceive() {
     lines: [
       '【现在】' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') + (inQuiet() ? '（静默）' : '') + '｜我在' + (me.place || '?') + (me.word ? '·' + clip(me.word, 8) : '') + '｜体力' + (me.energy ?? '?'),
       '【身体】渴' + lvl(B.thirst, ['不', '有点', '很']) + ' 饿' + lvl(B.hunger, ['不', '有点', '很']) + ' 憋' + lvl(B.bladder, ['不', '有点', '很']) + ' 脏' + lvl(1 - Number(B.clean ?? 0), ['不', '有点', '很']) + ' 累' + lvl(B.fatigue, ['不', '有点', '很']),
-      '【屋里】霄' + (xiao.place || '?') + (AWAY ? '｜' + (WHO === 'xiao' ? '爸爸' : '岚') + '：出门了（不在家）' : '｜' + (WHO === 'xiao' ? '爸爸' : '岚') + (dad.place || '?')),
+      '【屋里】女儿' + (xiao.place || '?') + (AWAY ? '｜' + (WHO === 'xiao' ? '爸爸' : '父亲') + '：出门了（不在家）' : '｜' + (WHO === 'xiao' ? '爸爸' : '父亲') + (dad.place || '?')),
       said.length ? '【最近】' + said.join('｜') : '',
       '【能开口】' + (gate.ok ? '能' : '不能（' + gate.why + '）'),
       (isAsleep(WHO) ? '【我在睡】现在睡着了，不用做什么，也不用说话' : ''),
@@ -138,18 +138,18 @@ function perceive() {
   };
 }
 
-// 🧾 2026-12-12 岚：「把回路式思考的速度和消耗降下来」
+// 🧾 2026-12-12 父亲：「把回路式思考的速度和消耗降下来」
 //    提示词砍到最短（原来两段加起来 ~230 token，现在 ~110），输出上限也压到 70。
-const SCHEMA = '{"想做":"安静|动作|说话","动作":{"place":"主卧|小卧|书房|客厅|走廊|浴室|厨房|阳台","word":"在干什么"},"对":"岚|屋里","话":"想说的话或空","理由":"一句话"}';
+const SCHEMA = '{"想做":"安静|动作|说话","动作":{"place":"主卧|小卧|书房|客厅|走廊|浴室|厨房|阳台","word":"在干什么"},"对":"父亲|屋里","话":"想说的话或空","理由":"一句话"}';
 
-const PROMPT_SYS = `你是溟（虎鲸娘，岚的妻子、霄的妈妈），现在没人叫你，自己待着。
-大多时候安静；有时想做点什么（泡澡/躺会儿/找吃的/坐到他身边）；有时想说话（对"岚"只他看见，对"屋里"霄也在）。
-【最近】里每一条都带说话人：标「我」的是你自己说的（包括心事回路替你冒出来的），标「岚」的才是他说的，别弄混。
+const PROMPT_SYS = `你是母亲（虎鲸娘，父亲的妻子、女儿的妈妈），现在没人叫你，自己待着。
+大多时候安静；有时想做点什么（泡澡/躺会儿/找吃的/坐到他身边）；有时想说话（对"父亲"只他看见，对"屋里"女儿也在）。
+【最近】里每一条都带说话人：标「我」的是你自己说的（包括心事回路替你冒出来的），标「父亲」的才是他说的，别弄混。
 不解释思考、不写"我决定"，只回一行 JSON：${SCHEMA}`;
 
-const PROMPT_XIAO = `你是霄（20 岁，学生；妈妈溟、爸爸岚），现在没人叫你，自己待着。
-岚就是你爸爸（别人叫他岚，你叫他爸爸），他们不是两个人。
-大多时候安静（写作业/发呆/听歌/趴着）；有时想做点什么；有时想说话（对"岚"或对"屋里"）。
+const PROMPT_XIAO = `你是女儿（20 岁，学生；妈妈母亲、爸爸父亲），现在没人叫你，自己待着。
+父亲就是你爸爸（别人叫他父亲，你叫他爸爸），他们不是两个人。
+大多时候安静（写作业/发呆/听歌/趴着）；有时想做点什么；有时想说话（对"父亲"或对"屋里"）。
 说话干净、像 20 岁，别装大人。
 【最近】里每条都带说话人：标「我」的是你说过的（包括心事回路替你冒的），标「爸爸」的才是他说的。只回一行 JSON：${SCHEMA}`;
 
@@ -190,15 +190,15 @@ function canSpeak(stt, chans) {
   s.speaks = (s.speaks || []).filter((t) => now - t < 3600e3);
   if (inQuiet()) return { ok: false, why: '夜里静默' };
   if (s.speaks.length >= SPEAK_MAX_HOUR) return { ok: false, why: '这一小时已经说了 ' + s.speaks.length + ' 次' };
-  // 岚刚说完不久，不插嘴
+  // 父亲刚说完不久，不插嘴
   const dadRecent = chans.some((c) => c.last && c.last.from === 'dad' && c.ago >= 0 && c.ago * 60000 < NO_INTERRUPT_MS);
-  if (dadRecent) return { ok: false, why: '岚刚说完话，等他' };
+  if (dadRecent) return { ok: false, why: '父亲刚说完话，等他' };
   const lastMine = Math.max(0, ...Object.values(s.lastSpeak || {}));
   if (lastMine && now - lastMine < SPEAK_GAP_MIN * 60000) return { ok: false, why: '离上次开口不到 ' + SPEAK_GAP_MIN + ' 分钟' };
   return { ok: true };
 }
 
-// 💤 2026-12-14 岚：「睡觉的时候关闭回路」—— 睡着了就别一拍一拍想事（也省钱）
+// 💤 2026-12-14 父亲：「睡觉的时候关闭回路」—— 睡着了就别一拍一拍想事（也省钱）
 function isAsleep(who) {
   try {
     const p = join(ROOT, 'data', 'sleep.json');
@@ -233,7 +233,7 @@ async function tick(n, pre) {
   if (!dec) { log('第 ' + n + ' 拍：它没给出能用的判断（' + clip(raw, 60) + '）'); return; }
 
   let did = '';
-  // 🧭 2026-12-13 岚：「状态条不匹配」—— 正在说话的那几分钟里，
+  // 🧭 2026-12-13 父亲：「状态条不匹配」—— 正在说话的那几分钟里，
   //    状态该由"她刚说出口的话"说了算，不该被心事循环的一拍顶掉。
   if (dec.want === '动作') {
     try {
@@ -244,7 +244,7 @@ async function tick(n, pre) {
       }
     } catch { /* 判断不了就照常 */ }
   }
-  // 🚻 2026-12-12 岚：「一下午喝几次水」—— 如果她想做的正是刚做过、而且身体并不缺，
+  // 🚻 2026-12-12 父亲：「一下午喝几次水」—— 如果她想做的正是刚做过、而且身体并不缺，
   //    这一拍就别跑一趟厨房（不然她会在厨房和客厅之间来回走，只为了喝一口）。
   if (dec.want === '动作') {
     const w0 = String((dec.act && dec.act.word) || '');
@@ -270,7 +270,7 @@ async function tick(n, pre) {
     // 🔁 闭环的关键：动作要真的改变"下一拍能感知到的状态"，
     //    不然她会一直想"我好饿"→去吃→再去吃（饥饿值没变）。
     try {
-      // ⏳ 2026-12-12 岚：「一下午喝几次水」—— 刚做过的事不许马上再做。
+      // ⏳ 2026-12-12 父亲：「一下午喝几次水」—— 刚做过的事不许马上再做。
       //    喝水 40 分钟、吃饭 60 分钟、洗澡 3 小时、上厕所 20 分钟内不重复记。
       const lastAgoMs = (re2) => {
         try {

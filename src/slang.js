@@ -109,7 +109,7 @@ export function addSlang(gid, input = {}) {
   const meaning = cleanField(input.meaning, SLANG_LIMITS.meaning_chars);
   const source = cleanField(input.source, SLANG_LIMITS.source_chars);
   let tag = cleanField(input.tag, SLANG_LIMITS.tag_chars);
-  // 2026-11-22 岚：「有些梗只要跟着别人复读就行了，没有含义」
+  // 2026-11-22 父亲：「有些梗只要跟着别人复读就行了，没有含义」
   //   → 复读梗允许没有含义：tag 里写「复读」就算数，意思是"别解释，别人刷就跟着刷"
   const isEcho = /复读|跟读|刷屏/.test(`${tag} ${input.tag || ''}`);
   if (!meaning && !source && !isEcho) {

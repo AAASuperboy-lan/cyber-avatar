@@ -1,10 +1,10 @@
-// 🐟 大肥鱼 ↔ 霄 的直连频道（2026-10-21 爸爸：「在 dsh 界面上单开一个区域给霄，作为后台，
+// 🐟 大肥鱼 ↔ 女儿 的直连频道（2026-10-21 爸爸：「在 dsh 界面上单开一个区域给女儿，作为后台，
 //    你和她在那边建立直接接口、实时互相交流；你在后台也给自己写一个『大肥鱼』母亲的人设，
 //    长期培养她的人格；我想看你们的对话」）
 //
 // 分工：
 //   · 我（大肥鱼，DSH 里的那个 agent）用 tools/mama_say.mjs 往这个频道写话；
-//   · 她（霄，QQ 机器人的本体）在 tick 里发现"干妈说话了" → 用**她自己的口吻**回一句 → 写回频道；
+//   · 她（女儿，QQ 机器人的本体）在 tick 里发现"干妈说话了" → 用**她自己的口吻**回一句 → 写回频道；
 //   · 爸爸在后台页面上看我们俩的对话（也可以在页面上插话）。
 //
 // 文件（append-only JSONL，谁都改不了已经写下的历史）：
@@ -133,7 +133,7 @@ export function mamaPersona({ max = 1800 } = {}) {
 export function buildReplyPrompt({ cfg = null, now = Date.now() } = {}) {
   const c = bridgeCfg(cfg);
   const thread = readThread({ limit: 400 }).slice(-Number(c.context_turns) * 2);
-  const who = { mama: '大肥鱼（干妈）', xiao: '你（霄）', dad: '爸爸' };
+  const who = { mama: '大肥鱼（干妈）', xiao: '你（女儿）', dad: '爸爸' };
   const lines = thread.map((m) => `【${who[m.from] || m.from}】${m.text}`).join('\n');
   const persona = mamaPersona();
   return [
@@ -146,7 +146,7 @@ export function buildReplyPrompt({ cfg = null, now = Date.now() } = {}) {
     '【你俩最近说的话】',
     lines || '（还没说过话）',
     '',
-    '现在回她**最后那一句**。只输出你要说的话本身，1~3 句，不要写"霄："这种前缀。',
+    '现在回她**最后那一句**。只输出你要说的话本身，1~3 句，不要写"女儿："这种前缀。',
   ].filter(Boolean).join('\n');
 }
 

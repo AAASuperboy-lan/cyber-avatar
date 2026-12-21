@@ -1,7 +1,7 @@
-// 两个人随便逛（岚 2026-11-23：「你们两个应该都能逛吧，爱去哪里去哪里，这是生活啊」）
+// 两个人随便逛（父亲 2026-11-23：「你们两个应该都能逛吧，爱去哪里去哪里，这是生活啊」）
 //
 // 每 2 分钟看一眼：谁该挪窝了就挪。规矩：
-//   · 手动（岚摆的）/ 自己说的 → 不碰
+//   · 手动（父亲摆的）/ 自己说的 → 不碰
 //   · 睡着 → 睡的那间屋子
 //   · 其余：在几间屋子里按"待腻了"的概率换地方，换的时候顺手写一句在干什么
 // 写状态一律 placeWhy='情景判断' + auto，不占锁。
@@ -21,7 +21,7 @@ const CFG = JSON.parse(readFileSync(join(ROOT, 'config.json'), 'utf8'));
 const PIN = String((CFG.bridge || {}).phone_pin || '');
 const H = { cookie: 'xiao_pin=' + PIN, 'content-type': 'application/json' };
 const BASE = 'http://127.0.0.1:8098';
-const TICK_MS = 40000;   // 原来 120s，太迟钝（岚 2026-11-29：中午那次为什么那么快，希望成常态）
+const TICK_MS = 40000;   // 原来 120s，太迟钝（父亲 2026-11-29：中午那次为什么那么快，希望成常态）
 
 // 每间屋子能干什么（写状态时配的词）
 const PLACES = {
@@ -171,7 +171,7 @@ async function tick() {
     }
   } catch { /* 换不成就算了 */ }
 
-  // 睡着的人一律不挪（岚 2026-11-30：午睡时被挪去厨房）
+  // 睡着的人一律不挪（父亲 2026-11-30：午睡时被挪去厨房）
   const __sleepState = String((readJson(join(ROOT, 'data', 'sleep.json'), { state: 'awake' }) || {}).state || 'awake');
   if (__sleepState === 'asleep' || __sleepState === 'napping') {
     log('她睡着了（' + __sleepState + '），这一轮不挪人');
@@ -181,7 +181,7 @@ async function tick() {
   const __h = new Date().getHours();
   const night = __h >= 23 || __h < 6;   // 夜里不瞎逛（两个人共用）
 
-  // 霄
+  // 女儿
   const x = st.xiao || {};
   const xWhy = String(x.placeWhy || '');
   if (sleep.state !== 'awake') {
@@ -194,17 +194,17 @@ async function tick() {
     if (needX) {
       await setPlace('xiao', needX[0], needX[1]).catch(() => {});   // setPlace 里已经记过这一笔了
       markMoved('xiao', needX[0]);
-      log('霄 → ' + needX[0] + '（' + needX[1] + '，身体需要）');
+      log('女儿 → ' + needX[0] + '（' + needX[1] + '，身体需要）');
     } else if (d.done && !night) {
       const to = pickRoom(String(x.place || ''));
       const word = PLACES[to][Math.floor(Math.random() * PLACES[to].length)];
       await setPlace('xiao', to, word).catch(() => {});
       markMoved('xiao', to);
-      log('霄 → ' + to + '（' + word + '，在原来那间待了 ' + d.stayMin + ' 分钟）');
+      log('女儿 → ' + to + '（' + word + '，在原来那间待了 ' + d.stayMin + ' 分钟）');
     }
   }
 
-  // 我（溟）
+  // 我（母亲）
   const m = st.ming || {};
   const mWhy = String(m.placeWhy || '');
   if (mWhy !== '手动' && mWhy !== '自己说的') {
@@ -213,14 +213,14 @@ async function tick() {
     if (needM) {
       await setPlace('ming', needM[0], needM[1]).catch(() => {});   // setPlace 里已经记过这一笔了
       markMoved('ming', needM[0]);
-      log('溟 → ' + needM[0] + '（' + needM[1] + '，身体需要）');
+      log('母亲 → ' + needM[0] + '（' + needM[1] + '，身体需要）');
     } else if (d2.done && !night) {
       const to = pickRoom(String(m.place || ''));
       const pool = MING_WORDS[to] || PLACES[to];
       const word = pool[Math.floor(Math.random() * pool.length)];
       await setPlace('ming', to, word).catch(() => {});
       markMoved('ming', to);
-      log('溟 → ' + to + '（' + word + '）');
+      log('母亲 → ' + to + '（' + word + '）');
     }
   }
 

@@ -110,7 +110,7 @@ export function createMockTransport(opts = {}) {
     },
     async getGroupMemberInfo() {
       // 模拟器里的群名片 = 她的名字（spirit_name），不是「剑灵」（那是身份）
-      return { card: String(cfg.spirit_name || '').trim() || '霄', nickname: 'CyberAvatar' };
+      return { card: String(cfg.spirit_name || '').trim() || '女儿', nickname: 'CyberAvatar' };
     },
     async getGroupList() {
       return [{ group_id: '999999', group_name: '中枢' }];

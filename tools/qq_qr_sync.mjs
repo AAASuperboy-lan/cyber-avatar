@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 🔄 两个号的二维码都同步（2026-11-20）
-//   霄的号（napcat）  → data/tmp/napcat_qr.png      （页面 /qqqr 显示这张）
-//   溟的号（napcat2） → data/tmp/napcat2_qr.png
+//   女儿的号（napcat）  → data/tmp/napcat_qr.png      （页面 /qqqr 显示这张）
+//   母亲的号（napcat2） → data/tmp/napcat2_qr.png
 // 每 20 秒拉一次，容器里换了新码页面就跟着换。
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, statSync } from 'node:fs';
@@ -45,4 +45,4 @@ function tick() {
 
 tick();
 setInterval(tick, TICK);
-console.log('🔄 两个号的二维码同步已启动（霄→napcat_qr.png，溟→napcat2_qr.png）');
+console.log('🔄 两个号的二维码同步已启动（女儿→napcat_qr.png，母亲→napcat2_qr.png）');

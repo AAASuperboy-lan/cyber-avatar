@@ -21,7 +21,7 @@ function readJsonl(p, n = 4000) {
 
 const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
 
-/** 收集今天她相关的原始素材（只取她说的 + 家里发生的 + 和岚的对话） */
+/** 收集今天她相关的原始素材（只取她说的 + 家里发生的 + 和父亲的对话） */
 function collect(dayOffset = 0) {
   const d0 = new Date(); d0.setHours(0, 0, 0, 0);
   const from = d0.getTime() - dayOffset * 86400000;
@@ -53,11 +53,11 @@ function collect(dayOffset = 0) {
 
   const dm = readJsonl(join(DATA, 'bridge', 'dm_xiao.jsonl'))
     .filter((r) => Number(r.t) >= from && Number(r.t) < to)
-    .map((r) => ({ t: Number(r.t), text: (r.from === 'dad' ? '岚：' : '我：') + String(r.text || '') }));
+    .map((r) => ({ t: Number(r.t), text: (r.from === 'dad' ? '父亲：' : '我：') + String(r.text || '') }));
 
   const mama = readJsonl(join(DATA, 'bridge', 'mama.jsonl'))
     .filter((r) => Number(r.t) >= from && Number(r.t) < to)
-    .map((r) => ({ t: Number(r.t), text: (r.from === 'dad' ? '岚：' : (r.from === 'mama' ? '我妈：' : '我：')) + String(r.text || '') }));
+    .map((r) => ({ t: Number(r.t), text: (r.from === 'dad' ? '父亲：' : (r.from === 'mama' ? '我妈：' : '我：')) + String(r.text || '') }));
 
   const all = [...her, ...house, ...dm, ...mama]
     .filter((r) => r.text && r.text.trim().length > 1)
@@ -78,7 +78,7 @@ async function summarize(items) {
   if (!items.length) return [];
   const raw = items.slice(-120).map((r) => new Date(r.t).toLocaleTimeString('zh-CN', { hour12: false }).slice(0, 5) + ' ' + r.text).join('\n');
   const out = await callChat([
-    sys('你是霄。现在是睡前。把今天发生的事，写成 3~5 条你自己会记住的短句。'
+    sys('你是女儿。现在是睡前。把今天发生的事，写成 3~5 条你自己会记住的短句。'
       + '要求：第一人称、每句 12~40 字、只写真实发生过的（下面素材里有的）、不抒情、不编。'
       + '每条前面不要编号，一行一条。没有特别的事就写"今天没什么，跟平常一样"。'),
     user('今天的素材：\n' + raw),

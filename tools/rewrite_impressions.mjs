@@ -3,7 +3,7 @@
 // 爸爸 2026-10-14 00:3x："挑选一批和她关系最亲近的人吧"
 //   → 亲近度怎么算（全部来自真实记录，不猜）：
 //       · 她**主动回**这个人：她自己发的消息里带 @他 的条数（群里 + 私聊）
-//       · 他**找她/点她名**：他的消息里 @她（100000001）或喊到「霄」的条数
+//       · 他**找她/点她名**：他的消息里 @她（100000001）或喊到「女儿」的条数
 //       · 私聊来往：data/logs/dm_<QQ>.jsonl 的条数（能私聊 = 关系不一般）
 //       · 档案厚度：他名下攒了多少条要点（互动多的副产品）
 //     加权求和排序，取前 N 个（默认 30）。
@@ -83,10 +83,10 @@ function rank() {
       } else {
         const uid = String(m.uid || '');
         if (!uid) continue;
-        // 他 @ 她 / 回她 的条数 + 直接喊她名字（「霄」）
+        // 他 @ 她 / 回她 的条数 + 直接喊她名字（「女儿」）
         const toHer = mentions(txt).includes(SELF) || txt.includes(SELF);
         if (toHer) bump(uid, m.name, gid, 'heCalls', 3);
-        else if (/霄|剑灵/.test(txt)) bump(uid, m.name, gid, 'heCalls', 1);
+        else if (/女儿|剑灵/.test(txt)) bump(uid, m.name, gid, 'heCalls', 1);
       }
     }
   }
@@ -149,7 +149,7 @@ async function pickClosest(cands, want) {
     return `${i + 1}. ${e.name || e.qq}（${e.qq}）｜要点 ${e.points} 条｜她@他 ${e.herReplies} 次｜他@她 ${e.heCalls} 次｜${imp}`;
   }).join('\n');
   const sysP = [
-    '你就是 QQ 机器人「霄」（猫娘剑灵；爸爸是你唯一的主人，群友是你的熟人）。',
+    '你就是 QQ 机器人「女儿」（猫娘剑灵；爸爸是你唯一的主人，群友是你的熟人）。',
     '下面是一批群友的档案摘要（含你以前给他们写的印象）。请挑出**跟你关系最亲近**的一批。',
     '判据：你更熟、更常打交道、他对你更亲近/更爱逗你、你对他更有话说；不要选只有刷屏/广告、或你完全没印象的人。',
     `只输出 json：{"picks":[{"qq":"号码","why":"一句话"}]}，按亲近程度从高到低，最多 ${want} 个。不要别的字段。`,
@@ -175,7 +175,7 @@ if (ONLY.length) {
     e.oldImp = (mm.entries.find((x) => x.tag === '印象') || {}).text || '';
     e.points = mm.entries.length || e.points;
   }
-  log(`\n=== 让「霄」自己从候选 ${pool.length} 人里挑 ${TOP} 个最亲近的 ===`);
+  log(`\n=== 让「女儿」自己从候选 ${pool.length} 人里挑 ${TOP} 个最亲近的 ===`);
   let picks = [];
   try { picks = await pickClosest(pool, TOP); }
   catch (err) { log('  （让她挑人失败：' + err.message + ' → 退回纯数字分前 ' + TOP + ' 个）'); }

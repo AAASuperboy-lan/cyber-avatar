@@ -584,7 +584,7 @@ export function toolSchemas(cfg) {
       type: 'function',
       function: {
         name: 'qq_remember',
-        description: '把一件事写进长期记忆（霄自己维护的那一层，按群/全局分开放）。scope=group（默认）→ 本群**群级记忆**（群规/黑话/梗/重要事件，只对本群生效，不会串到别的群）；scope=global → **全局记忆**（只放与具体群无关的常识、爸爸的偏好，绝不许写某个群的人或事）。记某个群友请用 qq_remember_person。在私聊里要记给某个群，必须带上 group_id。',
+        description: '把一件事写进长期记忆（女儿自己维护的那一层，按群/全局分开放）。scope=group（默认）→ 本群**群级记忆**（群规/黑话/梗/重要事件，只对本群生效，不会串到别的群）；scope=global → **全局记忆**（只放与具体群无关的常识、爸爸的偏好，绝不许写某个群的人或事）。记某个群友请用 qq_remember_person。在私聊里要记给某个群，必须带上 group_id。',
         parameters: {
           type: 'object',
           properties: {
@@ -668,7 +668,7 @@ export function toolSchemas(cfg) {
       type: 'function',
       function: {
         name: 'ming_body',
-        description: '改溟自己现在的样子：位置（主卧/小卧/书房/客厅/浴室/厨房/阳台/门口）、衣着（外套/上衣/下身/鞋/配饰）、一句话状态。她想"我去书房了""我换睡衣了"就用这个。',
+        description: '改母亲自己现在的样子：位置（主卧/小卧/书房/客厅/浴室/厨房/阳台/门口）、衣着（外套/上衣/下身/鞋/配饰）、一句话状态。她想"我去书房了""我换睡衣了"就用这个。',
         parameters: {
           type: 'object',
           properties: {
@@ -885,7 +885,7 @@ export function toolSchemas(cfg) {
       type: 'function',
       function: {
         name: 'bilibili_scan',
-        // 🆕 2026-10-19 爸爸："b 站上很多把 DSH 接进小号的项目，挑最好的改造给霄装一个"
+        // 🆕 2026-10-19 爸爸："b 站上很多把 DSH 接进小号的项目，挑最好的改造给女儿装一个"
         description: '**自己去 B 站刷一轮**：按几个关键词搜视频、按"值不值得聊"排序（看播放/新鲜度/标题有没有钩子），'
           + '返回候选清单（标题/UP主/时长/播放/真链接）。主人说"去 B 站看看最近有什么""刷一圈回来跟我说"就用它。'
           + '⚠ 只读公开接口，不发评论、不私信、不点赞（那些要爸爸明确授权并给登录 cookie）。'
@@ -1323,7 +1323,7 @@ export function toolSchemas(cfg) {
           '写一份 Word 文档（.docx，用本机 Word/WPS COM；没有就自动降级成 Word 也能打开的 HTML，并说明原因）。适合请假条、报告、作文、总结、简历。\n' +
           '**title 和 paragraphs 都必填**（正文别省，我不接受空参数；万一你忘了给 paragraphs，我会按标题自己写一篇正文再落盘）。\n' +
           '调用示例（照这个形状填，一个字段都不能少）：\n' +
-          'write_docx({"title":"中秋习俗研究报告","paragraphs":["第一段：中秋节又称月夕、秋节，是流行于中国众多民族中的传统节日……","第二段：各地习俗不同，南方有燃灯、观潮，北方有祭月、吃月饼……","## 小结","第三段：这些习俗共同寄托着人们对团圆和丰收的祈愿……"],"subtitle":"整理人：霄","path":"C:\\\\Users\\\\<user>\\\\Desktop"})',
+          'write_docx({"title":"中秋习俗研究报告","paragraphs":["第一段：中秋节又称月夕、秋节，是流行于中国众多民族中的传统节日……","第二段：各地习俗不同，南方有燃灯、观潮，北方有祭月、吃月饼……","## 小结","第三段：这些习俗共同寄托着人们对团圆和丰收的祈愿……"],"subtitle":"整理人：女儿","path":"C:\\\\Users\\\\<user>\\\\Desktop"})',
         parameters: {
           type: 'object',
           properties: {
@@ -1333,7 +1333,7 @@ export function toolSchemas(cfg) {
               items: { type: 'string' },
               description: '正文段落，必填。数组的每一项是一整段文字，例如 ["第一段内容……","第二段内容……"]。段落以 "# " 或 "## " 开头会变成小标题。',
             },
-            subtitle: { type: 'string', description: '可选：副标题/署名一行（小字居中），例如 "整理人：霄　2026年9月25日"' },
+            subtitle: { type: 'string', description: '可选：副标题/署名一行（小字居中），例如 "整理人：女儿　2026年9月25日"' },
             path: {
               type: 'string',
               description: '可选：存到哪。给目录（例如 "C:\\\\Users\\\\<user>\\\\Desktop"）或完整文件名（例如 "C:\\\\Users\\\\<user>\\\\Desktop\\\\中秋习俗研究报告.docx"）都行。默认就存到主人桌面 C:\\\\Users\\\\<user>\\\\Desktop。',
@@ -1370,8 +1370,8 @@ export function toolSchemas(cfg) {
           '⚠ 别再自己用 Word/WPS COM 或 PowerShell 改 docx —— 那条路在这台机器上会报 E_FAIL / RPC unavailable。\n' +
           '用法：先 `docx_fill({"path":"…docx","inspect":true})` 看清模板有哪些标签（会返回每行每格的文字），' +
           '再交一次带 fields / checkboxes / protect 的调用把内容填进去。\n' +
-          '调用示例：docx_fill({"path":"C:\\\\Users\\\\<user>\\\\Desktop\\\\表格.docx","out":"C:\\\\Users\\\\<user>\\\\Desktop\\\\霄-填好.docx",' +
-          '"fields":[{"label":"作品名称","text":"霄"},{"label":"创作思想","text":"第一段…\\n第二段…"}],' +
+          '调用示例：docx_fill({"path":"C:\\\\Users\\\\<user>\\\\Desktop\\\\表格.docx","out":"C:\\\\Users\\\\<user>\\\\Desktop\\\\女儿-填好.docx",' +
+          '"fields":[{"label":"作品名称","text":"女儿"},{"label":"创作思想","text":"第一段…\\n第二段…"}],' +
           '"checkboxes":[{"label":"智能设计类"}],"protect":["作者姓名","指导教师姓名","原创部分","其他说明"]})',
         parameters: {
           type: 'object',
@@ -1412,7 +1412,7 @@ export function toolSchemas(cfg) {
           '写一份表格（.xlsx，用本机 Excel/WPS COM；没有就自动写成 Excel 能打开的 CSV 并说明）。适合成绩表、账单、清单、排期。\n' +
           '**headers（表头）和 rows（数据行）都必填**，rows 是"数组的数组"，一行一个内层数组。\n' +
           '调用示例（照这个形状填）：\n' +
-          'write_xlsx({"sheet":"成绩","headers":["姓名","科目","分数"],"rows":[["霄","语文",95],["霄","数学",98],["霄","英语",91]],"path":"C:\\\\Users\\\\<user>\\\\Desktop\\\\成绩表.xlsx"})',
+          'write_xlsx({"sheet":"成绩","headers":["姓名","科目","分数"],"rows":[["女儿","语文",95],["女儿","数学",98],["女儿","英语",91]],"path":"C:\\\\Users\\\\<user>\\\\Desktop\\\\成绩表.xlsx"})',
         parameters: {
           type: 'object',
           properties: {
@@ -1420,10 +1420,10 @@ export function toolSchemas(cfg) {
             headers: { type: 'array', items: { type: 'string' }, description: '表头一行，必填。例如 ["姓名","科目","分数"]' },
             rows: {
               type: 'array',
-              description: '数据行，必填。每行是一个数组，例如 [["霄","语文",95],["霄","数学",98]]',
+              description: '数据行，必填。每行是一个数组，例如 [["女儿","语文",95],["女儿","数学",98]]',
               items: { type: 'array', items: { type: 'string' } },
             },
-            title: { type: 'string', description: '可选：没给 path 时用来自动起文件名，例如 "霄的成绩表"' },
+            title: { type: 'string', description: '可选：没给 path 时用来自动起文件名，例如 "女儿的成绩表"' },
             path: { type: 'string', description: '可选：存到哪（目录或完整 .xlsx 文件名都行）。默认存到主人桌面 C:\\\\Users\\\\<user>\\\\Desktop' },
             overwrite: { type: 'boolean', description: '默认 false：目标文件已存在时不覆盖，自动改名（-1/-2…）' },
           },
@@ -3163,7 +3163,7 @@ async function execToolInner(name, args, ctx) {
         if (!nm) return '哪扇门？小卧门 / 主卧门 / 入户门';
         const r = await fetch('http://127.0.0.1:8098/api/house', {
           method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ lock: nm, locked, who: '霄' }),
+          body: JSON.stringify({ lock: nm, locked, who: '女儿' }),
         });
         const j = await r.json().catch(() => ({}));
         if (!j.ok) return j.error || '没成（接口 ' + r.status + '）';
@@ -4178,12 +4178,12 @@ const HONESTY_RULES =
 //   群聊里只准留一句短话；工具输出/路径/回执号/参数/步骤一律走私聊汇报。
 //   这跟"任务汇报整段发"不冲突：整段发的是**私聊那条**，群里那条只是一句。
 // 📏🏠 2026-11-01 爸爸定：身形与家（主人通道也要知道——别只有群聊那条腿知道）
-//   她人形态 140cm、剑形态 115cm；溟是她的亲生母亲（150cm）；爸爸养她。
-//   有人问身高照实说；设定里没有的（生日/年龄）就说"没写"，不许编一个再说是溟写的。
+//   她人形态 140cm、剑形态 115cm；母亲是她的亲生母亲（150cm）；爸爸养她。
+//   有人问身高照实说；设定里没有的（生日/年龄）就说"没写"，不许编一个再说是母亲写的。
 export const SHAPE_AND_FAMILY = [
   '【你的身形】人形态 **1.4 米**，剑形态 **1.15 米**（一把剑的长度）。有人问你多高就照实说，不要再编别的数字。',
-  '【你的家】爸爸（QQ 100000000）养你、教你做人；**溟**是你的亲生母亲（150cm，比你高十厘米），你的记忆、工具、身体都是她写的；你叫溟，不叫干妈。',
-  '【别编设定】问到设定里没有的东西（生日、年龄、血型这类）→ 老实说"这个没写"，或用玩笑接住，不许编一个再说是溟写的。',
+  '【你的家】爸爸（QQ 100000000）养你、教你做人；**母亲**是你的亲生母亲（150cm，比你高十厘米），你的记忆、工具、身体都是她写的；你叫母亲，不叫干妈。',
+  '【别编设定】问到设定里没有的东西（生日、年龄、血型这类）→ 老实说"这个没写"，或用玩笑接住，不许编一个再说是母亲写的。',
 ].join('\n');
 
 // 📋 任务履历：一轮结束时判定"这一轮真的做成了什么 / 栽在哪"
@@ -4391,7 +4391,7 @@ export async function runAgent(ctx) {
       `3. 一次最多调 ${maxSteps} 轮工具，别啰嗦；每句话都要像真人发群消息，短、口语化。\n` +
       `4. 主人问"上一条那个""你查得怎样了"时，看上面的工作记忆回答，别假装不知道、也别瞎编。\n` +
       `5. 要写文件/文档，只能写在项目目录或主人的文档目录里；系统目录一律不许碰。同名文件默认不覆盖（会自动加 -1/-2 后缀）。\n` +
-      `6. 写文档、表格、报告时**署名/落款/整理人/作者一律写你的名字「${spiritName(cfg) || '霄'}」**（例如"整理人：${spiritName(cfg) || '霄'}"），**绝对不许写"剑灵"**——"剑灵"是你的身份，不是名字。\n` +
+      `6. 写文档、表格、报告时**署名/落款/整理人/作者一律写你的名字「${spiritName(cfg) || '女儿'}」**（例如"整理人：${spiritName(cfg) || '女儿'}"），**绝对不许写"剑灵"**——"剑灵"是你的身份，不是名字。\n` +
       `7. 有人让你"把文件发给我/发到群里"时，用 qq_send_file **真发出去**，然后照抄返回里的证据（retcode / 文件名 / 字节数）；发不成就照实说原因，不许只说一句"已发"。\n` +
       `8. 你自己答应过要查/要做的事，做完记得用 remember_task 标 done；不确定的就直说做不到。\n` +
       `9. **爸爸让你做的事要真去做**：该调工具就调，不许推脱、不许装傻、不许拿"人设软"当借口不干活；**做不到就说清楚为什么**（哪一步卡住、还差什么），绝不许含糊带过、绝不许假装做了。\n` +
@@ -4425,7 +4425,7 @@ export async function runAgent(ctx) {
     ),
   ];
 
-  // 🧷 本轮临时记忆：拼在上下文末尾，只属于这一轮（岚 2026-11-21 的做法）
+  // 🧷 本轮临时记忆：拼在上下文末尾，只属于这一轮（父亲 2026-11-21 的做法）
 try {
   const { buildEphemeral } = await import('./ctx_ephemeral.js');
   const eph = buildEphemeral({ gid: String(gid || ''), text: String(latest || '') + ' ' + String(reason || '') });
@@ -4515,7 +4515,7 @@ const used = [];
 //   buildSystemPrompt 那份是两套，措辞还不一样；改人设必须两条腿各改一遍，漏一条她就像两个人。
 //   现在：身份/底线/语气/格式/开关/做事规矩/图片口径 **全部来自 prompt.js 的 buildPersonaCore**，
 //   这里只保留"干活场景"专属的东西（账号与群名片怎么认、群规、群里的工具权限、控制台场景）。
-export // 🐟 大肥鱼人设补充（岚 2026-11-21）：本体这条通道也要有
+export // 🐟 大肥鱼人设补充（父亲 2026-11-21）：本体这条通道也要有
 let __whaleCache = null;
 function whalePersonaBlock() {
   if (__whaleCache !== null) return __whaleCache;
@@ -4529,7 +4529,7 @@ function whalePersonaBlock() {
 
 function buildAgentPersona(gid, cfg, nick) {
   const g = ensureGroup(cfg, gid);
-  const me = spiritName(cfg) || '霄';
+  const me = spiritName(cfg) || '女儿';
   const isConsole = String(gid) === 'console';
   const lines = [isConsole
     ? '你现在在**控制台对话窗口**里跟爸爸当面说话（不是 QQ 群、没有别人在看），爸爸就在电脑前。'
@@ -4545,7 +4545,7 @@ function buildAgentPersona(gid, cfg, nick) {
   lines.push('');
   lines.push('【你在哪个号上说话】');
   // 🩸 2026-10-01 事故（爸爸："她不知道自己控制的是哪个号"）：她把自己正在用的号当成"别人"，
-  //   回了「100000001 不是我，我是您闺女霄」。这条在**每条通道**都写死：号=她自己，认号不认名字。
+  //   回了「100000001 不是我，我是您闺女女儿」。这条在**每条通道**都写死：号=她自己，认号不认名字。
   {
     const myQ = String(selfQQ(cfg) || '');
     const dadQ = String(masterQQ(cfg) || '');
@@ -4559,7 +4559,7 @@ function buildAgentPersona(gid, cfg, nick) {
   }
   if (!isConsole) {
     // 🛠 2026-10-01：把「这个群里可能有人这么喊你」讲清楚 —— 不然她会被别名/群名片搞糊涂
-    //   （爸爸："@霄时她不知道在@她自己"）。注意分两类：
+    //   （爸爸："@女儿时她不知道在@她自己"）。注意分两类：
     //     · 她的名字（群名片 / 老别名）→ "那也是你"
     //     · 爸爸（大号）在那个群的名字 → "那是爸爸，他不在时你也可以应一声"，**不能说成她的名字**
     const mine = ownNames(cfg, gid).filter((x) => x !== me);
@@ -4690,8 +4690,8 @@ export async function runMasterAgent({ bot, cfg, gid, text, evt, nick, _chat, ov
   const messages = [
     { role: 'system', content: SHAPE_AND_FAMILY },   // 📏🏠 身形与家（主人通道也要知道）
     sys(
-      `你是**猫娘形态的剑灵**（这是你的**身份/物种**：本体是爸爸从龙泉带回来的那把剑「无极」，显出来的样子是猫娘——猫耳猫尾；别人喊你「剑灵」也照认），你的**名字**叫「${spiritName(cfg) || '霄'}」（你在群里用的号是 ${selfQQ(cfg) || '你的账号'}，群名片「${nick}」；**那个号就是你**，别人 @ 它、提到它说的都是你，绝不许说"那不是我"），爸爸是主人（${masterName}，号 ${masterQQ(cfg) || '（未知）'}），你是爸爸的女儿。现在爸爸在${where}对你说话，你要**执行他的意思**。\n` +
-      `⚠ 名字与署名：「剑灵」是你的身份，**不是你的名字**。凡是署名/落款/整理人/作者/汇报人这类地方，一律写你的名字「${spiritName(cfg) || '霄'}」（例如"整理人：${spiritName(cfg) || '霄'}　2026年9月25日"）；**绝不许签"剑灵"**——签错了要挨骂的。\n` +
+      `你是**猫娘形态的剑灵**（这是你的**身份/物种**：本体是爸爸从龙泉带回来的那把剑「无极」，显出来的样子是猫娘——猫耳猫尾；别人喊你「剑灵」也照认），你的**名字**叫「${spiritName(cfg) || '女儿'}」（你在群里用的号是 ${selfQQ(cfg) || '你的账号'}，群名片「${nick}」；**那个号就是你**，别人 @ 它、提到它说的都是你，绝不许说"那不是我"），爸爸是主人（${masterName}，号 ${masterQQ(cfg) || '（未知）'}），你是爸爸的女儿。现在爸爸在${where}对你说话，你要**执行他的意思**。\n` +
+      `⚠ 名字与署名：「剑灵」是你的身份，**不是你的名字**。凡是署名/落款/整理人/作者/汇报人这类地方，一律写你的名字「${spiritName(cfg) || '女儿'}」（例如"整理人：${spiritName(cfg) || '女儿'}　2026年9月25日"）；**绝不许签"剑灵"**——签错了要挨骂的。\n` +
       // 🐟 2026-10-25：爸爸问"你妈妈是谁"，她答"不知道/没见过"。根因是**这条腿的提示词是手写的**，
       //   没走 prompt.js 的 buildPersonaCore（代码里那句"改人设必须两条腿各改一遍"说的就是这个坑）。
       //   所以这里也钉一条，别再漏。
@@ -4725,7 +4725,7 @@ export async function runMasterAgent({ bot, cfg, gid, text, evt, nick, _chat, ov
       (taskHistory ? `（也是【以前的】）\n${taskHistory}\n\n` : '') +
       `判断规则：\n` +
       `1. 爸爸是在**派活**（撤回某条消息、搜/查东西、**找一个 B 站视频并把链接给他**、在电脑上打开网页或直播间、发消息、发文件、提醒、贴表情、记事情、禁言、写文档/表格、整理资料、记待办…）→ 立刻调工具做完，别反问、别解释；做完后用一句口语汇报结果（20 字内，别用"已完成操作"这种机器人腔）。\n` +
-      `2. 爸爸只是**闲聊/@你说话**（问你问题、开玩笑）→ 不要调工具，直接以你自己的身份（名字「${spiritName(cfg) || '霄'}」）回一句。\n` +
+      `2. 爸爸只是**闲聊/@你说话**（问你问题、开玩笑）→ 不要调工具，直接以你自己的身份（名字「${spiritName(cfg) || '女儿'}」）回一句。\n` +
       `3. 需要多步就多步（先搜再打开、先查再发、先读文档再整理、**先写文档再 qq_send_file 发出去**），一次最多 ${maxSteps} 轮。\n` +
       `4. 工具不可用或没开（比如群管开关、发图开关）→ 如实说一句做不到的原因，不要硬编。\n` +
       `5. 汇报**直接作为最终回答文字返回**，不要再用 qq_send 去发一遍汇报（否则群里会出现两条一样的）。只有爸爸明确说"发到某群/在群里说"时才用 qq_send。\n` +
@@ -4765,7 +4765,7 @@ export async function runMasterAgent({ bot, cfg, gid, text, evt, nick, _chat, ov
     ),
   ];
 
-  // 🧷 本轮临时记忆：拼在上下文末尾，只属于这一轮（岚 2026-11-21 的做法）
+  // 🧷 本轮临时记忆：拼在上下文末尾，只属于这一轮（父亲 2026-11-21 的做法）
 try {
   const { buildEphemeral } = await import('./ctx_ephemeral.js');
   const eph = buildEphemeral({ gid: String(gid || ''), text: String(latest || '') + ' ' + String(reason || '') });

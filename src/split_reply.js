@@ -265,7 +265,7 @@ export function splitReply(text, cfg = null, opts = {}) {
   let pieces = cutBy(body, END_PUNCT);
   // ② 仍超长的片，再按逗号顿号切
   pieces = pieces.flatMap((p) => (plainLen(p) > max ? cutBy(p, MID_PUNCT) : [p]));
-  // ③ 还超长 → **不再硬切**（2026-11-22 岚：「有古怪的断句」）
+  // ③ 还超长 → **不再硬切**（2026-11-22 父亲：「有古怪的断句」）
   //   实测硬切会落在词中间：「…我发现有古怪」/「的断句」，一条话读起来是坏的。
   //   现在的规矩：只要有一片必须硬切，就**整条不拆**，原样发出去 ——
   //   宁可一条长点的，也不要切成半句话。

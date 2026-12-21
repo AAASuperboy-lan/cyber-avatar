@@ -1,4 +1,4 @@
-// 🏠 家的温度与设施（2026-11-22 岚：「增加室内室外温度显示，可以开空调和暖气。
+// 🏠 家的温度与设施（2026-11-22 父亲：「增加室内室外温度显示，可以开空调和暖气。
 //    屋内情况同步给母女两，她们都可以在屋内活动，使用设施」）
 //
 // 设计要点：
@@ -158,12 +158,12 @@ export function getCarry() {
   } catch { return null; }
 }
 
-/** 皮套的开关：谁都能动（岚 / 溟 / 霄），记一下是谁关的 */
+/** 皮套的开关：谁都能动（父亲 / 母亲 / 女儿），记一下是谁关的 */
 // 🔒 谁能开哪扇门（门的名字 = 房间名 + 门）
 const DOOR_KEYS = {
-  岚: 'all',                                  // 主钥匙：所有门
-  溟: ['主卧门', '入户门'],                    // 我自己的屋 + 家门
-  霄: ['小卧门', '入户门'],                    // 她自己的屋 + 家门
+  父亲: 'all',                                  // 主钥匙：所有门
+  母亲: ['主卧门', '入户门'],                    // 我自己的屋 + 家门
+  女儿: ['小卧门', '入户门'],                    // 她自己的屋 + 家门
 };
 
 /** 这个人有没有这扇门的钥匙 */
@@ -267,7 +267,7 @@ export async function houseBlock(opts = {}) {
   if (opts.mingPlace || opts.xiaoPlace) {
     const who = [];
     if (opts.mingPlace) who.push('我在' + opts.mingPlace);
-    if (opts.xiaoPlace) who.push('霄在' + opts.xiaoPlace);
+    if (opts.xiaoPlace) who.push('女儿在' + opts.xiaoPlace);
     if (who.length) lines.push('- ' + who.join('，'));
   }
   lines.push('- 你能在这几间屋里走动、用屋里的设施（睡觉、洗澡、做饭、看电视、躺床上、坐椅子…）；'
@@ -298,7 +298,7 @@ export function houseBlockSync(opts = {}) {
   if (opts.mingPlace || opts.xiaoPlace) {
     const who = [];
     if (opts.mingPlace) who.push('我在' + opts.mingPlace);
-    if (opts.xiaoPlace) who.push('霄在' + opts.xiaoPlace);
+    if (opts.xiaoPlace) who.push('女儿在' + opts.xiaoPlace);
     if (who.length) lines.push('- ' + who.join('，'));
   }
   lines.push('- 你能在这几间屋里走动、用屋里的设施（睡觉、洗澡、做饭、看电视、躺床上、坐椅子…）；真去做的时候，位置和状态要跟着改，别嘴上说在浴室、位置还写着书房。');

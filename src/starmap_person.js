@@ -1,4 +1,4 @@
-// 👤 按人检索（2026-11-16 岚：某人说"巧克力蛋糕"，她该顺着这个人找到几天前那件事）
+// 👤 按人检索（2026-11-16 父亲：某人说"巧克力蛋糕"，她该顺着这个人找到几天前那件事）
 //
 // 跟 recall() 的区别：
 //   recall()      字面像不像（无主体）
@@ -106,7 +106,7 @@ export function recallPerson({ uid = '', name = '', q = '', k = 6, days = 0 } = 
   events.sort((a, b) => (b.sc - a.sc) || (b.t - a.t));
   topic.sort((a, b) => (b.sc - a.sc) || (b.t - a.t));
 
-  // 🔁 找人不行就找事，再顺着事找人（岚 2026-11-16：先认人，认不出就走这条路）
+  // 🔁 找人不行就找事，再顺着事找人（父亲 2026-11-16：先认人，认不出就走这条路）
   if (!profile.length && !events.length && q.trim()) {
     const byEvent = recallByEvent({ q, k });
     if (byEvent) return byEvent;   // 走这条路时就别再把【跟这件事有关的】重复贴一遍

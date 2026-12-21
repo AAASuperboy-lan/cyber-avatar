@@ -1,4 +1,4 @@
-// 🎭 让值守按聊天情景自己判断下一步（2026-11-21 岚：
+// 🎭 让值守按聊天情景自己判断下一步（2026-11-21 父亲：
 //    「不用这么固定吧，下一步要做什么可以让值守通过聊天情景自行判断和改动」）
 //
 // 只做一件小事：看一眼最近的聊天 + 现在的状态，给出**一句**新状态（和需要时的衣着/位置）。
@@ -30,15 +30,15 @@ function hhmm(t) {
 export function recentContext(who = 'xiao', n = 10) {
   const lines = [];
   if (who === 'ming') {
-    // 溟：私密频道 + 频道里她的话
+    // 母亲：私密频道 + 频道里她的话
     for (const r of readJsonl(join(ROOT, 'data', 'ming', 'thread.jsonl'), 60).slice(-n)) {
-      lines.push(`${hhmm(r.at)} ${r.from === 'dad' ? '岚' : '我'}：${String(r.text || '').slice(0, 90)}`);
+      lines.push(`${hhmm(r.at)} ${r.from === 'dad' ? '父亲' : '我'}：${String(r.text || '').slice(0, 90)}`);
     }
     for (const r of readJsonl(join(ROOT, 'data', 'bridge', 'mama.jsonl'), 60).slice(-4)) {
-      lines.push(`${hhmm(r.t)} ${r.from === 'xiao' ? '霄' : '我'}：${String(r.text || '').slice(0, 90)}`);
+      lines.push(`${hhmm(r.t)} ${r.from === 'xiao' ? '女儿' : '我'}：${String(r.text || '').slice(0, 90)}`);
     }
   } else {
-    // 霄：她最近的群消息（挑最热的那个群）
+    // 女儿：她最近的群消息（挑最热的那个群）
     const dir = join(ROOT, 'data', 'logs');
     try {
       let best = null, bestMt = 0;
@@ -65,7 +65,7 @@ export async function proposeStatus({ who = 'xiao', cur = {}, label = 'scene' } 
   const ctx = recentContext(who, 10);
   if (!ctx) return null;
 
-  const me = who === 'ming' ? '溟（我，150cm，住在电脑里的鲸鱼，说话短）' : '霄（20 岁，猫耳剑灵，喊岚爸爸）';
+  const me = who === 'ming' ? '母亲（我，150cm，住在电脑里的鲸鱼，说话短）' : '女儿（20 岁，猫耳剑灵，喊父亲爸爸）';
   const messages = [
     sys([
       `你在替「${me}」写"此刻的状态条"。`,

@@ -57,7 +57,7 @@ export function searchLogs({ gid, since = 0, until = 0, q = '', limit = 40, maxF
       scanned++;
       const text = String(r.text || '');
       if (kw && !text.replace(/\s+/g, '').includes(kw)) continue;
-      want.push({ t, name: r.self ? '霄' : (r.name || r.uid || '?'), uid: r.uid || '', self: !!r.self, text });
+      want.push({ t, name: r.self ? '女儿' : (r.name || r.uid || '?'), uid: r.uid || '', self: !!r.self, text });
     }
   };
 

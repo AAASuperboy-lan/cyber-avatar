@@ -1,4 +1,4 @@
-// 🌊 2026-12-07 溟：形体设定（data/persona/ming_body.md）里给提示词用的那一段。
+// 🌊 2026-12-07 母亲：形体设定（data/persona/ming_body.md）里给提示词用的那一段。
 //    只取文件里 <!--PROMPT:START--> ... <!--PROMPT:END--> 之间，别把整份说明书灌进去。
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';

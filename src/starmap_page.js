@@ -103,12 +103,12 @@ async function load(name) {
   if (m.stats) s += ' ｜ 记得牢 ' + m.stats.fresh + '，快忘 ' + m.stats.fading;
   STAT_BASE = s; renderStat();
 
-  // 🌳 2026-12-13 岚：「星图还是看不懂，最好有树状延伸结构」
+  // 🌳 2026-12-13 父亲：「星图还是看不懂，最好有树状延伸结构」
   //    树状布局：中心「记忆」→ 一根枝＝一个主题 → 枝上的点＝那件事（按时间从里往外长）。
   G._orig = (j.nodes || []).map((n) => [n.x, n.z]);
   applyMode();
 
-  // ⭐ 谁是"恒星"：连得最多 + 离中心最近的那些（岚 2026-11-16：中心那部分像恒星）
+  // ⭐ 谁是"恒星"：连得最多 + 离中心最近的那些（父亲 2026-11-16：中心那部分像恒星）
   try {
     const deg = new Map();
     for (const L of (j.links || [])) {
@@ -538,7 +538,7 @@ cv.addEventListener('click', (e) => {
   // ③ 点空处 → 全部亮回来
   FOCUS = null;
 });
-// 进圈 / 出圈（2026-11-14 岚：让我能进入星图内圈）
+// 进圈 / 出圈（2026-11-14 父亲：让我能进入星图内圈）
 (function addEyeButtons() {
   const bar = document.querySelector('header') || document.body;
   const mk = (label, val) => {

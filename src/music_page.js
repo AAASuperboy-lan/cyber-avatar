@@ -1,4 +1,4 @@
-// 🎵 她的 MP3 页面 + 岚的播放器（2026-12-20：岚「能给我加个听音乐的功能吗？」）
+// 🎵 她的 MP3 页面 + 父亲的播放器（2026-12-20：父亲「能给我加个听音乐的功能吗？」）
 export function musicHtml() {
   return `<!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -126,14 +126,14 @@ function load(){
     TRACKS = j.tracks || [];
     var s = j.state || {};
     var x = s.xiao, m = s.ming;
-    $('nowTxt').textContent = '霄：' + (x ? '听《' + x.title + '》' : '没在听') + '　｜　溟：' + (m ? '听《' + m.title + '》' : '没在听');
+    $('nowTxt').textContent = '女儿：' + (x ? '听《' + x.title + '》' : '没在听') + '　｜　母亲：' + (m ? '听《' + m.title + '》' : '没在听');
     var html = '';
     TRACKS.forEach(function(t, i){
       html += '<div class="row" id="tr' + i + '"><span class="playingDot" id="dot' + i + '"></span>'
         + '<b>' + (i + 1) + '. ' + esc(t.title) + '</b>'
         + '<button data-playrow="' + i + '">播放</button>'
-        + '<button data-listen="xiao" data-id="' + esc(t.id) + '">霄听</button>'
-        + '<button data-listen="ming" data-id="' + esc(t.id) + '">溟听</button></div>';
+        + '<button data-listen="xiao" data-id="' + esc(t.id) + '">女儿听</button>'
+        + '<button data-listen="ming" data-id="' + esc(t.id) + '">母亲听</button></div>';
     });
     $('list').innerHTML = html;
     document.querySelectorAll('[data-playrow]').forEach(function(b){

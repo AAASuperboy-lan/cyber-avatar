@@ -119,14 +119,14 @@ try {
 try {
   const named = await ensureSpiritName({ cfg });
   if (named.created) {
-    log(`霄的名字已定：${named.name}（已写回 config.json；连上 QQ 后会私聊告诉主人）`);
+    log(`女儿的名字已定：${named.name}（已写回 config.json；连上 QQ 后会私聊告诉主人）`);
   } else if (!named.name) {
-    logErr(`霄还没取到名字（${named.error || 'spirit_name 为空'}），下次启动会再试`);
+    logErr(`女儿还没取到名字（${named.error || 'spirit_name 为空'}），下次启动会再试`);
   } else {
-    log(`霄的名字：${named.name}`);
+    log(`女儿的名字：${named.name}`);
   }
 } catch (e) {
-  logErr('霄取名流程异常: ' + e.message);
+  logErr('女儿取名流程异常: ' + e.message);
 }
 
 // 🪟 静默拉起自检（爸爸 2026-09-26：控制台/命令行窗口一直弹出）

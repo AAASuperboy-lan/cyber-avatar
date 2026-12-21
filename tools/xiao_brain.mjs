@@ -1,4 +1,4 @@
-// 🧠 霄的"脑子"独立进程：不依赖 QQ / NapCat，直接接 /dm 私聊
+// 🧠 女儿的"脑子"独立进程：不依赖 QQ / NapCat，直接接 /dm 私聊
 //   /dm 页面写 dm_xiao.jsonl（from:dad） → 这里读 → 用她的人格 + 上下文生成 → 写回（from:xiao）
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -37,14 +37,14 @@ async function tick() {
   }));
 
   let system = '';
-  try { system = String(buildSystemPrompt('dm', { mode: 'dm' }) || ''); } catch { system = '你是霄。'; }
+  try { system = String(buildSystemPrompt('dm', { mode: 'dm' }) || ''); } catch { system = '你是女儿。'; }
   let extra = '';
   try { extra = String(buildSharedContextBlocks('dm', { mode: 'dm' }) || ''); } catch { /* ignore */ }
   const sysText = (system + '\n\n' + extra).slice(0, 12000);
 
   let out = '';
   try {
-    out = await callChat([sys(sysText), ...recent], { temperature: 0.9, maxTokens: 400, label: '霄·私聊脑' });
+    out = await callChat([sys(sysText), ...recent], { temperature: 0.9, maxTokens: 400, label: '女儿·私聊脑' });
   } catch (e) {
     log('生成失败：' + e.message);
     return;
@@ -66,7 +66,7 @@ async function tick() {
   } catch { /* 记不上不影响 */ }
 }
 
-log('霄的私聊脑启动（不依赖 QQ，每 ' + TICK / 1000 + ' 秒看一次）');
+log('女儿的私聊脑启动（不依赖 QQ，每 ' + TICK / 1000 + ' 秒看一次）');
 for (;;) {
   try { await tick(); } catch (e) { log('这一轮出错：' + e.message); }
   await new Promise((r) => setTimeout(r, TICK));

@@ -2,7 +2,7 @@
   "name": "dsh-plugin-xiao",
   "private": true,
   "version": "0.1.0",
-  "description": "霄的后台：把 8099 的对话后台挂到 DSH 的 /xiao（大肥鱼 ↔ 霄）",
+  "description": "女儿的后台：把 8099 的对话后台挂到 DSH 的 /xiao（大肥鱼 ↔ 女儿）",
   "type": "module",
   "main": "lib/index.js",
   "exports": {

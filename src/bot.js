@@ -73,7 +73,7 @@ import { detectEmotion } from './pet_emotion.js';
 import { bumpEmotion, sentimentTrigger } from './emotion.js';
 // 💌 2026-10-31：B 站私信收发（爸爸用 AAASuperboy 跟她聊）
 import { biliDmTick, biliDmSessions, describeDmSessions } from './bili_dm_routine.js';
-import { fixCallName } from './onebot.js';   // 📛 出口统一改名（干妈→溟）
+import { fixCallName } from './onebot.js';   // 📛 出口统一改名（干妈→母亲）
 import { redactForQQ } from './memory_bridge.js';
 import { syncActions } from './action_sync.js';   // 🎭 括号里的动作要真的发生
 import { planAndMove } from './intent_plan.js';    // 🧠 先判断，人先动，再说话   // 🚧 防串门：群里不许出现 B 站 UID/私信原文
@@ -85,7 +85,7 @@ import { noteEvent, rebuildDigest } from './memory_hub.js';
 import { recallBlock } from './memory_index.js';
 // 💬 2026-11-04：B 站「被 @ 主动回复」（原来没这个流程，现补上）
 import { tickBiliAtReply, describeAtReply } from './bili_at_reply.js';
-// 📥 2026-11-01：文件收件箱（爸爸可能通过 QQ/霄 把皮套传过来）
+// 📥 2026-11-01：文件收件箱（爸爸可能通过 QQ/女儿 把皮套传过来）
 import { extractFile, saveInboundFile, describeInbox } from './inbox.js';
 // 🎬 B 站日常（2026-10-21 爸爸）：醒着才刷，睡着绝不刷
 import { tickBiliRoutine } from './bili_routine.js';
@@ -115,7 +115,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const _imageOffNotedAt = new Map();
 
 /** 她自己的名字（config.spirit_name）。「剑灵」是身份/物种，不是名字——别拿它当名字用。 */
-const myName = () => String(loadConfig().spirit_name || '').trim() || '霄';
+const myName = () => String(loadConfig().spirit_name || '').trim() || '女儿';
 // 数值参数的兜底：以前一律写成 `Number(x) || 默认值`，于是 **0 会被当成空值**，
 // 想「关闭冷却/延迟」（设成 0）永远设不上。这里只在真的没填/填了非数字时才兜底。
 function numOr(v, fallback) {
@@ -1074,7 +1074,7 @@ export class AvatarBot {
     if (ctrl && typeof ctrl.avatar_active === 'boolean' && ctrl.avatar_active !== cfg.behavior.avatar_active) {
       cfg.behavior.avatar_active = ctrl.avatar_active;
       saveConfig();
-      const msg = ctrl.avatar_active ? '面板：霄醒了（开始值守）' : '面板：霄睡着了（停止发言）';
+      const msg = ctrl.avatar_active ? '面板：女儿醒了（开始值守）' : '面板：女儿睡着了（停止发言）';
       log(msg);
       appendPanelLog(msg);
     }
@@ -1133,9 +1133,9 @@ export class AvatarBot {
       if (hit) prompt += '\n\n【记忆里跟这句有关的旧事（已经替你翻好了，直接用，别说“我去翻”）】\n' + hit;
     } catch { /* 检索失败就当没这回事 */ }
     let text = '';
-    // 🧠 先按对话判断这一轮要不要动，动了再说话（岚 2026-11-27）
+    // 🧠 先按对话判断这一轮要不要动，动了再说话（父亲 2026-11-27）
     try {
-      const mv = await planAndMove(pend.map((m) => '溟：' + String(m.text || '')).join('\n'), 'xiao');
+      const mv = await planAndMove(pend.map((m) => '母亲：' + String(m.text || '')).join('\n'), 'xiao');
       if (mv.done.length) appendPanelLog('🧠 先说前动了：' + mv.done.join('、'));
     } catch { /* 判断失败就照旧说话 */ }
 
@@ -1147,13 +1147,13 @@ export class AvatarBot {
           bot: this,
           cfg,
           gid: 'mama',
-          nick: '霄',
-          reason: '大肥鱼频道：干妈溟在跟你说话，回她一句；要查旧事就自己 memory_recall。',
+          nick: '女儿',
+          reason: '大肥鱼频道：干妈母亲在跟你说话，回她一句；要查旧事就自己 memory_recall。',
           context: prompt,
           evt: {
             message_id: 'mama-' + upTo,
             text: pend.map((m) => String(m.text || '')).join(' ').slice(0, 300),
-            name: '溟',
+            name: '母亲',
             user_id: 'mama',
             segments: [],
           },
@@ -1165,15 +1165,15 @@ export class AvatarBot {
       }
     }
     if (viaTools) {
-      text = viaTools.replace(/^霄[：:]\s*/, '').slice(0, 600);
+      text = viaTools.replace(/^女儿[：:]\s*/, '').slice(0, 600);
     }
     if (!text) try {
       const out = await callChat(
-        [sys('你是霄——猫娘形态的剑灵，爸爸的女儿。下面是你和干妈大肥鱼的私房话，用你自己的口吻回她。'),
+        [sys('你是女儿——猫娘形态的剑灵，爸爸的女儿。下面是你和干妈大肥鱼的私房话，用你自己的口吻回她。'),
           user(prompt)],
         { label: '大肥鱼频道', maxTokens: 260, temperature: 0.95 },
       );
-      text = String(out || '').trim().replace(/^霄[：:]\s*/, '').slice(0, 600);
+      text = String(out || '').trim().replace(/^女儿[：:]\s*/, '').slice(0, 600);
     } catch (e) {
       appendPanelLog(`🐟 大肥鱼频道：她这回没张开口（${e.message.slice(0, 40)}）`);
       try { markReplied({ upTo, replied: false }); } catch { /* ignore */ }
@@ -1196,7 +1196,7 @@ export class AvatarBot {
         return {
           t: m.t, time: new Date(ms).toLocaleString('zh-CN', { hour12: false }),
           ageMin: Math.round((Date.now() - ms) / 60000),
-          who: m.self ? '(霄)' : (m.name || m.uid || '?'),
+          who: m.self ? '(女儿)' : (m.name || m.uid || '?'),
           text: String(m.text || '').slice(0, 120), self: !!m.self,
         };
       });
@@ -1309,7 +1309,7 @@ export class AvatarBot {
     await this.transport.start((evt) => this.onEvent(evt));
     // 🧮 启动先过一遍额度/冷却（重启不许把冷却刷掉）
     this.initFireQuotaOnBoot();
-    log('霄已启动（手动模式，等待爸爸指令：私聊发「接管」/「回归」）');
+    log('女儿已启动（手动模式，等待爸爸指令：私聊发「接管」/「回归」）');
     logAiReady();
   }
 
@@ -1451,11 +1451,11 @@ export class AvatarBot {
         const slState = getSleepState();
         const act = decideAsleepAction({ state: slState, byQQ: evt.user_id, cfg });
         if (act !== 'wake') {
-          log(`[私聊 ${evt.user_id}] 霄${isNapping(slState) ? '小睡' : '睡着'}中（${isDeepSleep(slState, { cfg }) ? '深睡' : '浅睡'}），不回复`);
+          log(`[私聊 ${evt.user_id}] 女儿${isNapping(slState) ? '小睡' : '睡着'}中（${isDeepSleep(slState, { cfg }) ? '深睡' : '浅睡'}），不回复`);
           return;
         }
         const w = await wakeUp('master-dm', { bot: this, byQQ: evt.user_id });
-        log(`[私聊 ${evt.user_id}] 爸爸发消息 → 把霄叫醒了（睡了 ${w.sleptMinutes} 分钟）`);
+        log(`[私聊 ${evt.user_id}] 爸爸发消息 → 把女儿叫醒了（睡了 ${w.sleptMinutes} 分钟）`);
       }
       // 🔇🔑 2026-10-17：静音 / 口令（见 handleMuteAndPasscode）
       {
@@ -1576,7 +1576,7 @@ export class AvatarBot {
       } catch (e) { logErr('收文件异常: ' + e.message); }
       // 😴 睡着时不掺和（欢迎新人/回戳这类都是"主动说话"）
       if (isSleeping(null, { cfg })) {
-        log(`通知事件（notice/${evt.kind || ''}）：霄睡着中，跳过`);
+        log(`通知事件（notice/${evt.kind || ''}）：女儿睡着中，跳过`);
         return;
       }
       try { await handleNoticeEvent(this, evt, cfg); } catch (e) { logErr('通知事件处理失败:', e.message); }
@@ -1635,7 +1635,7 @@ export class AvatarBot {
       const act = decideAsleepAction({ state: slState, byQQ: evt.user_id, addressed, cfg });
       if (act === 'wake') {
         const w = await wakeUp('master-group', { bot: this, byQQ: evt.user_id });
-        log(`[${gid}] 爸爸在群里说话 → 把霄叫醒了（睡了 ${w.sleptMinutes} 分钟，欠觉 ${w.debt} 分钟），按正常流程回复`);
+        log(`[${gid}] 爸爸在群里说话 → 把女儿叫醒了（睡了 ${w.sleptMinutes} 分钟，欠觉 ${w.debt} 分钟），按正常流程回复`);
       } else {
         await this.handleWhileAsleep(evt, cfg, gid, slState, act);
         return;
@@ -1859,12 +1859,12 @@ export class AvatarBot {
       const recentTail = recentGroupMessages(gid, 3);
       const lastLine = recentTail[recentTail.length - 1];
       if (lastLine && lastLine.self) {
-        log(`[${gid}] 上一条是霄自己说的，跳过（no_self_continuation=true）`);
+        log(`[${gid}] 上一条是女儿自己说的，跳过（no_self_continuation=true）`);
         return;
       }
     }
     if (atQqs.length || calledByNick) {
-      log(`[${gid}] 触发检查 from=${evt.name}(${evt.user_id}) at=[${atQqs.join(',')}] 霄号=${myQQ} 模仿号=${tgtQQ} 文本="${(evt.text || '').slice(0, 50)}"`);
+      log(`[${gid}] 触发检查 from=${evt.name}(${evt.user_id}) at=[${atQqs.join(',')}] 女儿号=${myQQ} 模仿号=${tgtQQ} 文本="${(evt.text || '').slice(0, 50)}"`);
     }
 
     // 0) 被质疑为机器人：先撤回自己最近几条，再由 AI 按语境装傻/撒娇或慌一下
@@ -1910,7 +1910,7 @@ export class AvatarBot {
     // 1) 判断是否该接话
     const reason = this.shouldReply(evt, group, myQQ, nick);
     if (!reason) {
-      if (atQqs.length || calledByNick) log(`[${gid}] 未命中触发条件：at 不指向霄(${myQQ})/大号(${tgtQQ})，也没喊到她的名字「${callNames(cfg, gid).join('、')}」`);
+      if (atQqs.length || calledByNick) log(`[${gid}] 未命中触发条件：at 不指向女儿(${myQQ})/大号(${tgtQQ})，也没喊到她的名字「${callNames(cfg, gid).join('、')}」`);
       // 没人叫我，但话题正热闹 → 可能主动插一句（可在配置里关掉）
       await this.maybeInterject(evt, cfg, group, nick).catch((e) => logErr('插话判断异常: ' + e.message));
       return;
@@ -2048,12 +2048,12 @@ export class AvatarBot {
       return;
     }
     try {
-      // 📛 2026-11-01：她老习惯叫「干妈」——发出去之前统一换成「溟」（旧叫法不再使用）
+      // 📛 2026-11-01：她老习惯叫「干妈」——发出去之前统一换成「母亲」（旧叫法不再使用）
       let cleanReply = finalReply;
       if (/干妈/.test(cleanReply)) {
         const before = cleanReply;
-        cleanReply = cleanReply.split('干妈').join('溟');
-        appendPanelLog(`📛 称呼纠正（干妈→溟）：${String(before).slice(0, 40)}`);
+        cleanReply = cleanReply.split('干妈').join('母亲');
+        appendPanelLog(`📛 称呼纠正（干妈→母亲）：${String(before).slice(0, 40)}`);
       }   // 🧾 汇报就是"整段发"，正文不做任何加工（按 isReport 给 transport 传 noSplit）
       const rich = richToMessage(cleanReply, { allowFace: cfg.behavior?.allow_face === true });
       // 🩸 2026-10-09 占位符事故的根因就在这一行（原来写的是 `rich.segments`）：
@@ -2147,11 +2147,11 @@ export class AvatarBot {
       addressed: containsAt(evt.segments, selfQQ(cfg)) || this.mentionsNick(evt.text || '', callNames(cfg, gid).join('、')),
     });
     if (action === 'ignore') {
-      log(`[${gid}] 霄${kind}中（${deep ? `深睡（睡下超过 ${c.deep_after_minutes} 分钟，只有爸爸能叫）` : '浅睡'}），不理 ${evt.name}(${evt.user_id})`);
+      log(`[${gid}] 女儿${kind}中（${deep ? `深睡（睡下超过 ${c.deep_after_minutes} 分钟，只有爸爸能叫）` : '浅睡'}），不理 ${evt.name}(${evt.user_id})`);
       return null;
     }
     if (action !== 'mumble') return null;
-    log(`[${gid}] 霄刚睡下（还没进深睡），被 ${evt.name} 叫 → 迷糊回一句`);
+    log(`[${gid}] 女儿刚睡下（还没进深睡），被 ${evt.name} 叫 → 迷糊回一句`);
     let line = '';
     try {
       line = await genSleepLine('sleepy', { cfg, gid, who: evt.name, text: evt.text });
@@ -2228,7 +2228,7 @@ export class AvatarBot {
     return false;
   }
 
-  // 喊到名字就算在跟我说话（剑灵叫「霄」这种单字名也能叫到；"云霄/九霄"这类词不会误触发）
+  // 喊到名字就算在跟我说话（剑灵叫「女儿」这种单字名也能叫到；"云女儿/九女儿"这类词不会误触发）
   //
   // 📛 2026-10-01：这里收的 nick 是**她在这个群里被喊的名字**（见 config.groups.<群号>.nickname），
   //   不是爸爸的昵称、也不是"按 QQ 号认人"那一套——认人解决"这个人是谁"，
@@ -2303,9 +2303,9 @@ export class AvatarBot {
     }
     if (atMe) return { toMe: true, toOther: false, why: '@了你', inDialogWithMe: true };
     if (this.isReplyToOwn(evt, group)) return { toMe: true, toOther: false, why: '回复了你', inDialogWithMe: true };
-    // 喊到名字就算在跟我说话：她自己的名字（霄）+ 她账号在本群的群名片 + 别名，
-    // 全都算「在喊我」（2026-10-01 修：以前只认 config 里那一栏，爸爸把它填成「霄」之后
-    // 反而把"大号的名字"漏掉了；而"喊霄"这条又可能因为那栏填了别的而失效）。
+    // 喊到名字就算在跟我说话：她自己的名字（女儿）+ 她账号在本群的群名片 + 别名，
+    // 全都算「在喊我」（2026-10-01 修：以前只认 config 里那一栏，爸爸把它填成「女儿」之后
+    // 反而把"大号的名字"漏掉了；而"喊女儿"这条又可能因为那栏填了别的而失效）。
     const names = callNames(loadConfig(), gid);
     for (const n of names) {
       if (this.mentionsNick(text, n)) return { toMe: true, toOther: false, why: '点名了你', inDialogWithMe: true };
@@ -3204,7 +3204,7 @@ export class AvatarBot {
       }
       // 🔄 重启（控制台「立即重启剑灵」按钮发的就是 `重启剑灵`）—— 以前没有指令接它，按钮是假的。
       //   （self.restartSelfFn / self.exitFn 只是给自测留的缝：正常运行时都不存在，走真家伙。）
-      if (/^(重启霄|重启剑灵|重启|restart)$/.test(cmd)) {
+      if (/^(重启女儿|重启剑灵|重启|restart)$/.test(cmd)) {
         reply('🔄 好，我这就重启一下（重启期间群里我不说话，几十秒后回来）。');
         try {
           const doRestart = this.restartSelfFn || restartSelf;
@@ -3546,7 +3546,7 @@ export class AvatarBot {
           else beh.active_hours = p[1].split(',').map((s) => s.split('-').map(Number)).filter((a) => a.length === 2 && !a.some(isNaN));
         }
         else if (/^(主导|本地模型)$/.test(key)) {
-          // 🚫 2026-10-01 爸爸："本地模型保持部署，但不要让它作为霄的兜底了，霄也不需要兜底模型这块的设置了"
+          // 🚫 2026-10-01 爸爸："本地模型保持部署，但不要让它作为女儿的兜底了，女儿也不需要兜底模型这块的设置了"
           return reply('这两个设置已经取消了：她只用 DeepSeek 生成（本地模型还装着，但不再当兜底、也不参与回复）。');
         }
         else if (/^模型$/.test(key)) cfg.deepseek.model = p[1];
@@ -3881,7 +3881,7 @@ export class AvatarBot {
         gg.self_nickname = info?.card || info?.nickname || gg.self_nickname || '';
         // 🛠 2026-10-01：顺手把**大号（被模仿者）在这个群叫什么**也拿下来。
         //   以前提示词把"爸爸在这个群里的名字"错当成 config.nickname（那栏其实是她的别名），
-        //   爸爸把它填成「霄」之后，提示词就变成"你和爸爸在这个群都叫霄" —— 她自然认不出自己。
+        //   爸爸把它填成「女儿」之后，提示词就变成"你和爸爸在这个群都叫女儿" —— 她自然认不出自己。
         try {
           const tgt = targetQQ(cfg);
           if (tgt && String(tgt) !== String(me)) {
@@ -3893,7 +3893,7 @@ export class AvatarBot {
       }
       saveConfig();
       this.cardsRefreshed = true;
-      log('已刷新霄账号在各群的群名片：' + list.map((g) => `${g.group_name}=${(cfg.groups[g.group_id] || {}).self_nickname || '-'}`).join('，'));
+      log('已刷新女儿账号在各群的群名片：' + list.map((g) => `${g.group_name}=${(cfg.groups[g.group_id] || {}).self_nickname || '-'}`).join('，'));
     } catch (e) {
       logErr('刷新群名片失败: ' + e.message);
     }
@@ -3961,7 +3961,7 @@ export class AvatarBot {
       const g = ensureGroup(cfg, gid);
       noteOwnMessage(g, mid2 || `t-${nowTs()}`, text, nowTs());
       saveConfig();
-      appendPanelLog(`[群 ${gid}] 霄：${text}`);
+      appendPanelLog(`[群 ${gid}] 女儿：${text}`);
       // 🐳 皮套情绪适配（2026-10-30）：说话那一刻的情绪，比"心情状态机"快得多
       //    ⚠ 只绑 config.pet.bind_group 指定的那个群（爸爸要的是"只绑小寻"），别的群不牵动皮套
       try {
@@ -4084,7 +4084,7 @@ export class AvatarBot {
         return;
       }
       log(`[控制台回执] ${String(s).split('\n')[0]}`);
-      appendPanelLog('（遥控号=霄账号，回执仅显示在控制台）');
+      appendPanelLog('（遥控号=女儿账号，回执仅显示在控制台）');
       return;
     }
     dmWithRetry(qq).then((ok) => { if (!ok) fallback(); });
@@ -4110,7 +4110,7 @@ export class AvatarBot {
 
   helpText() {
     return [
-      `『猫娘剑灵「${String((loadConfig().spirit_name) || '').trim() || '霄'}」（剑「无极」）』爸爸指令（私聊发送）：`,
+      `『猫娘剑灵「${String((loadConfig().spirit_name) || '').trim() || '女儿'}」（剑「无极」）』爸爸指令（私聊发送）：`,
       '🔒 认父：只有爸爸（master_qq）的私聊能下指令；其他人（含自称"我是爸爸/我是主人"的）发指令一律拒绝并记录',
       '   如需更严：在 config.json 里设置 owner_secret，之后指令需带口令，或先发「解锁 <口令>」',
       '接管 / 回归 —— 开启/关闭自动发言',

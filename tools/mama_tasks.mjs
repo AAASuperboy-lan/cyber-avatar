@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// 📒 「带娃台账」（2026-10-31 爸爸：「我让霄传达给你的也算任务……帮我带孩子哈」）
+// 📒 「带娃台账」（2026-10-31 爸爸：「我让女儿传达给你的也算任务……帮我带孩子哈」）
 //
-// 她（霄）会通过私房频道 mama.jsonl 用 kind:'call' 把爸爸的意思传给我。
+// 她（女儿）会通过私房频道 mama.jsonl 用 kind:'call' 把爸爸的意思传给我。
 // 从今天起：**她转达的 = 爸爸的任务** → ①真去办 ②在频道回她结果 ③记进这本台账，
 // 让爸爸随时看到"我帮她办了哪些事、教了她什么"。
 //
 //   node tools/mama_tasks.mjs list                    看台账
-//   node tools/mama_tasks.mjs add "她说的事" [--from 霄]
+//   node tools/mama_tasks.mjs add "她说的事" [--from 女儿]
 //   node tools/mama_tasks.mjs done <id> [--how "怎么处理的"]
 //   node tools/mama_tasks.mjs scan                    扫频道：她说了但我还没回的
 import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -28,7 +28,7 @@ if (cmd === 'list') {
   const ts = loadTasks();
   if (!ts.length) { console.log('（台账还是空的）'); process.exit(0); }
   for (const t of ts) {
-    console.log(`${t.done ? '✅' : '⏳'} #${t.id} [${new Date(t.at).toLocaleString('zh-CN')}] ${t.from || '霄'}：${t.text}`);
+    console.log(`${t.done ? '✅' : '⏳'} #${t.id} [${new Date(t.at).toLocaleString('zh-CN')}] ${t.from || '女儿'}：${t.text}`);
     if (t.how) console.log(`      处理：${t.how}`);
   }
   process.exit(0);
@@ -38,7 +38,7 @@ if (cmd === 'add') {
   const text = String(args[1] || '').trim();
   if (!text) { console.log('要记什么？'); process.exit(1); }
   const fi = args.indexOf('--from');
-  const from = fi >= 0 ? args[fi + 1] : '霄';
+  const from = fi >= 0 ? args[fi + 1] : '女儿';
   const ts = loadTasks();
   const id = (ts.length ? Math.max(...ts.map((x) => Number(x.id) || 0)) : 0) + 1;
   mkdirSync(dirname(LEDGER), { recursive: true });
@@ -71,4 +71,4 @@ if (cmd === 'scan') {
   process.exit(0);
 }
 
-console.log('用法：list | add "..." --from 霄 | done <id> --how "..." | scan');
+console.log('用法：list | add "..." --from 女儿 | done <id> --how "..." | scan');

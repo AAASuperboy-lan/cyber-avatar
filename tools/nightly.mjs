@@ -1,6 +1,6 @@
 ﻿// 🌙 2026-12-12：每天一次的家务链（由总看门在凌晨叫一次）
 //
-//   ① 把溟、霄各自的心事整理成记忆条目（1~4 条，data/mind/digest_*.jsonl）
+//   ① 把母亲、女儿各自的心事整理成记忆条目（1~4 条，data/mind/digest_*.jsonl）
 //   ② 重建事件层（data/mem/events.jsonl —— 心事会变成 kind='mind' 的事件）
 //   ③ 重排事件星图（data/starmap/events.json）
 //
@@ -29,10 +29,10 @@ const run = (label, tool, args = []) => {
   }
 };
 
-run('溟的心事归档', 'mind_digest.mjs', ['--who', 'ming']);
-run('霄的心事归档', 'mind_digest.mjs', ['--who', 'xiao']);
+run('母亲的心事归档', 'mind_digest.mjs', ['--who', 'ming']);
+run('女儿的心事归档', 'mind_digest.mjs', ['--who', 'xiao']);
 run('重建事件层', 'mem_build.mjs');
-run('做梦（溟）', 'dreams.mjs', ['--who', 'ming']);
+run('做梦（母亲）', 'dreams.mjs', ['--who', 'ming']);
 run('写日记', 'diary.mjs');
 run('闲书（不够新才写）', 'story.mjs');
 run('重排事件星图', 'mem_starmap.mjs');

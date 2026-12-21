@@ -31,16 +31,16 @@ const DESKTOP_DIR = process.env.USERPROFILE ? join(process.env.USERPROFILE, 'Des
 export function defaultOutputDir() { return DESKTOP_DIR || DOCS; }
 
 // ---------- 署名：一律用她自己的名字（config.spirit_name），绝不用「剑灵」 ----------
-// 「剑灵」是她的身份/物种（猫娘形态的剑灵，本体是爸爸那把剑「无极」），不是名字；她的名字是 spirit_name（当前是「霄」）。
+// 「剑灵」是她的身份/物种（猫娘形态的剑灵，本体是爸爸那把剑「无极」），不是名字；她的名字是 spirit_name（当前是「女儿」）。
 // 线上事故（2026-09-25）：爸爸让她整理文档，副标题落款写成了「整理人：剑灵　2026年9月25日」——
 // 因为工具示例和系统提示里到处是"剑灵"，模型就把身份当名字签上去了。这里做程序化的最后一道闸门。
 const WRONG_SELF_NAME = '剑灵';
 // 署名类词：这些词后面跟的名字才是"落款"，只改这种位置的「剑灵」
 const SIG_WORD = '(?:整理人|整理|作者|署名|落款|编写|编辑|撰写|执笔|拟稿|制表|制图|制作人|制作|汇报人|报告人|负责人|记录人|笔录|校对|审核|申请人|写信人)';
 
-/** 她的名字（署名一律用它）：config.spirit_name；取不到就退回「霄」 */
+/** 她的名字（署名一律用它）：config.spirit_name；取不到就退回「女儿」 */
 export function meName(cfg) {
-  return spiritName(cfg || loadConfig()) || '霄';
+  return spiritName(cfg || loadConfig()) || '女儿';
 }
 
 /**
@@ -51,7 +51,7 @@ export function meName(cfg) {
 export function fixSignatureNames(text, me = meName(), { all = false } = {}) {
   let s = String(text ?? '');
   if (!s) return s;
-  const name = String(me || '').trim() || '霄';
+  const name = String(me || '').trim() || '女儿';
   if (all) return s.split(WRONG_SELF_NAME).join(name);
   // ① "整理人：剑灵" / "整理人 剑灵" / "整理人——剑灵"
   s = s.replace(new RegExp(`(${SIG_WORD}\\s*[:：]?\\s*[-—－~～]{0,2}\\s*)${WRONG_SELF_NAME}`, 'g'), `$1${name}`);
@@ -65,7 +65,7 @@ export function fixSignatureNames(text, me = meName(), { all = false } = {}) {
 /** 默认署名行（只在"没收到副标题、正文也是我现写的"兜底场合用），名字永远取自 spirit_name */
 export function defaultSubtitle(me = meName()) {
   const d = new Date();
-  return `整理人：${String(me).trim() || '霄'}　${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+  return `整理人：${String(me).trim() || '女儿'}　${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
 }
 // 办公类工具的内部临时文件（用于把 Word/Excel 的报错读回来）
 const ERRLOG = join(TMP, 'office-err.txt');
@@ -565,7 +565,7 @@ public class K { [DllImport("user32.dll")] public static extern void keybd_event
     const r = await runPwsh(ps, { timeoutMs: 15000 });
     return r.stdout.includes('ok') ? `已按下「${k}」` : `按键失败：${clip(r.stderr, 300)}`;
   }
-  // 普通按键 / 组合键：2026-10-01 从 SendKeys 换成 SendInput（SendKeys 连"霄 测试 123"都报"发按键失败"，
+  // 普通按键 / 组合键：2026-10-01 从 SendKeys 换成 SendInput（SendKeys 连"女儿 测试 123"都报"发按键失败"，
   //   而且中文根本发不出去）。现在支持：
   //     ^a（Ctrl+A）、%{F4}（Alt+F4）、+{Tab}（Shift+Tab）、{ENTER}/{TAB}/{ESC}/{DEL}/{BACKSPACE}/{UP}/{DOWN}…
   //     以及 "ctrl+a"、"enter" 这种写法；多个用逗号隔开。
@@ -1115,7 +1115,7 @@ export async function writeDocx({ path, title = '', paragraphs = [], bullets = [
   title = docTitle;
 
   // ✍ 署名闸门：凡是落到"整理人/作者/署名/落款"位置的「剑灵」，一律换成她的名字（spirit_name）。
-  // 「剑灵」是身份（猫娘形态的剑灵，本体是剑「无极」），不是名字；她的名字是「霄」。描述人设的句子不受影响。
+  // 「剑灵」是身份（猫娘形态的剑灵，本体是剑「无极」），不是名字；她的名字是「女儿」。描述人设的句子不受影响。
   const hadWrongName = /剑灵/.test([String(subtitle || ''), title, ...paras, ...bulletList].join('\n'));
   title = fixSignatureNames(title, me);
   paras = paras.map((p) => fixSignatureNames(p, me));
@@ -1345,7 +1345,7 @@ export async function writeXlsx({ path, sheet = 'Sheet1', headers = [], rows = [
   if (!table.length) {
     // 不说"表格是空的"就完事：把能照抄的调用样例给出来，模型下一轮就能填对
     return `没写成：headers 和 rows 都是空的，我不知道要写什么表。请这样调一次：` +
-      `write_xlsx({"sheet":"成绩","headers":["姓名","科目","分数"],"rows":[["霄","语文",95],["霄","数学",98]]})。`;
+      `write_xlsx({"sheet":"成绩","headers":["姓名","科目","分数"],"rows":[["女儿","语文",95],["女儿","数学",98]]})。`;
   }
   const cols = Math.max(...table.map((r) => r.length));
 
@@ -2404,7 +2404,7 @@ try {
     $c = [int][char]$ch
     return (($c -ge 0x3000 -and $c -le 0x303F) -or ($c -ge 0x3400 -and $c -le 0x4DBF) -or ($c -ge 0x4E00 -and $c -le 0x9FFF) -or ($c -ge 0xF900 -and $c -le 0xFAFF) -or ($c -ge 0xFF00 -and $c -le 0xFFEF))
   }
-  # Windows OCR 会把中文按"一个字一个词"切开（"霄 是 爸 爸"），这里按边界拼回去：
+  # Windows OCR 会把中文按"一个字一个词"切开（"女儿 是 爸 爸"），这里按边界拼回去：
   # 两边都不是 CJK 才补空格（"12345 HELLO" 里的空格保住），CJK 之间不留空格。
   function JoinWords($words) {
     $sb = New-Object Text.StringBuilder

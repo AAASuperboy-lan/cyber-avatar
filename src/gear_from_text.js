@@ -1,4 +1,4 @@
-// 👗 2026-12-07 岚：「她在对话里说'我换睡衣了'就真换」
+// 👗 2026-12-07 父亲：「她在对话里说'我换睡衣了'就真换」
 // 从一句话里认出"换衣服"这件事，落到 /api/status/set。
 // 保守原则：只认衣柜里真有的那几件 + 明确的穿/脱动词；认不准就不动。
 import { readFileSync } from 'node:fs';
@@ -77,7 +77,7 @@ export function gearFromText(text) {
   return null;
 }
 
-/** 她说"换好了""穿上了"，但没说是哪件——就用岚刚才让她换的那件 */
+/** 她说"换好了""穿上了"，但没说是哪件——就用父亲刚才让她换的那件 */
 const DONE = /换好|换上了|穿好了|换过了|已经换|这就换|去换|穿上了|调好了/;
 
 export function gearFromExchange(request, reply) {

@@ -1,7 +1,7 @@
-// 🌊 溟的私人频道（2026-11-04 爸爸：做个你的频道版本吧，平时可以用来聊天）
+// 🌊 母亲的私人频道（2026-11-04 爸爸：做个你的频道版本吧，平时可以用来聊天）
 //
-// 和「溟·霄」那条不同：
-//   · 这里只有 **爸爸 ↔ 溟**，不掺霄的话
+// 和「母亲·女儿」那条不同：
+//   · 这里只有 **爸爸 ↔ 母亲**，不掺女儿的话
 //   · 存在 data/bridge/ming.jsonl
 //   · 我不在的时候由 tools/ming_duty.mjs 顶上（同一个模型、同一套人设与交接，几十秒内回）
 import { readFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -18,7 +18,7 @@ function ensureDir() {
 }
 
 /** 追加一句（from: dad / ming / system）
- *  📎 2026-12-13 岚：「完善类似 QQ 的功能，传图片、传文件」—— 带 file 的消息允许没有文字。 */
+ *  📎 2026-12-13 父亲：「完善类似 QQ 的功能，传图片、传文件」—— 带 file 的消息允许没有文字。 */
 export function mingAppend({ from = 'ming', text, kind = 'talk', at = Date.now(), file = null }) {
   ensureDir();
   const body = guardPaste(String(text || '')).trim();

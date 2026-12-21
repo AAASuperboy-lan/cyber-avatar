@@ -1,4 +1,4 @@
-// 🫀 我自己的身体（岚）：滑块 + 快捷按钮，随时跟现实对齐
+// 🫀 我自己的身体（父亲）：滑块 + 快捷按钮，随时跟现实对齐
 export const BODY_PAGE = `<!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
@@ -24,28 +24,28 @@ export const BODY_PAGE = `<!doctype html>
 </head><body>
 <h1 id="title">我的身体</h1>
 
-<!-- 🚪 2026-12-14 岚：出门状态——他不在家时她们别一直找他，自己聊两句 -->
+<!-- 🚪 2026-12-14 父亲：出门状态——他不在家时她们别一直找他，自己聊两句 -->
 <div class="row"><span>在不在家</span><span id="vaway">-</span></div>
 <div class="btns" id="awayBtns">
   <button data-away="0">我在家</button>
   <button data-away="1">我出门了</button>
 </div>
 
-<!-- 🧬 2026-12-12 岚：躯体调整（换性别，她们会知道） -->
+<!-- 🧬 2026-12-12 父亲：躯体调整（换性别，她们会知道） -->
 <div class="row"><span>躯体</span><span id="vbody">-</span></div>
 <div class="btns" id="bodyBtns">
   <button data-body="男">男 · 180</button>
   <button data-body="女">女 · 145（GitHub 拟人）</button>
 </div>
 
-<!-- ✍️ 2026-12-19 岚：「我在做的事能自己填入吗？」—— 自己写一句，她们那边能看到 -->
+<!-- ✍️ 2026-12-19 父亲：「我在做的事能自己填入吗？」—— 自己写一句，她们那边能看到 -->
 <div class="row"><span>我在做什么</span><span id="vwhat">-</span></div>
 <div class="row" style="gap:8px">
   <input id="whatIn" maxlength="60" placeholder="在做什么" style="flex:1;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid #23323f;background:#0b1219;color:#cfe0f2;font-size:14px;outline:none">
   <button id="whatSave" style="padding:8px 14px;border-radius:8px;border:1px solid #2b3a47;background:#16202a;color:#9fb0c4;font-size:14px;cursor:pointer">写上</button>
 </div>
 
-<!-- 👕 2026-12-13 岚：「我的衣服也放进我的身体状态栏里，这样比较好改」 -->
+<!-- 👕 2026-12-13 父亲：「我的衣服也放进我的身体状态栏里，这样比较好改」 -->
 <div class="row"><span>衣着</span><span id="vgear">-</span></div>
 <div id="gearBox" class="gearbox"></div>
 
@@ -79,9 +79,9 @@ if (WHO !== 'dad') {
   // 只看，不改：把滑块和按钮藏掉，并在最上面放一条明显的提示
   document.addEventListener('DOMContentLoaded', function(){
     var t = document.getElementById('title');
-    if (t) t.textContent = WHO === 'ming' ? '溟 · 现在的身体' : '霄 · 现在的身体';
+    if (t) t.textContent = WHO === 'ming' ? '母亲 · 现在的身体' : '女儿 · 现在的身体';
     document.querySelectorAll('input[type=range], .btns').forEach(function(x){ x.style.display='none'; });
-    // 🧬👕 2026-12-13：只读页不该出现"躯体切换"和"衣着按钮"（那是岚自己的）。
+    // 🧬👕 2026-12-13：只读页不该出现"躯体切换"和"衣着按钮"（那是父亲自己的）。
     //    以前没藏，看她的身体却显示着"男·180 / 灰夹克"，很容易看错。
     ['bodyBtns', 'gearBox', 'awayBtns'].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = 'none'; });
     ['vbody', 'vgear', 'vaway'].forEach(function (id) {
@@ -110,7 +110,7 @@ function paint(j){
     if (el && j[k] !== undefined) { el.value = pct(j[k]); document.getElementById('v'+(i+1)).textContent = pct(j[k]) + '%'; }
   });
   document.getElementById('line').textContent = j.line || '（身体没什么事）';
-  // 🌙 生理周期：只有溟有；这一段只给岚看，不进她的提示词
+  // 🌙 生理周期：只有母亲有；这一段只给父亲看，不进她的提示词
   try {
     var cy = document.getElementById('cyc');
     if (cy) {
@@ -163,7 +163,7 @@ paintBody();
 paintAway();
 load();
 
-// ✍️ 我在做什么：自己填一句，她们那边的提示词里会带「岚现在：…」
+// ✍️ 我在做什么：自己填一句，她们那边的提示词里会带「父亲现在：…」
 function paintWhat(){
   fetch('/api/status').then(function(r){ return r.json(); }).then(function(j){
     var w = ((j && j.dad && j.dad.word) || '').toString();

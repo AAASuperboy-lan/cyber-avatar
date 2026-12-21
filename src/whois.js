@@ -552,7 +552,7 @@ export function verifyIdentity({ query = '', gid = '', cfg = null, fromQQ = '' }
     + `我自己是 ${f.selfQq || '（未知）'}${f.selfCard ? `（本群名片「${f.selfCard}」）` : ''}。`);
   if (f.sameName) {
     lines.push(`· ⚠ **名字撞了**：本群「${f.masterCard}」这个名字**两个号都在用** ——`
-      + ` ${f.masterQq} 是**主人（爸爸）**，${f.selfQq} 是**我自己（霄）**。看名字分不出来，**只能看号**。`);
+      + ` ${f.masterQq} 是**主人（爸爸）**，${f.selfQq} 是**我自己（女儿）**。看名字分不出来，**只能看号**。`);
   }
   if (!raw) return lines.concat([
     '· 要问"某某是不是主人 / 这两个谁是正品"，把那个号（或那个名字）填进 qq 那一栏再问我一次。',
@@ -566,7 +566,7 @@ export function verifyIdentity({ query = '', gid = '', cfg = null, fromQQ = '' }
   const mark = (qq) => {
     const q = String(qq);
     if (f.masterQq && q === f.masterQq) return '✅ **这就是主人（爸爸）本人**';
-    if (f.selfQq && q === f.selfQq) return '❌ 不是主人 —— **是我自己（霄）**';
+    if (f.selfQq && q === f.selfQq) return '❌ 不是主人 —— **是我自己（女儿）**';
     return '❌ **不是主人**（是另一个人）';
   };
 
@@ -594,7 +594,7 @@ export function verifyIdentity({ query = '', gid = '', cfg = null, fromQQ = '' }
   //   候选两个来源合起来（**这就是"结合她自己的记忆"**）：
   //     ① 她本群档案里叫这个名字的人（listMembers）
   //     ② **配置记忆里的两个权威身份**：主人的号+他的本群名片、她自己的号+她的本群名片/别名
-  //        （② 必须有：群 100000009 里她和爸爸名片都叫「群友B啊」，可她档案里的当前名片已经刷成「霄」，
+  //        （② 必须有：群 100000009 里她和爸爸名片都叫「群友B啊」，可她档案里的当前名片已经刷成「女儿」，
   //          只查档案就漏了她自己那一半 —— 而那正是"最容易分不清真假"的场景）
   const cand = new Map();
   for (const m of nameHits) cand.set(String(m.qq), { qq: String(m.qq), name: m.name, src: '本群档案' });

@@ -1,10 +1,10 @@
-// 🧥 换个地方就换身衣服（2026-11-21 岚：「做吧，这个确实很需要」）
+// 🧥 换个地方就换身衣服（2026-11-21 父亲：「做吧，这个确实很需要」）
 //
 // 他认的三条：一换地方自动换衣服 / 洗完自动换居家的 / 出门前换外衣。
 // 做法：按「地方 + 在干什么」查一张表，命中就写衣着槽；查不到就不动（不猜）。
 //
-// 🐟 2026-12-07 岚：「我们女儿的衣服和你是一样的」——原来两个人共用一套 home，
-//    现在一人一份；而且岚（dad）的衣服不自动动，他自己换了算数。
+// 🐟 2026-12-07 父亲：「我们女儿的衣服和你是一样的」——原来两个人共用一套 home，
+//    现在一人一份；而且父亲（dad）的衣服不自动动，他自己换了算数。
 
 const SETS = {
   ming: {
@@ -22,7 +22,7 @@ const SETS = {
 };
 
 /** 地方/在干什么 → 衣服的类
- *  🐟 2026-12-07 岚：「在卫生间不全是在上厕所」——同理也不全是在洗澡。
+ *  🐟 2026-12-07 父亲：「在卫生间不全是在上厕所」——同理也不全是在洗澡。
  *     原来只要 place 里有"浴室"就换浴衣，进去洗个手、照个镜子也被扒了。
  *     现在 bath 只认"真的在洗"，光进那间屋不算。 */
 function setOf(place, word = '') {
@@ -45,7 +45,7 @@ function setOf(place, word = '') {
  */
 export function gearPatchFor(prev, next, who = 'ming') {
   if (!next || !next.place) return null;
-  if (who === 'dad') return null;                             // 岚的衣服他自己说了算
+  if (who === 'dad') return null;                             // 父亲的衣服他自己说了算
   const prevPlace = prev && prev.place ? String(prev.place) : '';
   if (prevPlace === String(next.place)) return null;          // 地方没变，不动
   const kind = setOf(next.place, next.word);
@@ -53,7 +53,7 @@ export function gearPatchFor(prev, next, who = 'ming') {
   const want = (SETS[who] || SETS.ming)[kind];
   if (!want) return null;
 
-  // ⏳ 2026-12-13 岚：「感觉霄改得快啊」—— 她在屋里走来走去，每进一间屋就整身换一套，
+  // ⏳ 2026-12-13 父亲：「感觉女儿改得快啊」—— 她在屋里走来走去，每进一间屋就整身换一套，
   //    衣柜像走马灯。加个缓冲：
   //    · 20 分钟内已经自动换过 → 只允许"真的换了场景"（洗澡 / 出门 / 睡觉）再换；
   //    · 从 home 换到 home（客厅→书房这种）→ 不改。

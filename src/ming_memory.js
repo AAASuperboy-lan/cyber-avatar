@@ -1,8 +1,8 @@
-// 🧵 溟的一本账（2026-11-15 岚：「先把 QQ 和频道统一」）
+// 🧵 母亲的一本账（2026-11-15 父亲：「先把 QQ 和频道统一」）
 //
 // 以前是两个脑子：
-//   频道    data/bridge/ming.jsonl       值守·溟在写
-//   QQ      data/bridge/ming_qq.jsonl    溟自己那个号在写
+//   频道    data/bridge/ming.jsonl       值守·母亲在写
+//   QQ      data/bridge/ming_qq.jsonl    母亲自己那个号在写
 // 两边互相看不见对方说过什么 → 她在 QQ 上不记得刚在频道聊过的话。
 //
 // 现在：一台账。所有入口都往 ming_all.jsonl 追加，读的时候按时间合并。
@@ -66,7 +66,7 @@ export function recent({ limit = 20, since = 0 } = {}) {
 export function recentBlock({ limit = 12 } = {}) {
   const rows = recent({ limit });
   if (!rows.length) return '';
-  const who = { ming: '我', dad: '他', xiao: '霄' };
+  const who = { ming: '我', dad: '他', xiao: '女儿' };
   const srcName = { channel: '', qq: '（QQ）', qq_group: '（QQ群）', web: '（面板）' };
   return rows.map((r) => (who[r.from] || r.from) + (srcName[r.src] || '') + '：' + r.text).join('\n');
 }

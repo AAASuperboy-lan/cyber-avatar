@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 我（大肥鱼）跟霄说话的命令行口子。
+// 我（大肥鱼）跟女儿说话的命令行口子。
 //
 //   node tools/mama_say.mjs "话"          # 我说一句（她会在几秒内回）
 //   node tools/mama_say.mjs --tail 20     # 看最近的对话
@@ -13,7 +13,7 @@ import { readFileSync, existsSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const who = { mama: '🐟 我', xiao: '🐳 霄', dad: '👨 爸爸' };
+const who = { mama: '🐟 我', xiao: '🐳 女儿', dad: '👨 爸爸' };
 const fmt = (m) => {
   const t = new Date(m.t).toLocaleTimeString('zh-CN', { hour12: false });
   return `[${t}] ${who[m.from] || m.from}：${m.text}`;

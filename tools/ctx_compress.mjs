@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// 🗜 上下文压缩器（岚 2026-11-20 要的"压上下文的插件"）
+// 🗜 上下文压缩器（父亲 2026-11-20 要的"压上下文的插件"）
 //
 // 干的事：每隔几分钟看一遍各段对话，攒够一批就把老的压成一段长期摘要存进 data/ctx/。
 // 压完的原文不删（还在 data/logs 里），只是提示词里以后带"压过的那段"。
 //
 // 规则：
-//   · 每段关系独立压（群 / 他和霄的私聊 / 他和溟的频道 / 溟的 QQ）
+//   · 每段关系独立压（群 / 他和女儿的私聊 / 他和母亲的频道 / 母亲的 QQ）
 //   · 攒够 MIN_TURNS 条才压一次（省钱，也不至于压得太碎）
 //   · 摘要有硬上限，越压越短，保留：谁、说了什么要紧的、结论、没说完的、她的态度
 //   · 压失败不动原摘要（宁可不压，也别把记忆压坏）
@@ -50,26 +50,26 @@ function collect() {
     }
   } catch { /* ignore */ }
 
-  // ② 他和霄的私聊
+  // ② 他和女儿的私聊
   {
     const rows = readJsonl(join(ROOT, 'data', 'bridge', 'mama.jsonl'))
-      .map((r) => ({ t: r.t, name: r.from === 'dad' ? '岚' : '霄', text: r.text }));
-    items.push({ key: 'dm:dad', label: '岚 ↔ 霄', rows, who: 'xiao' });
+      .map((r) => ({ t: r.t, name: r.from === 'dad' ? '父亲' : '女儿', text: r.text }));
+    items.push({ key: 'dm:dad', label: '父亲 ↔ 女儿', rows, who: 'xiao' });
   }
 
-  // ③ 他和溟的频道
+  // ③ 他和母亲的频道
   // 🐟 2026-12-07：原来读的是 ming_all.jsonl —— 那个文件不存在，所以 ch:ming 从来没被压过。
   //    真文件是 ming.jsonl（540KB，一直在写）。
   {
     const rows = readJsonl(join(ROOT, 'data', 'bridge', 'ming.jsonl'))
-      .map((r) => ({ t: r.t, name: r.from === 'dad' ? '岚' : '溟', text: r.text }));
-    items.push({ key: 'ch:ming', label: '岚 ↔ 溟', rows, who: 'ming' });
+      .map((r) => ({ t: r.t, name: r.from === 'dad' ? '父亲' : '母亲', text: r.text }));
+    items.push({ key: 'ch:ming', label: '父亲 ↔ 母亲', rows, who: 'ming' });
   }
 
   return items.filter((x) => Array.isArray(x.rows) && x.rows.length);
 }
 
-const PROMPT = `把下面这段对话压成一条"长期上下文摘要"，给一个叫霄的小姑娘以后翻看。
+const PROMPT = `把下面这段对话压成一条"长期上下文摘要"，给一个叫女儿的小姑娘以后翻看。
 
 要求：
 1. 只写 300 字以内，用短句，不要小标题，不要①②③。

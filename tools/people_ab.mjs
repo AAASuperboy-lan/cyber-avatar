@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GID = process.argv[2] || '100000002';
 const WHO = process.argv[3] || '1726845332';
-const SAY = process.argv[4] || '@霄 我这台机器还有救吗，要不要换';
+const SAY = process.argv[4] || '@女儿 我这台机器还有救吗，要不要换';
 
 const { loadConfig, resetCache } = await import('../src/config.js');
 const { buildSystemPrompt } = await import('../src/prompt.js');
@@ -35,7 +35,7 @@ for (const l of seg.trim().split('\n').slice(0, 12)) console.log('  ' + l);
 const noMem = full.replace(seg, '【群友记忆】（今天没有这份小抄）');
 
 const userMsg = `群里刚才的对话：\n${me.name || WHO}：${SAY}\n\n`
-  + '请以「霄」的身份，接一句（像群里随口搭话，一到两句，短一点，别问好别总结）。';
+  + '请以「女儿」的身份，接一句（像群里随口搭话，一到两句，短一点，别问好别总结）。';
 
 async function ask(prompt, label) {
   try {

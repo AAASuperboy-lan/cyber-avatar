@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 她（霄）主动找大肥鱼的入口；--list 看她的呼叫
+// 她（女儿）主动找大肥鱼的入口；--list 看她的呼叫
 import { callMama, callsForMama } from "../src/mama_bridge.js";
 const args = process.argv.slice(2);
 if (args.includes("--list")) {

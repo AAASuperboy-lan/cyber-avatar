@@ -1,4 +1,4 @@
-﻿// 🏠 家 · 3D（2026-11-22 岚：房间穿梭、能开门、天花板、灯光可控、家具全细化）
+﻿// 🏠 家 · 3D（2026-11-22 父亲：房间穿梭、能开门、天花板、灯光可控、家具全细化）
 //
 // 两种视角：
 //   · 看全屋：拖动转视角、滚轮缩放；点屋里任意一格 → 直接站到那儿进屋
@@ -232,7 +232,7 @@ export function home3dHtml() {
   #myBody{display:none !important;position:fixed;top:12px;right:158px;z-index:30;padding:6px 12px;border-radius:20px;
     background:rgba(12,18,26,.78);border:1px solid #26333f;color:#9fb0c4;font:12px/1 "Microsoft YaHei",sans-serif;cursor:pointer}
   #myBody:hover{border-color:#3a6f9e;color:#dceaf8}
-  /* 🫀 身体（2026-11-28）：默认收起，点开才看；只是给岚看的，不摆在她面前 */
+  /* 🫀 身体（2026-11-28）：默认收起，点开才看；只是给父亲看的，不摆在她面前 */
   #bodyTab{display:none !important;position:fixed;top:44px;right:170px;z-index:30;display:flex;align-items:center;gap:5px;
     padding:4px 10px;border-radius:20px;background:rgba(12,18,26,.78);border:1px solid #26333f;
     color:#9fb0c4;font:12px/1.3 "Microsoft YaHei",sans-serif;cursor:pointer}
@@ -295,7 +295,7 @@ export function home3dHtml() {
 </div>
 <div id="menuFunc" class="menu hidden">
   <div class="mi" data-act="music">🎵 音乐</div>
-  <div class="mi" data-act="chat">💬 说话（群聊 / 溟 / 霄）</div>
+  <div class="mi" data-act="chat">💬 说话（群聊 / 母亲 / 女儿）</div>
   <div class="mi" data-act="task">📋 派活</div>
   <div class="mi" data-act="fam">👪 家人状态</div>
   <div class="mi" data-act="body">🫀 身体</div>
@@ -319,9 +319,9 @@ export function home3dHtml() {
   </div>
 </div>
 <div id="leg"><span id="legToggle">家人</span>
-  <div class="legItem"><span class="k" style="background:#ff9ec4"></span> 溟</div>
-  <div class="legItem"><span class="k" style="background:#9ecbff"></span> 霄</div>
-  <div class="legItem"><span class="k" style="background:#ffd479"></span> 岚</div>
+  <div class="legItem"><span class="k" style="background:#ff9ec4"></span> 母亲</div>
+  <div class="legItem"><span class="k" style="background:#9ecbff"></span> 女儿</div>
+  <div class="legItem"><span class="k" style="background:#ffd479"></span> 父亲</div>
 </div>
 <div id="bar"><div id="barHandle">▾ 位置</div></div>
 <div id="myBody">我</div>
@@ -338,23 +338,23 @@ export function home3dHtml() {
     <button id="famSave">记下</button>
   </div>
 </div>
-<div id="taskDock">📋 派给溟</div>
+<div id="taskDock">📋 派给母亲</div>
 <div id="taskBox" class="hidden">
-  <div id="taskHead">派给溟 <span id="taskClose">收起 ✕</span></div>
+  <div id="taskHead">派给母亲 <span id="taskClose">收起 ✕</span></div>
   <textarea id="taskText" placeholder="要她做什么"></textarea>
   <div id="taskRow"><span id="taskHint"></span><button id="taskSend">派</button></div>
   <div id="taskList"></div>
 </div>
 <div id="xdock">💬 说话</div>
 <div id="xchat" class="hidden">
-  <div id="xchatHead"><span class="chs"><span id="chGroup" class="ch on">群聊</span><span id="chMing" class="ch">溟</span><span id="chXiao" class="ch">霄</span></span><span id="xchatClose">收起 ✕</span></div>
+  <div id="xchatHead"><span class="chs"><span id="chGroup" class="ch on">群聊</span><span id="chMing" class="ch">母亲</span><span id="chXiao" class="ch">女儿</span></span><span id="xchatClose">收起 ✕</span></div>
   <div id="xchatList"></div>
   <div id="xchatRow"><input id="xchatInput" placeholder="跟她们说点什么…"><button id="xchatSend">说</button></div>
 </div>
 <div id="talkBtn">说话</div>
 <div id="schedBtn">日程</div>
 <div id="schedPanel" class="hidden">
-  <div id="schedHead"><span id="schedWho">霄</span><span id="schedClose">收起 ✕</span></div>
+  <div id="schedHead"><span id="schedWho">女儿</span><span id="schedClose">收起 ✕</span></div>
   <div id="schedList"></div>
 </div>
 <div id="talkPanel" class="hidden">
@@ -426,7 +426,7 @@ export function home3dHtml() {
   var hintEl = document.getElementById('hint');
 
   var H_WALL = 2.6, WALL_T = 0.12, DOOR_H = 2.05, DOOR_W = 0.86;
-  // 🧬 2026-12-12：视线高度跟"岚的躯体"走（男 180 → 1.62 米；女 145 → 1.31 米）
+  // 🧬 2026-12-12：视线高度跟"父亲的躯体"走（男 180 → 1.62 米；女 145 → 1.31 米）
   var EYE = 1.62;
   function eyeNow() {
     try {
@@ -461,7 +461,7 @@ export function home3dHtml() {
     { axis: 'x', at: 8.4, from: 5.60, to: 5.60 + DOOR_W, name: '阳台门', room: '阳台', open: 1, hinge: 0 },
     { axis: 'z', at: 3.6, from: 9.40, to: 10.80, name: '客厅阳台敞口', room: '客厅', open: 1, hinge: 0, gap: 1 },
     { axis: 'z', at: 3.6, from: 9.40, to: 10.80, name: '客厅阳台敞口2', room: '阳台', open: 1, hinge: 0, gap: 1 },
-    // 🐟 2026-12-07 岚：「客厅到走廊的地方有遮挡过不去」。查了：客厅南墙只跟阳台打通，
+    // 🐟 2026-12-07 父亲：「客厅到走廊的地方有遮挡过不去」。查了：客厅南墙只跟阳台打通，
     //    跟走廊那 1.2 米（x7.2~8.4）是实墙，所以客厅出不去。这里开一道敞口，走过去就是走廊。
     { axis: 'z', at: 3.6, from: 7.40, to: 7.40 + DOOR_W, name: '客厅走廊口', room: '客厅', open: 1, hinge: 1, gap: 1 }
   ];
@@ -610,7 +610,7 @@ export function home3dHtml() {
     box(list, 5.6, 4.6, 12.0, 9.8, 0.12, '#4a4238', -0.12, null);
 
     WALLS.forEach(function (w) {
-      if (w.low) return;                     // 阳台外墙：不画（岚：阳台不需要墙）
+      if (w.low) return;                     // 阳台外墙：不画（父亲：阳台不需要墙）
       var len = w.s1 - w.s0;
       var cx = w.axis === 'x' ? w.at : (w.s0 + w.s1) / 2;
       var cz = w.axis === 'x' ? (w.s0 + w.s1) / 2 : w.at;
@@ -619,12 +619,12 @@ export function home3dHtml() {
       var hgt = w.low ? 1.05 : H_WALL;
       var n0 = list.length;
 
-      // 🪟 2026-12-08 岚：「拆掉客厅靠外围的墙，不要玻璃边框，做成落地窗」
+      // 🪟 2026-12-08 父亲：「拆掉客厅靠外围的墙，不要玻璃边框，做成落地窗」
       //    客厅**朝外**的那两面（北面 z=0、东面 x=11.2）一整片玻璃：从地面到顶，
       //    没有窗台、没有竖框、没有上梁。玻璃半透明（#RRGGBBAA），人还是挡得住。
       //    注意：客厅南侧那几小段虽然也没 room2，但它们另一头是走廊/阳台（屋里），
       //    不算"外围"，还是按原来的墙做。
-      // 🧼 2026-12-12 岚：「客厅窗户的白色网格去掉」
+      // 🧼 2026-12-12 父亲：「客厅窗户的白色网格去掉」
       //    之前只把朝外那两面做成无框，剩下三段（阳台口/走廊口之间的矮墙）还走老的外墙玻璃，
       //    带窗台和上梁，看着像白框。现在客厅的外墙段全都不留框。
       if (!w.room2 && w.room === '客厅') {
@@ -636,7 +636,7 @@ export function home3dHtml() {
         return;
       }
 
-      // 外墙做玻璃：窗台 + 整面玻璃 + 上方房梁（岚 2026-11-29）
+      // 外墙做玻璃：窗台 + 整面玻璃 + 上方房梁（父亲 2026-11-29）
       if (!w.room2 && !w.low) {
         var SILL = 0.16, GTOP = 2.42;
         box(list, cx, cz, wq, dq, SILL, C.base, 0, w.room, { topShade: 1.1 });
@@ -692,7 +692,7 @@ export function home3dHtml() {
   function doorLeaf(list, d, axis) {
     // 门关着时，门缝后面是暗的（不然透过缝隙会看到屋外的天空）
     if ((d.open || 0) < 0.06) {
-      // 🚪 2026-12-12 岚：「门上的大个方块」—— 这块暗色补丁原来贴在门板**前面**（±0.035），\n      //    门板厚度只有 ±0.025，所以从屋里看，暗块反而挡在门板外侧 → 整扇门变成一大块深色方块。\n      //    现在贴在墙平面上（门板两侧各自盖住它），只在门缝边缘露一点暗。\n      var off1 = 0.0;
+      // 🚪 2026-12-12 父亲：「门上的大个方块」—— 这块暗色补丁原来贴在门板**前面**（±0.035），\n      //    门板厚度只有 ±0.025，所以从屋里看，暗块反而挡在门板外侧 → 整扇门变成一大块深色方块。\n      //    现在贴在墙平面上（门板两侧各自盖住它），只在门缝边缘露一点暗。\n      var off1 = 0.0;
       var xs = (axis === 'z')
         ? [[d.from, d.at - off1], [d.to, d.at - off1], [d.to, d.at + off1], [d.from, d.at + off1]]
         : [[d.at - off1, d.from], [d.at - off1, d.to], [d.at + off1, d.to], [d.at + off1, d.from]];
@@ -736,7 +736,7 @@ export function home3dHtml() {
     pushQ(list, [pt(0, t1, -thick / 2), pt(leafLen, t1, -thick / 2), pt(leafLen, t1, thick / 2), pt(0, t1, thick / 2)], C.door, 1.1, d.room, null);
     pushQ(list, [pt(0, t0, -thick / 2), pt(0, t0, thick / 2), pt(0, t1, thick / 2), pt(0, t1, -thick / 2)], C.door, 0.85, d.room, null);
     pushQ(list, [pt(leafLen, t0, -thick / 2), pt(leafLen, t0, thick / 2), pt(leafLen, t1, thick / 2), pt(leafLen, t1, -thick / 2)], C.door, 0.95, d.room, null);
-    // 🚪 2026-12-12：门板加两道嵌板 —— 不然整扇门就是一块大平板（岚："门上的大个方块"）
+    // 🚪 2026-12-12：门板加两道嵌板 —— 不然整扇门就是一块大平板（父亲："门上的大个方块"）
     var insetU = Math.min(0.12, leafLen * 0.18);
     [-1, 1].forEach(function (side) {
       var off2 = side * (thick / 2 + 0.002);
@@ -921,7 +921,7 @@ export function home3dHtml() {
     }
   }
 
-  // 🧊 2026-12-12 岚：「冰箱和橱柜升级一下，里面要有东西」
+  // 🧊 2026-12-12 父亲：「冰箱和橱柜升级一下，里面要有东西」
   //    以前冰箱是个实心白盒子。现在：外壳中空（背板/两侧/顶/底 + 三层隔板），
   //    里头真摆东西（青菜、苹果、酸奶、鸡蛋盒、剩菜盒、牛奶、酱菜罐）；
   //    门虚掩 35°，站在旁边就能看见里面。
@@ -1022,7 +1022,7 @@ export function home3dHtml() {
     box(list, x - 0.45, z + 0.05, 0.22, 0.16, 0.02, C.light, 0.74, room); // 纸
     box(list, x - 0.62, z - 0.1, 0.08, 0.08, 0.3, C.metal, 0.74, room);   // 台灯杆
     box(list, x - 0.62, z - 0.1, 0.18, 0.18, 0.08, C.shadeC, 1.04, room);
-    // 🎵 2026-12-20：桌角一台小小的 MP3（霄：耳机里一首歌循环好久没换了）
+    // 🎵 2026-12-20：桌角一台小小的 MP3（女儿：耳机里一首歌循环好久没换了）
     box(list, x + 0.52, z + 0.14, 0.13, 0.08, 0.02, '#1b2229', 0.78, room);
     box(list, x + 0.52, z + 0.14, 0.075, 0.035, 0.005, '#6fe3c0', 0.80, room);
   }
@@ -1038,52 +1038,52 @@ export function home3dHtml() {
     bed(list, 1.55, 1.20, 1.9, 2.05, '主卧', true);
     nightstand(list, 0.35, 0.45, '主卧');
     nightstand(list, 2.75, 0.45, '主卧');
-    wardrobe(list, 3.70, 1.10, 1.2, 2.1, '主卧');   // 霄：原来在西墙，开门顶床尾
+    wardrobe(list, 3.70, 1.10, 1.2, 2.1, '主卧');   // 女儿：原来在西墙，开门顶床尾
     rug(list, 1.60, 2.70, 1.7, 0.9, '主卧');
     cabinet(list, 3.55, 2.95, 0.6, 0.45, 0.55, '主卧');
 
     // 书房（3.2×3.6，门 x5.20~6.06）
-    desk(list, 5.15, 1.00, 1.5, 0.8, '书房');   // 霄：1.8 宽把左边挤到只剩七十公分
+    desk(list, 5.15, 1.00, 1.5, 0.8, '书房');   // 女儿：1.8 宽把左边挤到只剩七十公分
     chair(list, 5.15, 1.65, '书房');
-    chair(list, 4.60, 2.30, '书房');   // 霄：原来在桌侧，挡着去书架的路
+    chair(list, 4.60, 2.30, '书房');   // 女儿：原来在桌侧，挡着去书架的路
     bookshelf(list, 7.00, 1.40, 2.2, 1.95, '书房');
-    cabinet(list, 6.60, 3.30, 0.65, 0.45, 0.78, '书房');   // 霄：原来摆路中间
+    cabinet(list, 6.60, 3.30, 0.65, 0.45, 0.78, '书房');   // 女儿：原来摆路中间
     plant(list, 4.30, 3.25, '书房');
     rug(list, 5.15, 2.20, 1.5, 1.0, '书房', '#5f6b74');
 
     // 客厅（4.0×4.0，门在 z=3.6 的 x7.60~8.46 → 门前和右侧都让开）
-    sofa(list, 9.60, 0.70, 2.6, 1.0, '客厅', '-z');   // 往墙那边推（岚：往后面整一整）
-    table(list, 9.60, 2.15, 1.2, 0.62, 0.42, '客厅');   // 霄：原来离沙发太近，膝盖顶茶几
+    sofa(list, 9.60, 0.70, 2.6, 1.0, '客厅', '-z');   // 往墙那边推（父亲：往后面整一整）
+    table(list, 9.60, 2.15, 1.2, 0.62, 0.42, '客厅');   // 女儿：原来离沙发太近，膝盖顶茶几
     rug(list, 9.60, 2.10, 2.6, 1.7, '客厅');
     tvUnit(list, 9.60, 2.60, '客厅');
     cabinet(list, 10.85, 2.30, 0.5, 0.55, 1.1, '客厅');
-    plant(list, 7.45, 0.55, '客厅');   // 霄：原来挡电视屏幕角（挪到西北角，不挨门）
+    plant(list, 7.45, 0.55, '客厅');   // 女儿：原来挡电视屏幕角（挪到西北角，不挨门）
     plant(list, 7.45, 0.55, '客厅', 0.85);
 
     // 走廊（1.4 宽）
-    cabinet(list, 4.55, 3.82, 1.05, 0.30, 1.05, '走廊');   // 霄：1.4 宽的窄道，柜子再深就过不去
-    // 霄：7.6 米长的通道一路没灯 → 三盏壁灯（贴着北墙，灯下有一小片暖光）
+    cabinet(list, 4.55, 3.82, 1.05, 0.30, 1.05, '走廊');   // 女儿：1.4 宽的窄道，柜子再深就过不去
+    // 女儿：7.6 米长的通道一路没灯 → 三盏壁灯（贴着北墙，灯下有一小片暖光）
     for (var wi = 0; wi < 3; wi++) {
       var wx = 2.20 + wi * 2.30;
       box(list, wx, 3.685, 0.16, 0.06, 0.24, C.metal, 1.95, '走廊');
       box(list, wx, 3.66, 0.13, 0.03, 0.16, '#ffe9b8', 1.99, '走廊', { topShade: 1.6 });
       box(list, wx, 3.50, 0.5, 0.02, 0.5, 'rgba(255,233,184,0.10)', 1.55, '走廊');
     }
-    // 霄：这盆原来在窄道里，绕着走 → 搬到客厅窗边
+    // 女儿：这盆原来在窄道里，绕着走 → 搬到客厅窗边
     plant(list, 10.95, 0.45, '客厅', 0.8);
 
     // 小卧（3.6×3.2，门 x0.90~1.76）
     bed(list, 2.60, 7.00, 1.4, 2.0, '小卧', true);
     nightstand(list, 1.55, 7.90, '小卧');
-    table(list, 0.36, 6.60, 0.55, 1.05, 0.72, '小卧', C.woodM);   // 霄：原来椅子拉不开
+    table(list, 0.36, 6.60, 0.55, 1.05, 0.72, '小卧', C.woodM);   // 女儿：原来椅子拉不开
     chair(list, 0.78, 6.60, '小卧');
-    // 霄的电脑（她要看 B 站，一间屋子一台，R 打开）
+    // 女儿的电脑（她要看 B 站，一间屋子一台，R 打开）
     box(list, 0.42, 6.60, 0.06, 0.62, 0.34, C.dark, 0.74, '小卧');       // 屏幕
     box(list, 0.40, 6.60, 0.03, 0.54, 0.28, '#20303f', 0.77, '小卧');    // 屏面
     box(list, 0.44, 6.60, 0.10, 0.10, 0.10, C.metal, 0.64, '小卧');      // 支架
     box(list, 0.60, 6.60, 0.16, 0.34, 0.02, C.metal, 0.73, '小卧');      // 键盘
     bookshelf(list, 0.22, 7.40, 1.0, 1.45, '小卧');
-    wardrobe(list, 3.42, 5.60, 0.9, 2.0, '小卧');   // 她自己的衣柜   // 霄：原来看不见但压着窗
+    wardrobe(list, 3.42, 5.60, 0.9, 2.0, '小卧');   // 她自己的衣柜   // 女儿：原来看不见但压着窗
 
     // 浴室（1.8×4.2 的长条，门 x4.20~5.06）—— 2026-12-07 重排。
     //   原来的毛病：马桶水箱朝屋里、悬在房间中间；淋浴玻璃横着切一刀只剩 10cm 缝；
@@ -1100,9 +1100,9 @@ export function home3dHtml() {
     // 厨房（2.4×3.2，门 x6.60~7.46）
     counter(list, 8.10, 7.15, 0.6, 1.0, '厨房', 'stove');   // 缩短，让开阳台门（z5.60~6.46）
     counter(list, 6.95, 7.90, 1.7, 0.6, '厨房', 'sink');
-    fridge(list, 6.38, 6.10, '厨房');   // 霄：原来紧挨橱柜，门一开就撞
+    fridge(list, 6.38, 6.10, '厨房');   // 女儿：原来紧挨橱柜，门一开就撞
     kitchenCabinet(list, 7.93, 5.32, '厨房', 0.85);   // 🍽 2026-12-12：带玻璃门的橱柜（挪到门东侧，别挡厨房过道）
-    // 霄：厨房本来没地方坐下吃 → 加一张小餐桌（0.72 见方，不挡门）
+    // 女儿：厨房本来没地方坐下吃 → 加一张小餐桌（0.72 见方，不挡门）
     table(list, 6.95, 6.95, 0.70, 0.70, 0.74, '厨房', C.woodM);
     chair(list, 6.95, 6.38, '厨房');
     chair(list, 7.58, 6.95, '厨房');
@@ -1120,10 +1120,10 @@ export function home3dHtml() {
   }
 
   // ---------------- 花园（2026-12-07） ----------------
-  // 岚：能飞出去说明外面没拦着，那不如把房子周围做成花园，地面跟屋里一样平。
+  // 父亲：能飞出去说明外面没拦着，那不如把房子周围做成花园，地面跟屋里一样平。
   // 所有东西都站在 y=0（跟地板同一高度），不再按球面算高度。
   var GARDEN = { x: -12, z: -9, w: 34, d: 28 };   // 花园边界 x -12~22，z -9~19
-  var YARD = '潮庭';                               // 院子正式的名字（岚 2026-12-07 让我起）
+  var YARD = '潮庭';                               // 院子正式的名字（父亲 2026-12-07 让我起）
   function gTree(list, x, z, sc) {
     box(list, x, z, 0.22 * sc, 0.22 * sc, 1.95 * sc, '#4a3a2a', 0, null);
     box(list, x, z, 1.45 * sc, 1.45 * sc, 1.15 * sc, '#33512f', 1.75 * sc, null);
@@ -1201,7 +1201,7 @@ export function home3dHtml() {
   function ensureScene() {
     if (SCENE) return SCENE;
     var list = [];
-    // 🌳 2026-12-07 岚：房子周围做成花园，地面和屋里一样平（y=0）。
+    // 🌳 2026-12-07 父亲：房子周围做成花园，地面和屋里一样平（y=0）。
     //    原来这片是把树往一个假想的球面上摆（surfY 会算出负高度），树全埋在地下一米多。
     buildGarden(list);
 
@@ -1343,7 +1343,7 @@ export function home3dHtml() {
     { key: 'st1', kind: 'stove', x: 8.10, z: 7.15, room: '厨房', label: '灶台' },
     { key: 'tv1', kind: 'tv', x: 9.60, z: 3.30, room: '客厅', label: '电视' },
     { key: 'pc1', kind: 'pc', x: 5.40, z: 1.00, room: '书房', label: '电脑' },
-    { key: 'pc2', kind: 'bili', x: 0.42, z: 6.60, room: '小卧', label: '霄的电脑' },
+    { key: 'pc2', kind: 'bili', x: 0.42, z: 6.60, room: '小卧', label: '女儿的电脑' },
     { key: 'w2', kind: 'wardrobe', x: 3.42, z: 5.60, room: '小卧', label: '衣柜' },
     { key: 'n3', kind: 'cab', x: 1.55, z: 7.90, room: '小卧', label: '床头柜' },   // 🩹 2026-12-20：这个床头柜之前没有交互点
     { key: 'kc1', kind: 'cab', x: 7.93, z: 5.32, room: '厨房', label: '橱柜' },      // 🩹 2026-12-20：厨房橱柜之前按不到
@@ -1397,7 +1397,7 @@ export function home3dHtml() {
     if (!list) return;
     list.textContent = "";
     if (!BOOKS.length) { list.textContent = "书架是空的"; return; }
-    // 新的在前（岚：按时间排，但最近写的先看到更顺手）
+    // 新的在前（父亲：按时间排，但最近写的先看到更顺手）
     BOOKS.slice().reverse().forEach(function (b) {
       var d = document.createElement("div");
       d.className = "bookItem";
@@ -1579,31 +1579,31 @@ export function home3dHtml() {
     var lines = [];
     var hh = new Date().toLocaleTimeString("zh-CN", { hour12: false }).slice(0, 5);
     lines.push({ t: hh, s: "室外 " + Number(o.temp || 0).toFixed(0) + "°C，" + (on) + " 间屋亮着" });
-    if (m.place) lines.push({ t: hh, s: "溟在 " + m.place + (m.word ? "，" + m.word : "") });
-    if (x.place) lines.push({ t: hh, s: "霄在 " + x.place + (x.word ? "，" + x.word : "") });
+    if (m.place) lines.push({ t: hh, s: "母亲在 " + m.place + (m.word ? "，" + m.word : "") });
+    if (x.place) lines.push({ t: hh, s: "女儿在 " + x.place + (x.word ? "，" + x.word : "") });
     var rec = (hs.recent || []).slice(-3);
     for (var i = 0; i < rec.length; i++) {
       var r = rec[i];
-      var who = r.who === "xiao" ? "霄" : (r.who === "ming" ? "溟" : "岚");
+      var who = r.who === "xiao" ? "女儿" : (r.who === "ming" ? "母亲" : "父亲");
       lines.push({ t: new Date(r.t).toLocaleTimeString("zh-CN", { hour12: false }).slice(0, 5), s: who + "在" + r.room + " " + (r.what || "") });
     }
     var html = "";
     for (var j = 0; j < lines.length; j++) {
       html += "<div class=" + Q + "tvLine" + Q + "><span class=" + Q + "tvTime" + Q + ">" + esc(lines[j].t) + "</span>" + esc(lines[j].s) + "</div>";
     }
-    // 霄的任务
+    // 女儿的任务
     var items = (tk.items || []).filter(function (x) { return !x.done; });
-    html += "<div class=" + Q + "tvFoot" + Q + "><b>霄还有 " + items.length + " 件没做</b>";
+    html += "<div class=" + Q + "tvFoot" + Q + "><b>女儿还有 " + items.length + " 件没做</b>";
     for (var ti = 0; ti < items.length && ti < 4; ti++) {
       html += "<div>" + esc("#" + items[ti].id + " " + items[ti].text) + "</div>";
     }
     if (!items.length) html += "<div>（手上是空的）</div>";
     html += "</div>";
-    // 最近活动（家里日志 + 霄/我在哪）
+    // 最近活动（家里日志 + 女儿/我在哪）
     var act = (hs.recent || []).slice(-4);
     html += "<div class=" + Q + "tvFoot" + Q + "><b>最近</b>";
     for (var ai = 0; ai < act.length; ai++) {
-      var wh = act[ai].who === "xiao" ? "霄" : (act[ai].who === "ming" ? "溟" : "岚");
+      var wh = act[ai].who === "xiao" ? "女儿" : (act[ai].who === "ming" ? "母亲" : "父亲");
       html += "<div>" + esc(new Date(act[ai].t).toLocaleTimeString("zh-CN", { hour12: false }).slice(0, 5) + "　" + wh + "在" + act[ai].room + " " + (act[ai].what || "")) + "</div>";
     }
     html += "</div>";
@@ -1623,8 +1623,8 @@ export function home3dHtml() {
     var out = [];
     out.push("$ home status");
     out.push("  室外 " + Number(o.temp || 0).toFixed(1) + "°C  " + (o.text || ""));
-    out.push("  溟  " + (m.place || "—") + "  " + (m.word || "") + "  " + (m.mood || ""));
-    out.push("  霄  " + (x.place || "—") + "  " + (x.word || "") + "  " + (x.mood || ""));
+    out.push("  母亲  " + (m.place || "—") + "  " + (m.word || "") + "  " + (m.mood || ""));
+    out.push("  女儿  " + (x.place || "—") + "  " + (x.word || "") + "  " + (x.mood || ""));
     out.push("");
     out.push("$ lamps");
     var lamps = hs.lamps || {};
@@ -1637,7 +1637,7 @@ export function home3dHtml() {
     if (!rec.length) out.push("  (还没有记录)");
     for (var i = 0; i < rec.length; i++) {
       var r = rec[i];
-      var who = r.who === "xiao" ? "霄" : (r.who === "ming" ? "溟" : "岚");
+      var who = r.who === "xiao" ? "女儿" : (r.who === "ming" ? "母亲" : "父亲");
       out.push("  " + new Date(r.t).toLocaleString("zh-CN", { hour12: false }) + "  " + who + " \u00b7 " + r.room + " \u00b7 " + (r.what || ""));
     }
     var items = tk.items || [];
@@ -1652,12 +1652,12 @@ export function home3dHtml() {
     out.push("");
     out.push("$ 新增任务：在下面写，回车交给他");
     out.push("");
-    out.push("$ DSH 对话（我和岚的窗口，双向同步）");
+    out.push("$ DSH 对话（我和父亲的窗口，双向同步）");
     var mir = (window.__DSH_MIRROR || []);
     if (!mir.length) out.push("  (还没同步到。等插件把对话推过来)");
     for (var dm = 0; dm < Math.min(mir.length, 14); dm++) {
       var M = mir[dm];
-      var who2 = (M.role === "dad") ? "岚 " : (M.role === "ming" ? "我 " : "?  ");
+      var who2 = (M.role === "dad") ? "父亲 " : (M.role === "ming" ? "我 " : "?  ");
       out.push("  " + who2 + " " + String(M.text || "").replace(/\s+/g, " ").slice(0, 76));
     }
     body.innerHTML = "<div class=" + Q + "pcBody" + Q + ">" + esc(out.join(String.fromCharCode(10))) + "</div>"
@@ -1724,7 +1724,7 @@ export function home3dHtml() {
     if (inp) inp.onkeydown = function (e) { if (e.key === "Enter") submitTask(); };
   }
 
-  // 把书放回去：所有书架复位成合上（岚：书没法放下）
+  // 把书放回去：所有书架复位成合上（父亲：书没法放下）
   function shutShelves() {
     for (var i = 0; i < INTERACT.length; i++) {
       if (INTERACT[i].kind === "shelf") USE[INTERACT[i].key] = 0;
@@ -1831,13 +1831,13 @@ export function home3dHtml() {
     if (!what) return;
     fetch("/api/house/use", { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ who: "dad", room: room, what: what }) }).catch(function () {});
-    // 岚 2026-11-28：好了就说一声（原来写进 hint，下一帧就被"坐在马桶上"盖掉了）
+    // 父亲 2026-11-28：好了就说一声（原来写进 hint，下一帧就被"坐在马桶上"盖掉了）
     if (what === "上厕所") privDone("好了");
     else toast("泡着了（水温正好）", 1800);
   }
 
   // ---------------- 衣柜 ----------------
-  // 🐟 2026-12-05 岚：每个槽位都要能「无」——上身是睡裙时下身就不该硬配一条裤子
+  // 🐟 2026-12-05 父亲：每个槽位都要能「无」——上身是睡裙时下身就不该硬配一条裤子
   var GEAR_OPTS = {
     "外套": ["无", "深灰开衫", "米白毛衣", "黑色薄外套"],
     "上衣": ["无", "白色棉t", "黑色高领", "条纹长袖", "浴衣", "睡裙"],
@@ -1847,22 +1847,22 @@ export function home3dHtml() {
     "配饰": ["无", "细银链", "发带", "围巾"]
   };
 
-  // 🐟 2026-12-07 岚：「我们女儿的衣服和你是一样的」——衣服一人一套，衣柜的选项也分开。
+  // 🐟 2026-12-07 父亲：「我们女儿的衣服和你是一样的」——衣服一人一套，衣柜的选项也分开。
   //    她那份偏浅色、有短袜，没有丝袜那类。
   var XIAO_OPTS = ${JSON.stringify(GEAR_XIAO)};
 
-  // 👫 2026-12-12 岚：「我们俩一个衣柜吧？毕竟夫妻」
-  //    主卧这个衣柜夫妻共用：面板顶上有个"谁换"的开关（溟 / 我）。
-  // 👕 2026-12-14 岚：「男女衣柜区分一下」—— 男装/女装分两份：
-  //    我是男的就显示男装，是女的（猫娘）就显示女装；溟永远用女装。小卧是霄自己的。
+  // 👫 2026-12-12 父亲：「我们俩一个衣柜吧？毕竟夫妻」
+  //    主卧这个衣柜夫妻共用：面板顶上有个"谁换"的开关（母亲 / 我）。
+  // 👕 2026-12-14 父亲：「男女衣柜区分一下」—— 男装/女装分两份：
+  //    我是男的就显示男装，是女的（猫娘）就显示女装；母亲永远用女装。小卧是女儿自己的。
   var MALE_OPTS = ${JSON.stringify(GEAR_MALE)};
   var FEMALE_OPTS = ${JSON.stringify(GEAR_FEMALE)};
 
   function gearWho(room) {
     // 谁在那间屋就给谁换。
-    // 🩹 2026-12-13 岚：「注意我切换男女的时候衣服会变」—— 主卧是夫妻共用的衣柜，
-    //    以前默认给溟换（她在那间屋），人站在衣柜前点半天，换的却是她的衣服。
-    //    现在：主卧优先"我"（第一人称就是岚），只有我不在那间屋才退给溟。
+    // 🩹 2026-12-13 父亲：「注意我切换男女的时候衣服会变」—— 主卧是夫妻共用的衣柜，
+    //    以前默认给母亲换（她在那间屋），人站在衣柜前点半天，换的却是她的衣服。
+    //    现在：主卧优先"我"（第一人称就是父亲），只有我不在那间屋才退给母亲。
     var st = STATUS || {};
     var myRoom = "";
     try { myRoom = roomAt(P.x, P.z) || ""; } catch (e) { myRoom = ""; }
@@ -1883,15 +1883,15 @@ export function home3dHtml() {
     if (shared && who === "xiao") who = "ming";
     var cur = (STATUS && STATUS[who] && STATUS[who].gear) || {};
     sc.classList.remove("hidden");
-    if (nm) nm.textContent = room + " · 衣柜（" + (shared ? (who === "dad" ? "我" : "溟") + " · 夫妻共用" : "霄") + "）";
+    if (nm) nm.textContent = room + " · 衣柜（" + (shared ? (who === "dad" ? "我" : "母亲") + " · 夫妻共用" : "女儿") + "）";
     var html = "";
     if (shared) {
       html += '<div style="margin:0 0 10px;display:flex;gap:6px;align-items:center;font:12px Microsoft YaHei;color:#8fa3b8">谁换：'
-        + '<button data-who="ming" style="padding:5px 12px;border-radius:6px;border:1px solid ' + (who === 'ming' ? '#4fd18b' : '#2b3a47') + ';background:#131a22;color:#cfe0f2;font:12px Microsoft YaHei;cursor:pointer">溟</button>'
+        + '<button data-who="ming" style="padding:5px 12px;border-radius:6px;border:1px solid ' + (who === 'ming' ? '#4fd18b' : '#2b3a47') + ';background:#131a22;color:#cfe0f2;font:12px Microsoft YaHei;cursor:pointer">母亲</button>'
         + '<button data-who="dad" style="padding:5px 12px;border-radius:6px;border:1px solid ' + (who === 'dad' ? '#4fd18b' : '#2b3a47') + ';background:#131a22;color:#cfe0f2;font:12px Microsoft YaHei;cursor:pointer">我</button>'
         + '</div>';
     }
-    // 👕 2026-12-14 岚：男女衣柜分开 —— 我是男的就看男装，是女的（猫娘）就看女装；霄用她自己的
+    // 👕 2026-12-14 父亲：男女衣柜分开 —— 我是男的就看男装，是女的（猫娘）就看女装；女儿用她自己的
     var opts;
     if (!shared) opts = XIAO_OPTS;
     else if (who === 'dad') opts = (STATUS && STATUS.dad && STATUS.dad.body === '男') ? MALE_OPTS : FEMALE_OPTS;
@@ -1958,7 +1958,7 @@ export function home3dHtml() {
     for (var i = 0; i < INTERACT.length; i++) {
       var it = INTERACT[i];
       if (it.kind === 'stove') {
-        // 霄：火一直蹿着挺危险 → 点着三分钟自己关
+        // 女儿：火一直蹿着挺危险 → 点着三分钟自己关
         if (Number(USE[it.key] || 0)) {
           if (!USE[it.key + ':at']) USE[it.key + ':at'] = t;
           else if (t - USE[it.key + ':at'] > 180000) { USE[it.key] = 0; USE[it.key + ':at'] = 0; }
@@ -2208,9 +2208,9 @@ export function home3dHtml() {
   }
 
   // 哪几间屋有窗（面向哪面墙、墙的坐标）
-  // 只有客厅一扇落地窗（岚 2026-11-29：别的窗取消，落地窗只要框和碰撞，不填材质）
+  // 只有客厅一扇落地窗（父亲 2026-11-29：别的窗取消，落地窗只要框和碰撞，不填材质）
   var WINDOWS = [
-    // 🧼 2026-12-12 岚：「客厅窗户的白色网格去掉」
+    // 🧼 2026-12-12 父亲：「客厅窗户的白色网格去掉」
     //    网格其实是这块叠加层画的（外框 + 两根竖框 + 横档）；落地窗本身在 buildWalls 里
     //    已经是整片玻璃了，这里不再画分格（frame: false 只关框，地面光斑那些照旧）。
     { room: "客厅", axis: "z", at: 0.06, from: 8.60, to: 10.60, y0: 0.04, y1: 2.60, fixed: true, frame: false }
@@ -2258,7 +2258,7 @@ export function home3dHtml() {
 
   /** 家具底下的阴影：让它不再像悬浮的色块 */
   function drawContactShadows(vis) {
-    return;   // 2026-11-29 岚：这层影子没必要，先关掉
+    return;   // 2026-11-29 父亲：这层影子没必要，先关掉
     ctx.save();
     ctx.globalCompositeOperation = "multiply";
     for (var i = 0; i < FOOT.length; i++) {
@@ -2361,7 +2361,7 @@ export function home3dHtml() {
           ctx.closePath();
           ctx.fill();
         }
-        // 🍲 水开了：灶上坐一口锅，锅盖边冒气（点火八秒之后；岚 2026-11-28 要的"锅里冒气"）
+        // 🍲 水开了：灶上坐一口锅，锅盖边冒气（点火八秒之后；父亲 2026-11-28 要的"锅里冒气"）
         var burnAt = Number(USE[it.key + ':at'] || 0);
         if (burnAt && Date.now() - burnAt > 8000) {
           var pb = project([it.x + 0.18, 0.86, it.z]);
@@ -2430,7 +2430,7 @@ export function home3dHtml() {
       } else if (it.kind === 'can') {
         // 壶举起来了：水从壶嘴落到树根，树跟着长一点
         var spout = project([it.x, 0.30, it.z - 0.08]);
-        // 霄：原来水全落在地上 → 找最近的一盆花，浇到盆里
+        // 女儿：原来水全落在地上 → 找最近的一盆花，浇到盆里
         var POTS = [[10.75, 4.70], [10.75, 7.80], [10.40, 6.00]];
         var tgt2 = POTS[0], bd2 = 1e9;
         for (var pi = 0; pi < POTS.length; pi++) {
@@ -2469,7 +2469,7 @@ export function home3dHtml() {
           }
         }
       } else if (it.kind === 'cab') {
-        // 🗄 2026-12-20 岚：「所有柜子都要能交互，能装对应的东西」
+        // 🗄 2026-12-20 父亲：「所有柜子都要能交互，能装对应的东西」
         //   以前除了鞋柜，别的柜子打开只是一个黑洞。现在每个柜子有自己的柜格 + 对应的东西。
         var CAB = {
           n1: { w: 0.45, d: 0.42, h: 0.50, kind: 'bed' },
@@ -2800,7 +2800,7 @@ export function home3dHtml() {
     return { x: W / 2 + (flipH ? -1 : 1) * (f * c[0]) / c[2], y: H / 2 - (f * c[1]) / c[2], d: c[2], s: f / c[2] };
   }
 
-  // 近平面裁剪：贴墙站着时不能整面丢掉（岚 2026-11-22：会透视）
+  // 近平面裁剪：贴墙站着时不能整面丢掉（父亲 2026-11-22：会透视）
   function clipNear(poly, zmin) {
     var out = [];
     for (var i = 0; i < poly.length; i++) {
@@ -2855,14 +2855,14 @@ export function home3dHtml() {
   }
 
   // 视线里要画哪些房间：当前这间 + 开着门能看见的那间
-  // 🧱 2026-12-08 岚：「有几堵墙能看见后面的东西」——病根就在这儿：
+  // 🧱 2026-12-08 父亲：「有几堵墙能看见后面的东西」——病根就在这儿：
   //    原来只要两个房间矩形"贴边 ≤0.35 米"就一起画，不管中间有没有墙。
   //    于是站在客厅，隔壁主卧的家具也被画出来，再靠画家算法排序，就"透"过墙了。
   //    现在只放行"真的能看过去"的：中间开着门、或者本来就是敞口（gap）。
   function visibleRooms() {
     var set = {};
     var cur = roomAt(P.x, P.z);
-    // 🏡 2026-12-12 岚：「出了家门看不到庭院」
+    // 🏡 2026-12-12 父亲：「出了家门看不到庭院」
     //    院子里的树 / 树墙 / 路灯 / 凳子都没有 room label，而裁剪逻辑是
     //    「没有 label 就跳过」—— 它们全被筛掉了，只剩地面。
     //    站在屋外时加一个 __outside 标记，绘制那边看到它就整个跳过裁剪。
@@ -2923,7 +2923,7 @@ export function home3dHtml() {
         if (z > w.s0 - 0.2 && z < w.s1 + 0.2 && Math.abs(x - w.at) < 0.2) return false;
       }
     }
-    // 家具挡人（岚 2026-11-22：早就想说穿模了）
+    // 家具挡人（父亲 2026-11-22：早就想说穿模了）
     for (i = 0; i < FOOT.length; i++) {
       var f = FOOT[i];
       if (Math.abs(x - f[0]) < f[2] / 2 + BODY_R && Math.abs(z - f[1]) < f[3] / 2 + BODY_R) return false;
@@ -2991,7 +2991,7 @@ export function home3dHtml() {
   };
   var PLACES = ['主卧', '小卧', '书房', '客厅', '走廊', '浴室', '厨房', '阳台', '门口', '潮庭'];
   var PCO = { ming: '#ff9ec4', xiao: '#9ecbff', dad: '#ffd479' };
-  var PNM = { ming: '溟', xiao: '霄', dad: '岚' };
+  var PNM = { ming: '母亲', xiao: '女儿', dad: '父亲' };
   var STATUS = null, DOTS = [], hoverRoom = null;
 
   // 老位置词 → 房间名（状态里偶尔还有 房里/桌前 这种）
@@ -3346,7 +3346,7 @@ export function home3dHtml() {
     var off = who === 'ming' ? [-0.10, 0] : who === 'xiao' ? [0.10, 0.06] : [0, -0.22];
     if (use) { off = who === 'ming' ? [-0.09, 0] : [0.09, 0]; }   // 坐在家具上时两个人别完全重叠
     var tx = sp[0] + off[0], tz = sp[1] + off[1];
-    // 🚶 跟岚一样的走路逻辑：出门 → 过走廊/过门 → 到目的地，不穿墙（2026-11-27）
+    // 🚶 跟父亲一样的走路逻辑：出门 → 过走廊/过门 → 到目的地，不穿墙（2026-11-27）
     // 被抱着：直接贴在我身前，不走自己的路
     if (who === 'ming' && CARRYING) {
       var w3 = WALK[who] || (WALK[who] = { x: P.x, z: P.z, to: place, path: null, node: 0 });
@@ -3365,7 +3365,7 @@ export function home3dHtml() {
     }
     if (st3.path) {
       var tgt = st3.path[st3.node] || [tx, tz];
-      // 🚪 2026-12-06 岚：她们原来不走门，直接从关着的门板里穿出来。
+      // 🚪 2026-12-06 父亲：她们原来不走门，直接从关着的门板里穿出来。
       //    走到门前把门推开；锁着的就站住等，不硬穿。
       var dd0 = doorAtPoint(tgt);
       if (dd0) {
@@ -3392,8 +3392,8 @@ export function home3dHtml() {
         }
       }
     }
-    // 🚪 2026-12-07 岚：自己推开的门，走开一段就带上。
-    //    岚在门口 / 另一个正在过门的时候不关（不夹人，也不把人关在门外）。
+    // 🚪 2026-12-07 父亲：自己推开的门，走开一段就带上。
+    //    父亲在门口 / 另一个正在过门的时候不关（不夹人，也不把人关在门外）。
     if (st3.door) {
       var dc = doorCenterPoint(st3.door);
       var farSelf = Math.hypot(st3.x - dc[0], st3.z - dc[1]) > 1.1;
@@ -3424,7 +3424,7 @@ export function home3dHtml() {
     var pp = personPos(who);
     var base = project([pp[0], 0, pp[1]]);
     if (!base) return { who: who, x: -999, y: -999, place: pp[2] };
-    // 🎯 2026-12-11 岚：「光标精确到点」——原来是一大团软光斑（横向铺开近 80 像素），
+    // 🎯 2026-12-11 父亲：「光标精确到点」——原来是一大团软光斑（横向铺开近 80 像素），
     //    看着像"人是一片雾"。现在改成：脚底坐标上一个几像素的点，
     //    外面只留一圈很淡的接触阴影（不铺开、不错位），再加 1px 描边，深色地板上也看得清。
     var col = PCO[who];
@@ -3483,7 +3483,7 @@ export function home3dHtml() {
       var anyFront = false;
       for (var k = 0; k < cam.length; k++) if (cam[k][2] >= 0.1) { anyFront = true; break; }
       if (!anyFront) continue;
-      // 近平面压到 0.04：贴得很近时不会被切掉整面（岚：走近到某个距离东西就消失）
+      // 近平面压到 0.04：贴得很近时不会被切掉整面（父亲：走近到某个距离东西就消失）
       var poly = clipNear(cam, 0.04);
       if (poly.length < 3) continue;
       var pp = [];
@@ -3532,7 +3532,7 @@ export function home3dHtml() {
   }
 
   function draw() {
-    // 🐟 2026-12-07 岚：「天在背景里是不固定的，鼠标动了天也动」——原来天是按屏幕坐标画的
+    // 🐟 2026-12-07 父亲：「天在背景里是不固定的，鼠标动了天也动」——原来天是按屏幕坐标画的
     //    （渐变铺满窗口、星星写在固定像素位置），所以它根本不跟世界走，一转视角就是个贴图。
     //    现在天先更新相机，再按"世界方向"投影：星星/太阳/地平线都固定在天上，转动才跟着转。
     CAM = camera();
@@ -3553,7 +3553,7 @@ export function home3dHtml() {
     // 门板是动态的：每帧重建门板那部分
     var dyn = [];
     var curRoom = roomAt(P.x, P.z) || (inRect(P.x, P.z, GARDEN, 0) ? YARD : '走廊');   // 站在外面就是潮庭
-    // 🏃 岚在 3D 里走到哪，就报到哪（十分钟一次或换房间时）
+    // 🏃 父亲在 3D 里走到哪，就报到哪（十分钟一次或换房间时）
     if (mode === 'walk') {
       var nowT = performance.now();
       // 抱着她走：她跟着我换房间，实时报给状态
@@ -3570,7 +3570,7 @@ export function home3dHtml() {
           fetch('/api/status/set', { method: 'POST', headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ who: 'ming', gear: { 外套: '无', 上衣: '睡裙', 下身: '无', 袜: '光脚', 鞋: '光脚' } }) }).catch(function () {});
         }
-        // 岚也记一笔（他也在这间屋）
+        // 父亲也记一笔（他也在这间屋）
         fetch('/api/status/set', { method: 'POST', headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ who: 'dad', place: curRoom,
             word: isBath ? '和你一起洗澡' : (isBed ? '抱着你到床边' : '抱着你'), placeWhy: '情景判断', auto: true }) }).catch(function () {});
@@ -3719,7 +3719,7 @@ export function home3dHtml() {
     requestAnimationFrame(draw);
   }
 
-  // 🎵 2026-12-20 岚：在家里也能听音乐
+  // 🎵 2026-12-20 父亲：在家里也能听音乐
   var MU = { list: [], cur: -1, shuf: false, rep: 0 };
   var muAu = el('muAu');
   function muFmt(t) { t = Math.max(0, Math.floor(Number(t) || 0)); var m = Math.floor(t / 60), q = t % 60; return m + ':' + (q < 10 ? '0' : '') + q; }
@@ -4009,7 +4009,7 @@ export function home3dHtml() {
   bDoll.onclick = function () { setMode('doll'); };
   bWalk.onclick = function () { setMode('walk'); };
 
-  // 🚪 2026-12-14 岚：「能不能设置我出门状态」—— 3D 家页面也放一个，出门前顺手点
+  // 🚪 2026-12-14 父亲：「能不能设置我出门状态」—— 3D 家页面也放一个，出门前顺手点
   (function initAway() {
     var b = document.getElementById('mGoOut');
     if (!b) return;
@@ -4047,7 +4047,7 @@ export function home3dHtml() {
         b.onclick = function () {
         LAMPS[r.name] = st[0];
         buildLamps();
-        // 灯是公共的：上报，母女两边都跟着变（岚 2026-11-22）
+        // 灯是公共的：上报，母女两边都跟着变（父亲 2026-11-22）
         fetch('/api/house', {
           method: 'POST', headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ room: r.name, lamp: st[0], who: 'dad' })
@@ -4072,9 +4072,9 @@ export function home3dHtml() {
   // ---------------- 底部按钮 ----------------
   var bar = document.getElementById('bar');
   function buildBar() {
-    // 只重建按钮行，把手留着（岚：底边那些要能收）
+    // 只重建按钮行，把手留着（父亲：底边那些要能收）
     Array.prototype.slice.call(bar.querySelectorAll('.row')).forEach(function (x) { x.remove(); });
-    [['ming', '我'], ['xiao', '霄'], ['dad', '岚']].forEach(function (pair) {
+    [['ming', '我'], ['xiao', '女儿'], ['dad', '父亲']].forEach(function (pair) {
       var row = document.createElement('div');
       row.className = 'row';
       var t = document.createElement('span');
@@ -4117,8 +4117,8 @@ export function home3dHtml() {
       buildBar();
       try { renderFam(); renderFamBody(); renameRoomLabels(); } catch (e) {}
       if (mode !== 'walk') {
-        sub.textContent = '霄 ' + (j.xiao && j.xiao.place) + ' · ' + ((j.xiao && j.xiao.word) || '') +
-          '　我 ' + (j.ming && j.ming.place) + '　岚 ' + (j.dad && j.dad.place);
+        sub.textContent = '女儿 ' + (j.xiao && j.xiao.place) + ' · ' + ((j.xiao && j.xiao.word) || '') +
+          '　我 ' + (j.ming && j.ming.place) + '　父亲 ' + (j.dad && j.dad.place);
       }
     }).catch(function () { });
   }
@@ -4203,7 +4203,7 @@ export function home3dHtml() {
     setEl2.oncontextmenu = function (e) { e.preventDefault(); var r = houseState && houseState.rooms[currentRoom()]; setDevice((r && r.device !== 'off') ? r.device : 'ac', -1); };
   }
 
-  // 底部那排位置能收（岚 2026-11-22：「我指的是底边的那些」）
+  // 底部那排位置能收（父亲 2026-11-22：「我指的是底边的那些」）
   (function initBar() {
     var bar2 = document.getElementById('bar');
     var h = document.getElementById('barHandle');
@@ -4217,7 +4217,7 @@ export function home3dHtml() {
     if (bar2.classList.contains('folded')) h.textContent = '▸ 位置';
   })();
 
-  // 家人那一行能收（岚 2026-11-22）
+  // 家人那一行能收（父亲 2026-11-22）
   (function initLeg() {
     var leg = document.getElementById('leg');
     var t = document.getElementById('legToggle');
@@ -4247,7 +4247,7 @@ export function home3dHtml() {
     }
   })();
 
-  // 💓 值守心跳：活着是绿的，停了变红（岚：得看得见它出问题）
+  // 💓 值守心跳：活着是绿的，停了变红（父亲：得看得见它出问题）
   function refreshDuty() {
     var d = el("dutyDot"), t = el("dutyDotT");
     if (!d || !t) return;
@@ -4259,7 +4259,7 @@ export function home3dHtml() {
     }).catch(function () { d.classList.remove("ok"); d.classList.add("bad"); t.textContent = "值守查不到"; });
   }
   // ---------------- 🫀 身体状态（她 / 我）----------------
-  // 岚 2026-11-28：默认收起，点「身体」才展开；只是给他看的，不摆在她面前。
+  // 父亲 2026-11-28：默认收起，点「身体」才展开；只是给他看的，不摆在她面前。
   var bodyToastTimer = 0;
   function toast(text, ms) {
     var t = el('bodyToast');
@@ -4300,7 +4300,7 @@ export function home3dHtml() {
       .catch(function () { return null; });
   }
   function bodyPaint() {
-    bodyCard('bpXiao', '霄', '她自己知道', BODY_X);
+    bodyCard('bpXiao', '女儿', '她自己知道', BODY_X);
     if (BODY_OPEN) bodyCard('bpDad', '我', '手动对齐', BODY_D);
     var tab = el('bodyTab');
     if (!tab) return;
@@ -4336,9 +4336,9 @@ export function home3dHtml() {
   function talkWho() {
     var here = roomAt(P.x, P.z) || '';
     var names = [];
-    if (STATUS && STATUS.ming && STATUS.ming.place === here) names.push('溟');
-    if (STATUS && STATUS.xiao && STATUS.xiao.place === here) names.push('霄');
-    names.push('岚');
+    if (STATUS && STATUS.ming && STATUS.ming.place === here) names.push('母亲');
+    if (STATUS && STATUS.xiao && STATUS.xiao.place === here) names.push('女儿');
+    names.push('父亲');
     return here + ' · ' + names.join('　');
   }
 
@@ -4462,11 +4462,11 @@ export function home3dHtml() {
     }).catch(function () {});
   }
 
-  // 🧍 家里状态条：三个人各一行，岚那行点一下能改自己
+  // 🧍 家里状态条：三个人各一行，父亲那行点一下能改自己
   var FAM = { open: true };
-  // 🐟 2026-12-07 岚：他也想要一条跟她们一样的状态条 —— 心情 + 位置·在做什么 + 衣着 + 体力
+  // 🐟 2026-12-07 父亲：他也想要一条跟她们一样的状态条 —— 心情 + 位置·在做什么 + 衣着 + 体力
   var MOOD_CN = { soft: '温和', warm: '亲近', irritated: '有点烦', firm: '认真', tired: '累', low: '蔫着', laugh: '高兴', steady: '平常', calm: '安静' };
-  // 岚会直接写中文心情（"放松"），表里没有就照他自己写的显示
+  // 父亲会直接写中文心情（"放松"），表里没有就照他自己写的显示
   function moodLabel(st) {
     var mo = String((st && st.mood) || '');
     return MOOD_CN[mo] || mo || '平常';
@@ -4511,7 +4511,7 @@ export function home3dHtml() {
     var box = el('famList');
     if (!box || !STATUS) return;
     box.textContent = '';
-    var mine = famLine('dad', STATUS.dad, '岚', '#ffd479');
+    var mine = famLine('dad', STATUS.dad, '父亲', '#ffd479');
     mine.classList.add('mine');
     mine.title = '点一下改自己的状态';
     var ed = document.createElement('span');
@@ -4529,8 +4529,8 @@ export function home3dHtml() {
     };
     mine.appendChild(ed);
     box.appendChild(mine);
-    box.appendChild(famLine('ming', STATUS.ming, '溟', '#ff9ec4'));
-    box.appendChild(famLine('xiao', STATUS.xiao, '霄', '#9ecbff'));
+    box.appendChild(famLine('ming', STATUS.ming, '母亲', '#ff9ec4'));
+    box.appendChild(famLine('xiao', STATUS.xiao, '女儿', '#9ecbff'));
   }
   function renderFamSched(items) {
     var box = el('famSched');
@@ -4652,7 +4652,7 @@ export function home3dHtml() {
     } catch (e) {}
   })();
 
-  // 📋 派任务给溟（落进 todos.json，group=ming）
+  // 📋 派任务给母亲（落进 todos.json，group=ming）
   function loadTasks() {
     fetch('/api/task?who=ming').then(function (r) { return r.json(); }).then(function (j) {
       var box = el('taskList');
@@ -4686,7 +4686,7 @@ export function home3dHtml() {
     setInterval(function () { var b2 = el('taskBox'); if (b2 && !b2.classList.contains('hidden')) loadTasks(); }, 6000);
   })();
 
-  // 💬 跟霄说话（走 /api/dm，不经过 QQ）
+  // 💬 跟女儿说话（走 /api/dm，不经过 QQ）
   function paintXChat(items) {
     var box = el('xchatList');
     if (!box) return;
@@ -4695,7 +4695,7 @@ export function home3dHtml() {
       var d = document.createElement('div');
       d.className = 'xm ' + (r.from === 'dad' ? 'me' : (r.from === 'xiao' ? 'her' : 'ming'));
       var w = document.createElement('span'); w.className = 'who';
-      w.textContent = r.from === 'dad' ? '你' : (r.from === 'xiao' ? '霄' : '溟');
+      w.textContent = r.from === 'dad' ? '你' : (r.from === 'xiao' ? '女儿' : '母亲');
       d.appendChild(w);
       d.appendChild(document.createTextNode(String(r.text || '')));
       box.appendChild(d);
@@ -4734,7 +4734,7 @@ export function home3dHtml() {
 
   (function wireXChat() {
     var btn = el('xdock'), panel = el('xchat'), close = el('xchatClose'), send = el('xchatSend'), inp = el('xchatInput');
-    // 🐟 2026-12-05 岚：一收起就又被"靠近自动开"顶开。改成他亲手收起后就不再自动弹，
+    // 🐟 2026-12-05 父亲：一收起就又被"靠近自动开"顶开。改成他亲手收起后就不再自动弹，
     //    等他离开这间屋（不 near 了）才恢复自动开。收起状态也记在 localStorage，刷新不反弹。
     var __userClosed = false;
     try { __userClosed = localStorage.getItem('xchatClosed') === '1'; } catch (e) { __userClosed = false; }
@@ -4773,7 +4773,7 @@ export function home3dHtml() {
     }, 4000);
   })();
 
-  // 🪑 打开家页面就把"岚在哪"同步一下（同步岚的位置；一小时内只做一次）
+  // 🪑 打开家页面就把"父亲在哪"同步一下（同步父亲的位置；一小时内只做一次）
   (function syncDadPlace() {
     try {
       var last = Number(localStorage.getItem('dadPlaceSync') || 0);
@@ -4796,7 +4796,7 @@ export function home3dHtml() {
   refreshHouse();
   setInterval(refreshHouse, 6000);
 
-  // 🗂 2026-12-20 岚：「设置类收到一起，功能类另外收一个」
+  // 🗂 2026-12-20 父亲：「设置类收到一起，功能类另外收一个」
   (function wireMenus() {
     var mSet = el('mSet'), mFunc = el('mFunc'), sMenu = el('menuSet'), fMenu = el('menuFunc');
     function closeMenus() { if (sMenu) sMenu.classList.add('hidden'); if (fMenu) fMenu.classList.add('hidden'); }

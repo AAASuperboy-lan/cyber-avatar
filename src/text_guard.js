@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ARCHIVE = join(ROOT, 'data', 'bridge', '_paste_archive.jsonl');
-const SEG = /\d{1,2}:\d{2}\s*(爸|ming|溟|霄)/g;
+const SEG = /\d{1,2}:\d{2}\s*(爸|ming|母亲|女儿)/g;
 const MAX_LEN = 1200;
 
 export function guardPaste(text) {

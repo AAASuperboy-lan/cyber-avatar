@@ -221,7 +221,7 @@ export async function dumpPromptNow(gid, { cfg = null, now = Date.now() } = {}) 
   try {
     const { buildSystemPrompt } = await import('./prompt.js');
     const { buildAgentPersona, toolSchemas } = await import('./agent.js');
-    const nick = g === 'console' ? (spiritName(c) || '霄') : (groupNickname(c, g) || spiritName(c) || '霄');
+    const nick = g === 'console' ? (spiritName(c) || '女儿') : (groupNickname(c, g) || spiritName(c) || '女儿');
     const chatPrompt = (() => { try { return buildSystemPrompt(g); } catch (e) { return `（群聊提示词拼不出来：${e.message}）`; } })();
     const agentPersona = (() => { try { return buildAgentPersona(g, c, nick); } catch (e) { return `（agent 人设拼不出来：${e.message}）`; } })();
     let tools = [];

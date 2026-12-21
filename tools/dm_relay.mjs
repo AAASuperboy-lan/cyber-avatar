@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 🧵 爸爸 ↔ 霄 私聊中转（她的 QQ 号被封期间用）
+// 🧵 爸爸 ↔ 女儿 私聊中转（她的 QQ 号被封期间用）
 //
 // 每 3 秒一轮：
 //   ① dm_xiao.jsonl 里爸爸新说的话 → 追加到 data/panel_cmd.jsonl（她会当主人指令处理）
@@ -61,7 +61,7 @@ function tick() {
   if (now - lastBeat > 5 * 60000) { lastBeat = now; log('心跳：转接在线'); }
 }
 
-log('爸爸↔霄 私聊中转启动（每 3 秒）');
+log('爸爸↔女儿 私聊中转启动（每 3 秒）');
 for (;;) {
   try { tick(); } catch (e) { log('轮次异常: ' + (e && e.message)); }
   await new Promise((r) => setTimeout(r, TICK));

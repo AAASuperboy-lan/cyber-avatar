@@ -52,7 +52,7 @@ const cutoff = days > 0 ? Date.now() - days * 86400000 : 0;
 const cfg = JSON.parse(readFileSync(join(ROOT, 'config.json'), 'utf8').replace(/^\uFEFF/, ''));
 const { buildPersonaCore } = await import(new URL('../src/prompt.js', import.meta.url).href);
 const { isHarshTone } = await import(new URL('../src/guard.js', import.meta.url).href);
-const spirit = cfg.spirit_name || '霄';
+const spirit = cfg.spirit_name || '女儿';
 
 // 她本来的身份（跟线上同一个函数）——顺手把"说话风格档案"那段去掉：那份学的是爸爸，
 // 这份语料要固定的是**她自己**，不该把爸爸的口头禅再喂一遍。
@@ -111,7 +111,7 @@ function readRows(file) {
 function listLogFiles() {
   const out = [];
   // 🧹 2026-10-11：只吃**她真实在的群**（config.groups 里有的）。
-  //   为什么：自测 fixture 群 991001（小明/霄，uid 70001/90001）被夜间归档搬进了 logs_archive，
+  //   为什么：自测 fixture 群 991001（小明/女儿，uid 70001/90001）被夜间归档搬进了 logs_archive，
   //   光看"文件名是数字"就当成群聊 → 混进 57 处假对话。按配置白名单过滤后就不会再进来。
   const realGroups = new Set(Object.keys(cfg.groups || {}));
   const ok = (name) => (/^\d+\.jsonl$/.test(name) && realGroups.has(name.replace('.jsonl', '')))
@@ -208,14 +208,14 @@ for (const r of [...rows2].reverse()) {
   if (picked.length >= fewshotN) break;
 }
 const fewLines = [
-  `# 霄的"伪训练集"（few-shot 示例，${picked.length} 条）`,
+  `# 女儿的"伪训练集"（few-shot 示例，${picked.length} 条）`,
   '',
   `> 由 tools/export_self_corpus.mjs 从她 ${spanFrom ? new Date(spanFrom).toLocaleDateString('sv-SE') : '?'} ~ ${spanTo ? new Date(spanTo).toLocaleDateString('sv-SE') : '?'} 的真实群聊里挑出来的。`,
-  '> 用法：把下面每条的「群里在聊」+「霄回」原样放进提示词当示例，能让她的语气更稳、更不容易被群友带跑。',
+  '> 用法：把下面每条的「群里在聊」+「女儿回」原样放进提示词当示例，能让她的语气更稳、更不容易被群友带跑。',
   '',
 ];
 for (const r of picked) {
-  fewLines.push('---', '**群里在聊：**', '```', r.messages[1].content, '```', '**霄回：**', '```', r.messages[2].content, '```', '');
+  fewLines.push('---', '**群里在聊：**', '```', r.messages[1].content, '```', '**女儿回：**', '```', r.messages[2].content, '```', '');
 }
 writeFileSync(join(OUT_DIR, 'fewshot.md'), fewLines.join('\n'), 'utf8');
 
@@ -231,7 +231,7 @@ const stat = {
 writeFileSync(join(OUT_DIR, 'stats.json'), JSON.stringify(stat, null, 2), 'utf8');
 
 const readme = [
-  '# 霄自己的语料（"固定她的个性"用）',
+  '# 女儿自己的语料（"固定她的个性"用）',
   '',
   `生成：\`node tools/export_self_corpus.mjs ${argsList.join(' ')}\``,
   '',

@@ -110,7 +110,7 @@ export function ownerQQ() {
 }
 
 /**
- * 追加一条**全局**长期记忆——**自动通道**（霄自己用 qq_remember scope=global 写的）。
+ * 追加一条**全局**长期记忆——**自动通道**（女儿自己用 qq_remember scope=global 写的）。
  * strict（默认）：提到某个群号、某个群友的 QQ/昵称 → 直接拒收（跨群零泄漏的铁律）。
  * @returns {{ok:boolean, reason?:string, hit?:string, total?:number}}
  */

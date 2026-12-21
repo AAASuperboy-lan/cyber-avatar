@@ -1,13 +1,13 @@
-// 🧠 长期上下文仓库（2026-11-20 岚：给她压上下文的"插件"）
+// 🧠 长期上下文仓库（2026-11-20 父亲：给她压上下文的"插件"）
 //
 // 每一段关系一个文件：data/ctx/<key>.json
 //   { summary: '压过的长期摘要', upto: 最后压到的时间戳, turns: 压过多少轮, updated }
 //
 // key 的写法：
 //   group:<群号>   群聊
-//   dm:dad         他和霄的私聊
-//   ch:ming        他和溟的私聊频道
-//   qq:ming        溟的 QQ
+//   dm:dad         他和女儿的私聊
+//   ch:ming        他和母亲的私聊频道
+//   qq:ming        母亲的 QQ
 //
 // 这个模块只管"存/读"，压缩由 tools/ctx_compress.mjs 干，注入由 prompt.js 读。
 

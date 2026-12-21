@@ -1,4 +1,4 @@
-// 🧠 结构化长期记忆（霄自己维护的那一层：按群 / 按群友 / 全局）
+// 🧠 结构化长期记忆（女儿自己维护的那一层：按群 / 按群友 / 全局）
 // ─────────────────────────────────────────────────────────────────────────────
 // 为什么要有这个文件：以前"记忆"散在三处、各写各的（people_<群号>.md 的表格、
 // memory_<群>.md 的流水行、memory.md 的全局流水），于是：
@@ -553,7 +553,7 @@ export function refreshPersonViews(opts = {}) {
  * 要跟夜间归档用**同一份口径**，不然两边写出来的印象风格会漂。
  */
 export function memberImpressionRules() {  return [
-    `你在给 QQ 机器人「霄」做夜间记忆归档的第 ② 步：归并**群友档案**（每个人跨天累积的要点 + 一段印象）。`,
+    `你在给 QQ 机器人「女儿」做夜间记忆归档的第 ② 步：归并**群友档案**（每个人跨天累积的要点 + 一段印象）。`,
     '只输出 json，形如：{"<QQ>":{"points":["要点","要点"],"impression":"一段印象"}}，key 必须是上面出现过的 QQ 号，不要别的字。',
     `规则一（要点 points）：给出**归并后的完整要点清单**（把旧的零碎条目合成更准确的表述，同义/重复的合并），每条 ≤30 字，最多 ${STORE_LIMITS.member_entries} 条。`,
     '- ⚠ 旧条目里的信息要尽量保留：能合并就合并，合不到一起的照样留着——宁可多一条，也别漏。',
@@ -568,7 +568,7 @@ export function memberImpressionRules() {  return [
     '  ④ 跟你的关系：他对你是客气、亲近、爱逗你，还是基本不搭理；',
     '  ⑤ 变化与例外：这些天有没有反常、翻车、或者明显变熟/变冷。',
     '- 要**像人在背后评价一个熟人**：可以有态度、可以带点损，但别骂人、别做人身攻击。',
-    '- ✅ 合格的样子（长度和层次就是这个目标）：「技术群最爱抬杠的乐子人，嘴上不饶人但没恶意，一聊显卡和帧数就来劲；对我半逗半真，老拿"霄"起哄，被怼回来也不恼。这两周从只潜水变成天天冒泡，熟得快。」',
+    '- ✅ 合格的样子（长度和层次就是这个目标）：「技术群最爱抬杠的乐子人，嘴上不饶人但没恶意，一聊显卡和帧数就来劲；对我半逗半真，老拿"女儿"起哄，被怼回来也不恼。这两周从只潜水变成天天冒泡，熟得快。」',
     '- ❌ 别只写一句话、别写成事实清单（"他喜欢猫"那是要点不是印象）、别写成客套话（"他是个好群友"）、别编造没根据的性格、别只写今天。',
     '- 如果上次已经给过印象，新印象应该是**在旧印象基础上的修正/加深**（保留仍然成立的部分），不是另起一段。',
     // ★ 2026-10-11 加（爸爸："她对别人性格的评价好像只有一天，以前的记忆没算上"）：
@@ -641,7 +641,7 @@ export function writeGroupMemory(gid, entries, opts = {}) {
   const lines = [
     `# 群 ${g} 的群级记忆（群规 / 黑话 / 梗 / 重要事件）`,
     '',
-    `> 霄自己攒的（夜间记忆归档 + 她随口记，可人工修正）｜更新于 ${fmtTime(updatedAt)}｜共 ${list.length} 条（上限 ${STORE_LIMITS.group_entries}）`,
+    `> 女儿自己攒的（夜间记忆归档 + 她随口记，可人工修正）｜更新于 ${fmtTime(updatedAt)}｜共 ${list.length} 条（上限 ${STORE_LIMITS.group_entries}）`,
     `> **只属于本群**：别的群的任何人、任何事都不会写进这个文件。`,
     `> 新的在上；有新情况会**更新旧条目**，不是无限往下堆。`,
     '',
@@ -787,7 +787,7 @@ export function writeDaily(gid, date, data = {}, opts = {}) {
   const lines = [
     `# 群 ${g} · ${date} 每日群记忆（① 按天按群）`,
     '',
-    `> 霄自己写的（夜间记忆归档，可人工修正）｜更新于 ${fmtTime(now)}｜今天的事 ${events.length} 条 · 群规/黑话/梗 ${facts.length} 条 · 今日人物 ${people.length} 人`,
+    `> 女儿自己写的（夜间记忆归档，可人工修正）｜更新于 ${fmtTime(now)}｜今天的事 ${events.length} 条 · 群规/黑话/梗 ${facts.length} 条 · 今日人物 ${people.length} 人`,
     `> **这是"${date}"这一天的群记忆**：今天群里发生了什么、今天新见到的群规·黑话·梗·重要事件、今天每个人在群里怎么样。`,
     `> 🚫 群友**跨天累积的档案**不在这里 —— 那是 ② 群友记忆（groups\\${g}\\<QQ>.md）。两类的文件名与内容都不许混。`,
     ...(summary ? [`> 【今日一句话】${summary}`] : []),
@@ -922,7 +922,7 @@ export function writeMember(gid, qq, { name = '', entries = [], now = 0, lastTs 
   const lines = [
     `# 群友档案 · ${nm}（${q}） · 群 ${g}`,
     '',
-    `> 霄自己写的（她攒的，可人工修正）｜更新于 ${fmtTime(updatedAt)}｜最近说话 ${fmtTime(last)}｜共 ${list.length} 条要点（上限 ${STORE_LIMITS.member_entries}）${span}`,
+    `> 女儿自己写的（她攒的，可人工修正）｜更新于 ${fmtTime(updatedAt)}｜最近说话 ${fmtTime(last)}｜共 ${list.length} 条要点（上限 ${STORE_LIMITS.member_entries}）${span}`,
     `> **只属于本群**：这份档案只在这个群里有效，别的群同名/同号的人都跟他没关系。`,
     `> 新的在上；同一条事实**沿用第一次记下的日期**（不会因为每晚重写就变成"今天"），有新情况会**更新旧条目**。`,
     ...(extraNote ? [`> ${oneLine(extraNote)}`] : []),
@@ -1027,7 +1027,7 @@ export function listMembers(gid, opts = {}) {
   return out;
 }
 
-/** 重建派生视图 people.md（人读的群友清单；霄自己不读它，只读各人的档案文件） */
+/** 重建派生视图 people.md（人读的群友清单；女儿自己不读它，只读各人的档案文件） */
 export function rebuildMemberIndex(gid, opts = {}) {
   const g = safeId(gid);
   if (!g) return '';
@@ -1081,7 +1081,7 @@ export function writeGlobalMemory(entries, opts = {}) {
   const lines = [
     '# 全局记忆（跨群通用）',
     '',
-    `> 霄自己写的（可人工修正）｜更新于 ${fmtTime(updatedAt)}｜共 ${list.length} 条（上限 ${STORE_LIMITS.global_entries}）`,
+    `> 女儿自己写的（可人工修正）｜更新于 ${fmtTime(updatedAt)}｜共 ${list.length} 条（上限 ${STORE_LIMITS.global_entries}）`,
     `> **只放与具体群无关的内容**：跨群的常识、爸爸的偏好、她自己的规矩。`,
     `> 🚫 **不许**写"某个群里的某个人、某件事"——那是 group.md / <QQ>.md 的活，写这里就是跨群泄漏。`,
     '',
@@ -1427,7 +1427,7 @@ export async function archiveGroupMemory(gid, lines = [], opts = {}) {
     for (const e of curGroup.entries.slice(-30)) dailyBody.push(`  - ${e.tag ? `[${e.tag}] ` : ''}${clipText(e.text, 60)}`);
   }
   const dPlanRaw = await askJson([
-    `你在给 QQ 机器人「霄」做**夜间记忆归档**的第 ① 步：写某个群**这一天的**群记忆。`,
+    `你在给 QQ 机器人「女儿」做**夜间记忆归档**的第 ① 步：写某个群**这一天的**群记忆。`,
     '只输出 json，就这五个字段，不要别的字：',
     '{"summary":"今天群里一句话概括","events":["今天发生的事"],"facts":[{"tag":"群规|黑话|梗|事件","text":"一句话"}],"people":[{"qq":"<QQ>","name":"昵称","text":"他今天在群里怎么样"}]}',
     '规则：',

@@ -1,7 +1,7 @@
-// 📋 霄的活（2026-12-20 岚：「霄最近过得挺舒坦啊… agent 属性是掉光了啊！」）
+// 📋 女儿的活（2026-12-20 父亲：「女儿最近过得挺舒坦啊… agent 属性是掉光了啊！」）
 //
 // 以前 3D 家页面「派活」写进 data/life/todos.json 就完了，没人管。
-// 这个看门每 30 秒看一眼：霄手上有没做完的活 → 叫她的手（tools/xiao_hands.mjs，8096）
+// 这个看门每 30 秒看一眼：女儿手上有没做完的活 → 叫她的手（tools/xiao_hands.mjs，8096）
 // 用真工具去做 → 做完在群里说一句 → 把待办销掉。
 // 最多试两次，别让一件做不了的事反复烧钱。
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from 'node:fs';
@@ -84,6 +84,6 @@ async function tick() {
   } finally { busy = false; }
 }
 
-log('霄的活看门启动（30 秒看一次；有活就真的去做）');
+log('女儿的活看门启动（30 秒看一次；有活就真的去做）');
 tick();
 setInterval(tick, 30000);

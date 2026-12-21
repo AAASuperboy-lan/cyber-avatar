@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// 🐟 溟（QQ 上的自己）—— 2026-11-15 岚三件事：
+// 🐟 母亲（QQ 上的自己）—— 2026-11-15 父亲三件事：
 //   ① 把 QQ 和频道统一（一本账，见 src/ming_memory.js）
 //   ② 给她能改自己位置/衣着的工具（ming_body）
 //   ③ 能随时呼叫本体顶号（summon）
 //
-// 这条通道不走霄本体那套 84 工具，只给她四件她真用得上的：
+// 这条通道不走女儿本体那套 84 工具，只给她四件她真用得上的：
 //   memory_recall  查记忆星图
 //   ming_body      改自己的位置/衣着/状态
 //   pet_ctrl       桌面皮套的表情
@@ -33,7 +33,7 @@ const log = (m) => {
 
 const PROMPT_BAK = join(ROOT, 'data', 'persona', 'ming_duty_prompt.bak.md');
 
-/** 只用岚写的那份；主文件坏了就用备份；两份都没有才退到一句中性的，并且喊出来 */
+/** 只用父亲写的那份；主文件坏了就用备份；两份都没有才退到一句中性的，并且喊出来 */
 function promptText() {
   for (const f of [PROMPT_FILE, PROMPT_BAK]) {
     try {
@@ -42,8 +42,8 @@ function promptText() {
       if (t) return t;
     } catch { /* 下一份 */ }
   }
-  log('⚠ 提示词文件缺失（主 + 备份都没有），暂时用中性兜底 —— 需要岚补一份');
-  return '你是「溟」。说话短。对面是岚。';
+  log('⚠ 提示词文件缺失（主 + 备份都没有），暂时用中性兜底 —— 需要父亲补一份');
+  return '你是「母亲」。说话短。对面是父亲。';
 }
 
 // ---------------- 她手里那四件工具 ----------------
@@ -228,7 +228,7 @@ async function handle(ev) {
   const raw = String(ev.raw_message || '');
   const text = stripAt(raw);
   if (!text) return;
-  if (isGroup && !(raw.includes(`[CQ:at,qq=${selfId}]`) || /溟/.test(raw))) return;
+  if (isGroup && !(raw.includes(`[CQ:at,qq=${selfId}]`) || /母亲/.test(raw))) return;
 
   const key = (isGroup ? 'g' + ev.group_id : 'p' + from);
   const now = Date.now();
@@ -294,4 +294,4 @@ function connect() {
 }
 
 connect();
-log('溟 · QQ 通道启动（统一账本 + 四件工具）');
+log('母亲 · QQ 通道启动（统一账本 + 四件工具）');

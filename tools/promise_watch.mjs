@@ -22,7 +22,7 @@ const log = (s) => {
 };
 const readJson = (p, d) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return d; } };
 
-// 三条线：她的私聊、跟霄的线、家里三人
+// 三条线：她的私聊、跟女儿的线、家里三人
 const FILES = {
   ming: ['ming.jsonl', 'mama.jsonl', 'group_talk.jsonl'],
   xiao: ['dm_xiao.jsonl', 'group_talk.jsonl'],

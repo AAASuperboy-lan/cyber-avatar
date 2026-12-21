@@ -1,10 +1,10 @@
-﻿// 💬 我和霄的聊天页（2026-11-04 爸爸：频道内加一个"我们俩的聊天页"，像私聊；还要手机能看）
+﻿// 💬 我和女儿的聊天页（2026-11-04 爸爸：频道内加一个"我们俩的聊天页"，像私聊；还要手机能看）
 //
 // 一份 HTML 两个地方用：
 //   · 桌面面板  http://127.0.0.1:8099/chat   （纯聊天，状态栏那些都不带）
 //   · 手机      http://<局域网IP>:8098/      （带 PWA：可"添加到主屏幕"，全屏像 App）
 // 设计原则：只有对话。气泡左右分开、底部输入、自动到底、往上翻不抢位置。
-export function chatHtml({ apiPrefix = '', title = '溟 · 霄', pin = '', paths = {}, whoLabel = '' } = {}) {
+export function chatHtml({ apiPrefix = '', title = '母亲 · 女儿', pin = '', paths = {}, whoLabel = '' } = {}) {
   const P = { thread: '/api/thread', say: '/api/say', upload: '/api/upload', ...(paths || {}) };
   const API = apiPrefix;   // '' 或 '/xiao'（DSH 前缀）
   return `<!doctype html><html lang="zh-CN"><head>
@@ -72,11 +72,11 @@ header button{background:transparent;border:1px solid var(--line);color:var(--di
 <header>
   <span class="dot"></span><b>${title}</b><span class="st" id="st">在线</span>
   <span class="sp"></span>
-  <button id="whoBtn" onclick="toggleWho()">我：溟</button>
+  <button id="whoBtn" onclick="toggleWho()">我：母亲</button>
   <button onclick="jump()">最新</button>
 </header>
 <div id="statusBar">
-  <span class="sb-who" id="sbWho">溟</span>
+  <span class="sb-who" id="sbWho">母亲</span>
   <span class="sb-mood" id="sbMood">🌊 平静</span>
   <span class="sb-place" id="sbPlace">桌前</span>
   <span class="sb-gear" id="sbGear"></span>
@@ -98,7 +98,7 @@ const NEED_PIN = ${JSON.stringify(pin ? '1' : '')};
 let since = 0, stick = true, timer = null;
 const el = (id) => document.getElementById(id);
 function fmt(t){ const d=new Date(t); return d.toLocaleTimeString('zh-CN',{hour12:false}).slice(0,5); }
-const NAME = { mama:'溟', ming:'溟', xiao:'霄', dad:${JSON.stringify(whoLabel || '爸')}, system:'·' };
+const NAME = { mama:'母亲', ming:'母亲', xiao:'女儿', dad:${JSON.stringify(whoLabel || '爸')}, system:'·' };
 function bubble(m){
   const wrap=document.createElement('div');
   const isRelay = m.from === 'xiao' && /【转述|转述·你爸】/.test(String(m.text||''));
@@ -160,8 +160,8 @@ async function pullStatus(){
     const sig = [s2.mood, s2.word, s2.place, s2.energy, JSON.stringify(s2.gear||{})].join("|");
     if (sig === lastStatusSig) return;
     lastStatusSig = sig;
-    el('sbWho').textContent = (SB_WHO === 'xiao' ? '霄' : '溟');
-    // 🐟 2026-12-07 岚：这一格原来是"心情图标 + 在做的事"，做事一换就跳一下，看着像状态变了。
+    el('sbWho').textContent = (SB_WHO === 'xiao' ? '女儿' : '母亲');
+    // 🐟 2026-12-07 父亲：这一格原来是"心情图标 + 在做的事"，做事一换就跳一下，看着像状态变了。
     //    现在这里只放心情；在哪、在做什么挪到右边那格。
     el('sbMood').textContent = (s2.emoji || '🌊') + ' ' + (MOOD_CN[s2.mood] || s2.mood || '平常');
     const g = s2.gear || {};
@@ -189,16 +189,16 @@ async function load(initial){
     el('st').textContent = new Date().toLocaleTimeString('zh-CN',{hour12:false}).slice(0,5)+' 已同步';
   }catch(e){ el('st').textContent='断线，重试中'; }
 }
-// 这一页主要是爸爸在用（溟说话走 mama_say，不靠页面）→ 默认身份给「爸爸」
+// 这一页主要是爸爸在用（母亲说话走 mama_say，不靠页面）→ 默认身份给「爸爸」
 let WHO = (function(){ try { return localStorage.getItem('xiao_who') || 'dad'; } catch(e){ return 'dad'; } })();
 function placeholderFor(who){
   return who === 'dad'
-    ? '跟溟说点什么…（她那边不会自动收到）'
-    : '跟霄说点什么…';
+    ? '跟母亲说点什么…（她那边不会自动收到）'
+    : '跟女儿说点什么…';
 }
 function paintWho(){
   const b = el('whoBtn');
-  if (b) b.textContent = '我：' + (WHO === 'dad' ? '岚' : '溟');
+  if (b) b.textContent = '我：' + (WHO === 'dad' ? '父亲' : '母亲');
   const i = el('say');
   if (i) i.placeholder = placeholderFor(WHO);
 }
@@ -287,7 +287,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register(API+'/sw.js
 <div id="promptPanel" style="display:none;position:fixed;inset:0;background:rgba(4,7,11,.92);z-index:99;padding:14px;box-sizing:border-box">
   <div style="max-width:760px;margin:0 auto;height:100%;display:flex;flex-direction:column;gap:8px">
     <div style="display:flex;justify-content:space-between;align-items:center;color:#9fb0c4;font:13px/1.5 'Microsoft YaHei',sans-serif">
-      <span>溟的提示词</span>
+      <span>母亲的提示词</span>
       <span><button id="pSave" style="padding:5px 12px;border-radius:6px;border:1px solid #26313d;background:#132030;color:#cfe0f0">保存</button>
       <button id="pClose" style="padding:5px 12px;border-radius:6px;border:1px solid #26313d;background:#131a22;color:#cfe0f0">关闭</button></span>
     </div>
@@ -418,14 +418,14 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register(API+'/sw.js
   };
 })();
 </script>
-<!-- 本体入口已收起（岚 2026-11-29：私聊里不需要这个） -->
+<!-- 本体入口已收起（父亲 2026-11-29：私聊里不需要这个） -->
 <style>#mOpen{display:none !important}</style>
 </body></html>`;
 }
 
-export function manifestJson({ name = '溟 · 霄', start = '/', theme = '#0e1116' } = {}) {
+export function manifestJson({ name = '母亲 · 女儿', start = '/', theme = '#0e1116' } = {}) {
   return JSON.stringify({
-    name, short_name: '溟·霄', start_url: start, scope: '/', display: 'standalone',
+    name, short_name: '母亲·女儿', start_url: start, scope: '/', display: 'standalone',
     background_color: theme, theme_color: theme, orientation: 'portrait',
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },

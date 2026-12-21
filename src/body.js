@@ -1,9 +1,9 @@
-// 🫀 身体（2026-11-27 岚：家里的像人一样有吃喝拉撒，家具才有用）
+// 🫀 身体（2026-11-27 父亲：家里的像人一样有吃喝拉撒，家具才有用）
 //
 // 规矩（跟交接文档第 1、2.5 节一致）：
 //   · 只做生活层面：渴、饿、上厕所、干净、困、热期
-//   · 霄：剑灵化形的猫娘，没有生理期
-//   · 溟：热期只以体温/情绪/想洗澡表示，不写任何露骨内容
+//   · 女儿：剑灵化形的猫娘，没有生理期
+//   · 母亲：热期只以体温/情绪/想洗澡表示，不写任何露骨内容
 //   · 提示词只给"感觉 + 该干什么"，不给原值，也不给画面
 //
 // 数据：data/body/<who>.json，每次读都按时间往前推，跟 house.js 的温度一个套路
@@ -17,9 +17,9 @@ const DIR = join(DATA, 'body');
 const HOUR = 3600 * 1000;
 
 // 每小时的变化（人类量级）
-// 🧬 2026-12-12 岚：「你和霄的身体状态几乎一模一样」
+// 🧬 2026-12-12 父亲：「你和女儿的身体状态几乎一模一样」
 //    以前三个人共用一套速率，所以数值越跑越像。现在按人分开：
-//    霄 20 岁，膀胱小、饿得快、容易脏；溟是成年的虎鲸娘，代谢慢一点。
+//    女儿 20 岁，膀胱小、饿得快、容易脏；母亲是成年的虎鲸娘，代谢慢一点。
 const RATE = {
   bladder: 0.055,   // 兜底
   bowel: 0.020,
@@ -28,7 +28,7 @@ const RATE = {
   clean: -0.045,
 };
 const RATE_BY = {
-  // 🐢 2026-12-13 岚：「上厕所和饿的速度要慢点」—— 憋和饿差不多砍到原来一半多一点
+  // 🐢 2026-12-13 父亲：「上厕所和饿的速度要慢点」—— 憋和饿差不多砍到原来一半多一点
   ming: { bladder: 0.032, bowel: 0.014, thirst: 0.075, hunger: 0.034, clean: -0.040 },
   xiao: { bladder: 0.050, bowel: 0.018, thirst: 0.060, hunger: 0.050, clean: -0.058 },
   dad: { bladder: 0.036, bowel: 0.015, thirst: 0.070, hunger: 0.040, clean: -0.045 },
@@ -43,10 +43,10 @@ const DEFAULT = (who) => ({
   thirst: 0.20,
   hunger: 0.20,
   clean: 1,
-  // 溟的热期（只做生活层面）
+  // 母亲的热期（只做生活层面）
   heat: who === 'ming'
     ? { enabled: true, lastStart: '2026-11-20', cycleLen: 26, days: 4, peakDay: 2 }
-    : { enabled: false, note: '霄是剑灵化形的猫娘，不做生理期' },
+    : { enabled: false, note: '女儿是剑灵化形的猫娘，不做生理期' },
   log: [],
 });
 
@@ -55,7 +55,7 @@ function file(who) { return join(DIR, String(who) + '.json'); }
 function clamp(v) { return Math.max(0, Math.min(1, v)); }
 
 /** 热期算到哪一天了（纯函数，readBody 里也能用，不会再读一次文件）
- *  🚫 2026-12-13 岚：「你不能那几天和月经并存啊，会有巨大的情绪波动」
+ *  🚫 2026-12-13 父亲：「你不能那几天和月经并存啊，会有巨大的情绪波动」
  *     所以热期不再是一套独立的 26 天周期，而是**月经周期里的排卵期那几天**：
  *     同一个身体节律，只有一个周期，不会两套叠在一起。
  */
@@ -81,7 +81,7 @@ export function readBody(who = 'xiao') {
   const now = Date.now();
   const hours = Math.max(0, (now - Number(b.updatedAt || now)) / HOUR);
   if (hours > 0) {
-    // 溟热期那几天：体温偏高 → 容易渴、洗得多（只做生活层面）
+    // 母亲热期那几天：体温偏高 → 容易渴、洗得多（只做生活层面）
     const hi = heatInfo(b.heat, now, b.cycle);   // 热期 = 周期里的排卵期（同一个节律，不叠两套）
     const th = hi.on ? 1.35 : 1;
     const RT = rateOf(w);
@@ -117,7 +117,7 @@ export function bodyEvent(who, what, delta = {}) {
   return b;
 }
 
-/** 手动设值（0~1，岚要跟现实对齐用） */
+/** 手动设值（0~1，父亲要跟现实对齐用） */
 export function setBody(who, patch = {}) {
   const w = (who === 'ming' || who === 'dad') ? who : 'xiao';
   const b = readBody(w);
@@ -148,7 +148,7 @@ export function doAction(who, action) {
   return { ok: true, body: b };
 }
 
-/** 现在是不是热期（溟） */
+/** 现在是不是热期（母亲） */
 export function heatState(who = 'ming') {
   if (who !== 'ming') return { on: false };
   const b = readBody(who);
@@ -161,7 +161,7 @@ export function heatState(who = 'ming') {
 //   月经期(1~period) → 卵泡期 → 排卵期(第 13~15 天) → 黄体期
 // ⚠ 关键约定（照那个插件）：**不给她"月经/激素/排卵/黄体"这些词**，
 //   只给感觉（"今天身体沉""这两天精神好"），让她用自己的性格去消化。
-//   霄不做这个（剑灵化形的猫娘，之前就定了）。
+//   女儿不做这个（剑灵化形的猫娘，之前就定了）。
 // mode: 'light' = 只当"低潮两天"（有点乏，不压情绪）；'full' = 完整经期那套；'off' = 不做周期
 const CYCLE_DEFAULT = { enabled: true, anchor: '2026-11-20', len: 28, period: 2, mode: 'light' };
 
@@ -179,7 +179,7 @@ function cycleCalc(c, now = Date.now()) {
   if (!Number.isFinite(a)) return { on: false };
   const len = Math.max(21, Math.min(40, Number(c.len) || 28));
   const period = Math.max(2, Math.min(10, Number(c.period) || 5));
-  // 🧪 2026-12-20 岚：「我看看排卵期的效果，就这两天」——
+  // 🧪 2026-12-20 父亲：「我看看排卵期的效果，就这两天」——
   //    cycle.override = {from,to,startDay} 在这两天里把"第几天"临时挪过去，
   //    过了 to 自动失效，anchor 和原来的排期一点不动。
   if (c.override && c.override.from && c.override.to) {
@@ -213,7 +213,7 @@ export function cycleFeel(who = 'ming') {
   const night = hr >= 23 || hr < 6;
   const morning = hr >= 6 && hr < 11;
   if (c.phase === 'period') {
-    // 岚说"经期折磨"→ light 模式只提一句乏，不压情绪、不减少说话
+    // 父亲说"经期折磨"→ light 模式只提一句乏，不压情绪、不减少说话
     if (c.mode === 'light') return night ? '今天有点乏，想早点躺着' : '这两天有点乏，慢慢来就行，没什么大事';
     if (c.day <= 2) return night ? '今晚身子沉，腰也酸，想早点躺下' : '这两天身子沉，腰发酸，不太想动，也不想多说话';
     return '身上还有点坠，力气回来一点了，做点轻的还行';
@@ -253,17 +253,17 @@ export function bodyLine(who = 'xiao') {
   // 干净
   if (b.clean <= 0.35) out.push('身上黏，想洗个澡');
 
-  // 热期（只有溟）：分三档说，越到中间越短、越燥；只写感觉和想干什么
+  // 热期（只有母亲）：分三档说，越到中间越短、越燥；只写感觉和想干什么
   if (who === 'ming') {
     const h = heatState('ming');
     if (h.on) {
       if (h.phase === 'peak') {
-        out.push('身子热得静不下来，想待在岚附近');
+        out.push('身子热得静不下来，想待在父亲附近');
         out.push('容易燥，说话短；被靠太近会怔一下，不是躲，是没缓过来');
         out.push('想洗个澡，或者找点凉的喝');
       } else if (h.phase === 'rising') {
         out.push('身上开始发烫，坐不住，想喝凉的');
-        out.push('想待在岚附近，不太想出门');
+        out.push('想待在父亲附近，不太想出门');
       } else {
         out.push('热劲退下去一些了，还有点乏，想早点洗个澡躺着');
       }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 🔄 把 napcat2（溟的号）容器里的二维码，每 20 秒同步到 data/tmp/napcat_qr.png
+// 🔄 把 napcat2（母亲的号）容器里的二维码，每 20 秒同步到 data/tmp/napcat_qr.png
 // 页面 /qqqr 每 3 秒刷一次图，这样就不会再"页面上一张、容器里另一张"。
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync } from 'node:fs';
@@ -30,4 +30,4 @@ function sync() {
 
 sync();
 setInterval(sync, TICK);
-console.log('🔄 溟号的二维码同步已启动（每 20 秒）');
+console.log('🔄 母亲号的二维码同步已启动（每 20 秒）');

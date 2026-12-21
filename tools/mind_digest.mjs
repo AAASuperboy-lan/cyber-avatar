@@ -1,10 +1,10 @@
-// 💭 2026-12-12 岚：心事也要进记忆 —— 而且「可以不止一条」
+// 💭 2026-12-12 父亲：心事也要进记忆 —— 而且「可以不止一条」
 //
 // 把某个人今天的"心事池"（data/mind/<who>.jsonl：每一拍想了什么、做了什么、说了什么）
 // 整理成 1~4 条记忆条目，写进 data/mind/digest_<who>.jsonl。
 // 然后 tools/mem_build.mjs 会把它们当成事件（kind='mind'）收进事件层，星图上就是星星。
 //
-// 为什么不止一条：一天里有好几段不同的心事（上午慌、下午陪霄、晚上累），压成一条会失真。
+// 为什么不止一条：一天里有好几段不同的心事（上午慌、下午陪女儿、晚上累），压成一条会失真。
 //
 // 用法：node tools/mind_digest.mjs [--who ming] [--dry-run]
 import { readFileSync, appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -38,7 +38,7 @@ const feed = rows.map((r) => {
   return t + ' ' + (r.why || '') + did + (r.say ? '｜说：' + clip(r.say, 40) : '');
 }).join('\n');
 
-const name = WHO === 'xiao' ? '霄（20 岁，学生）' : '溟（虎鲸娘，妻子、妈妈）';
+const name = WHO === 'xiao' ? '女儿（20 岁，学生）' : '母亲（虎鲸娘，妻子、妈妈）';
 const PROMPT = `下面是${name}今天自己一个人时的心事记录（每一拍她在想什么、做了什么、说了什么）。
 把它整理成 **1~4 条** 记忆条目，交给她以后翻看。
 

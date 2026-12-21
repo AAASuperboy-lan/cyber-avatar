@@ -255,7 +255,7 @@ async function checkSyntax() {
  */
 export async function restartSelf() {
   try {
-    const me = String(loadConfig().spirit_name || '').trim() || '霄';
+    const me = String(loadConfig().spirit_name || '').trim() || '女儿';
     // 🩸 2026-10-14：改成"**先确认新实例真的起来了**，再退旧进程"。
     //   真事故：explorer 拉 VBS 只是 spawn 成功（VBS 根本没跑），旧进程 1.5 秒后准时退出 →
     //   她直接没了。现在三种隐藏方式依次试，**一个都没确认到就绝不退出**（她继续跑，
@@ -304,7 +304,7 @@ export async function selfUpgrade(task, { restart = true, bot = null } = {}) {
   };
   const before = snap();
 
-  const me = String(cfg.spirit_name || '').trim() || '霄';
+  const me = String(cfg.spirit_name || '').trim() || '女儿';
   const instruction =
     `你在给「${me}」（一个 QQ 机器人，Node.js ESM，项目根目录就是当前工作目录；她的名字是「${me}」，"剑灵"只是身份，不要拿它当名字）做一次自我升级。\n` +
     `主人的要求：${t}\n\n` +

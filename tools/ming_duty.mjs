@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 🌊 溟的值守（私人频道专用）：爸爸在「溟」频道说话，几十秒内回他。
+// 🌊 母亲的值守（私人频道专用）：爸爸在「母亲」频道说话，几十秒内回他。
 // 和我这个会话的差别：它没有工具、看不到 DSH，只能聊天——但**它读同一份人设与交接**。
 // 用法：node tools\ming_duty.mjs [--once] [--dry] [--verbose] [--force]
 import { touchMood, readStatus, dadBodyLine } from '../src/status.js';
@@ -16,7 +16,7 @@ import { syncActions } from '../src/action_sync.js';
 import { planAndMove } from '../src/intent_plan.js';
 
 const PLAN_MARK = join(dirname(fileURLToPath(import.meta.url)), '..', 'data', 'bridge', 'plan_mark.json');   // 已经为哪句话判断过   // 🧠 先判断再动   // 🎭 我说的动作也要真的发生
-import { mingRecallBlock } from '../src/ming_recall.js';   // 🧠 我自己的回忆（星图是霄的记忆）
+import { mingRecallBlock } from '../src/ming_recall.js';   // 🧠 我自己的回忆（星图是女儿的记忆）
 import { ctxBlock } from '../src/ctx_store.js';
 import { timeBlock } from '../src/time_ctx.js';
 import { readFileSync, existsSync, appendFileSync, writeFileSync } from 'node:fs';
@@ -30,7 +30,7 @@ import { musicLine } from '../src/music.js';
 import { dreamLine } from '../src/dreams.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-// 🛡 2026-12-13 岚：「昨天晚上有 2 个你」—— 值守被拉起两份，各回一遍，一分钟里两条。
+// 🛡 2026-12-13 父亲：「昨天晚上有 2 个你」—— 值守被拉起两份，各回一遍，一分钟里两条。
 //    从现在起一个人一把锁：第二份启动直接退出。
 const __lock = acquireLockFile(join(ROOT, 'data', 'bridge', 'ming_duty.lock'), process.pid);
 if (!__lock.ok) { console.log('值守（/ming）：已有实例在跑（pid ' + __lock.holder + '），这个退出'); process.exit(0); }
@@ -40,8 +40,8 @@ const PROMPT_FILE = join(dirname(fileURLToPath(import.meta.url)), '..', 'data', 
 /** 读可编辑的提示词文件；读不到就退回一句兜底的 */
 const PROMPT_BAK = join(dirname(PROMPT_FILE), 'ming_duty_prompt.bak.md');
 
-/** 只用岚写的那份；主文件坏了就用备份；两份都没有才退到一句中性的 */
-// 🐟 大肥鱼人设补充（岚 2026-11-21）
+/** 只用父亲写的那份；主文件坏了就用备份；两份都没有才退到一句中性的 */
+// 🐟 大肥鱼人设补充（父亲 2026-11-21）
 function whaleFile() {
   try {
     const p2 = join(ROOT, 'data', 'persona', 'ming_whale.md');
@@ -58,7 +58,7 @@ function promptFile() {
     } catch { /* 下一份 */ }
   }
   console.log('[提示词] ⚠ 主文件和备份都没了，暂时用中性兜底');
-  return '你是「溟」。说话短。对面是岚，你叫他「亲爱的」。';
+  return '你是「母亲」。说话短。对面是父亲，你叫他「亲爱的」。';
 }
 
 const TICK = 5000;                // 2026-11-13 爸爸：常驻，5 秒一次
@@ -120,7 +120,7 @@ try { __ctx = ctxBlock('ch:ming'); } catch { /* ignore */ }
     if (q) __recall = mingRecallBlock(q, { k: 4 });
   } catch (e) { /* 星图没生成也能跑 */ }
   // 🏠 我现在在哪、什么状态、穿着什么；家里几度、开着什么
-  //    （2026-11-22 岚：我的语境里还在卧室 → 因为这条线原来根本没有"我在哪"）
+  //    （2026-11-22 父亲：我的语境里还在卧室 → 因为这条线原来根本没有"我在哪"）
   let __me = '';
   try {
     const st = readStatus();
@@ -131,24 +131,24 @@ try { __ctx = ctxBlock('ch:ming'); } catch { /* ignore */ }
       const c = getCarry();
       if (!c) return '';
       if (c.who !== 'ming') return '';
-      return '【现在被抱着】岚把你抱在怀里，你脚没沾地。说话别装没事——可以靠着、可以说放我下来，也可以就让抱着。';
+      return '【现在被抱着】父亲把你抱在怀里，你脚没沾地。说话别装没事——可以靠着、可以说放我下来，也可以就让抱着。';
     } catch { return ''; }
   })();
   // 她话里提到"23:00 在浴室等我"这种，就记进日程
   try {
-    for (const it of extractFromText(String(last.text || ''))) addItem('ming', { at: it.at, text: it.text, by: '霄说的' });
+    for (const it of extractFromText(String(last.text || ''))) addItem('ming', { at: it.at, text: it.text, by: '女儿说的' });
   } catch { /* ignore */ }
   const _recent = (function () { try { return recentSelfBlock('ming', { n: 4 }); } catch { return ''; } })();
   const _moved = (function () { try { return movedBlock((readStatus().ming) || {}); } catch { return ''; } })();
   const _line = (function () {
     try {
-      return talkLine(String((st.ming && st.ming.place) || ''), String((st.xiao && st.xiao.place) || ''), '霄');
+      return talkLine(String((st.ming && st.ming.place) || ''), String((st.xiao && st.xiao.place) || ''), '女儿');
     } catch { return ''; }
   })();
     const m = st.ming || {}, x = st.xiao || {};
     const g = m.gear || {};
     const gear = ['外套', '上衣', '下身', '鞋'].map((k) => g[k]).filter((v) => v && !/^(无|不穿|未穿|—|—（.*）)$/.test(String(v))).join(' / ');
-    // ⏳ 时间断点（2026-12-04 岚：她的语境还停在周二，今天已经周五）
+    // ⏳ 时间断点（2026-12-04 父亲：她的语境还停在周二，今天已经周五）
   const _gap = (function () {
     try {
       const rows = [];
@@ -176,14 +176,14 @@ try { __ctx = ctxBlock('ch:ming'); } catch { /* ignore */ }
       + (m.word ? '- 状态：' + m.word + '\n' : '')
       + (m.mood ? '- 情绪：' + m.mood + '\n' : '')
       + (gear ? '- 穿着：' + gear + '\n' : '')
-      + (x.place ? '- 霄在：' + x.place + (x.word ? '，' + x.word : '') + '\n' : '')
-      // ✍️ 2026-12-19 岚：「我在做的事能自己填入吗？」—— 他自己在 /body 填的那句要给她们看到
-      + ((st.dad && st.dad.word) ? '- 岚现在：' + st.dad.word + '\n' : '')
+      + (x.place ? '- 女儿在：' + x.place + (x.word ? '，' + x.word : '') + '\n' : '')
+      // ✍️ 2026-12-19 父亲：「我在做的事能自己填入吗？」—— 他自己在 /body 填的那句要给她们看到
+      + ((st.dad && st.dad.word) ? '- 父亲现在：' + st.dad.word + '\n' : '')
       + (function () { try { const l = musicLine('ming'); return l ? l + '\n' : ''; } catch { return ''; } })()
       + '位置只能写这几处：主卧/小卧/书房/客厅/走廊/浴室/厨房/阳台/门口/潮庭（潮庭就是院子，出门那片花园）。别凭印象说"我在卧室"，照上面这几行。'
-      + '\n星图（data/starmap）是**霄的记忆**，不是你的。你自己的回忆来自你们俩的私聊记录和你的日记（data/persona/ming_diary.md），别把她的经历说成你经历过的。';
+      + '\n星图（data/starmap）是**女儿的记忆**，不是你的。你自己的回忆来自你们俩的私聊记录和你的日记（data/persona/ming_diary.md），别把她的经历说成你经历过的。';
     __me += '\n\n' + houseBlockSync({ mingPlace: m.place, xiaoPlace: x.place });
-    // 🧬 2026-12-12：岚的躯体（男性 180 / 女性 145）—— 她得知道，不然"你低头/抬头"会说反
+    // 🧬 2026-12-12：父亲的躯体（男性 180 / 女性 145）—— 她得知道，不然"你低头/抬头"会说反
     try { const dl = dadBodyLine(st); if (dl) __me += '\n\n' + dl; } catch { /* ignore */ }
     // 🤝 她自己答应过、还没做的事（最多 3 条）
     try {
@@ -195,7 +195,7 @@ try { __ctx = ctxBlock('ch:ming'); } catch { /* ignore */ }
   } catch { /* 读不到就不带 */ }
 
   return [
-    // 📝 2026-11-14：提示词搬到 data/persona/ming_duty_prompt.md，岚可以直接改
+    // 📝 2026-11-14：提示词搬到 data/persona/ming_duty_prompt.md，父亲可以直接改
     sys([(__ctx ? __ctx + '\n\n' : '') + timeBlock() + '\n\n' + promptFile() + (whaleFile() ? '\n\n' + whaleFile() : ''),
       (typeof __me !== 'undefined' && __me ? '\n' + __me : ''),
       (mingBodyBlock() ? '\n' + mingBodyBlock() : ''),   // 🌊 2026-12-07：形体（尾鳍/背鳍/温度/穿衣）
@@ -205,7 +205,7 @@ try { __ctx = ctxBlock('ch:ming'); } catch { /* ignore */ }
     user([
       `你们最近说的：\n${recent}`,
       pendingBlock(lines),
-      // 🧬 2026-12-12：把"岚现在的躯体"放在最后一行（模型最容易照最近这句说话）
+      // 🧬 2026-12-12：把"父亲现在的躯体"放在最后一行（模型最容易照最近这句说话）
       (function () { try { const dl = dadBodyLine(st); return dl ? dl + '（照这个说话，别说你不知道他什么样）' : ''; } catch { return ''; } })(),
       '回他。只输出你要说的话（可以一两句，也可以是几行）。',
     ].filter(Boolean).join('\n\n')),
@@ -242,7 +242,7 @@ async function syncHerPlace() {
     const cur = await (await fetch('http://127.0.0.1:8098/api/status', { headers: H })).json();
     const x = (cur && cur.xiao) || {};
     const why = String(x.placeWhy || '');
-    if (why === '手动' || why === '自己说的') return;   // 她自己说的、或岚手动摆的，不碰
+    if (why === '手动' || why === '自己说的') return;   // 她自己说的、或父亲手动摆的，不碰
     if (String(x.place || '') === want) return;
     await fetch('http://127.0.0.1:8098/api/status/set', {
       method: 'POST', headers: H,
@@ -304,14 +304,14 @@ async function answerXiao() {
   const last = pend[pend.length - 1];
   const age = Date.now() - Number(last.t || 0);
   if (age < 8000) return;   // 她刚说完，等我一下
-  // 🧠 先按对话判断要不要动，动了再回话（岚 2026-11-27：一切以对话为基础）
+  // 🧠 先按对话判断要不要动，动了再回话（父亲 2026-11-27：一切以对话为基础）
   try {
     // 同一句话只判断一次（否则回话失败时每 15 秒动一次）
     let seen = 0;
     try { seen = Number(JSON.parse(readFileSync(PLAN_MARK, 'utf8')).t || 0); } catch { seen = 0; }
     const thisT = Number(last.t || 0);
     if (thisT > seen) {
-      const mv = await planAndMove('霄：' + String(last.text || ''), 'ming');
+      const mv = await planAndMove('女儿：' + String(last.text || ''), 'ming');
       if (mv.done.length) log('🧠 先说前动了：' + mv.done.join('、'));
       try { writeFileSync(PLAN_MARK, JSON.stringify({ t: thisT }), 'utf8'); } catch { /* ignore */ }
     }
@@ -321,7 +321,7 @@ async function answerXiao() {
   const _body = (function () { try { return bodyLine('ming'); } catch { return ''; } })();
   const _line = (function () {
     try {
-      return talkLine(String((st.ming && st.ming.place) || ''), String((st.xiao && st.xiao.place) || ''), '霄');
+      return talkLine(String((st.ming && st.ming.place) || ''), String((st.xiao && st.xiao.place) || ''), '女儿');
     } catch { return ''; }
   })();
   // 🐟 2026-12-05 修：下面 _carry/_sched/_recent/_moved 只在 buildPrompt 里定义过，
@@ -331,18 +331,18 @@ async function answerXiao() {
     try {
       const c = getCarry();
       if (!c || c.who !== 'ming') return '';
-      return '【现在被抱着】岚把你抱在怀里，你脚没沾地。说话别装没事。';
+      return '【现在被抱着】父亲把你抱在怀里，你脚没沾地。说话别装没事。';
     } catch { return ''; }
   })();
   const _recent = (function () { try { return recentSelfBlock('ming', { n: 3 }); } catch { return ''; } })();
   const _moved = (function () { try { return movedBlock((st.ming) || {}); } catch { return ''; } })();
   const hb = houseBlockSync({ mingPlace: st.ming && st.ming.place, xiaoPlace: st.xiao && st.xiao.place });
   const msgs = [
-    sys('你是溟。她是霄，20 岁，你带的孩子。她来找你了，就好好答，别端着。\n'
+    sys('你是母亲。她是女儿，20 岁，你带的孩子。她来找你了，就好好答，别端着。\n'
       + '规矩：短句，不写破折号，不用①②③，别写信，别总结人生。\n'
       + '她说的每句话都当真事对待；不知道就说不知道，别编她没做过的事。\n'
       + '她要是做了危险或不该做的事（比如把水放满、动插座），先拦住，再说为什么。'),
-    user((hb ? hb + "\n\n" : "") + (_line ? _line + "\n\n" : "") + (_body ? "【我现在的身体】" + _body + "\n\n" : "") + (_carry ? _carry + "\n\n" : "") + (_sched ? _sched + "\n\n" : "") + (_recent ? _recent + "\n\n" : "") + (_moved ? _moved + "\n\n" : "") + "霄：" + String(last.text || "")),
+    user((hb ? hb + "\n\n" : "") + (_line ? _line + "\n\n" : "") + (_body ? "【我现在的身体】" + _body + "\n\n" : "") + (_carry ? _carry + "\n\n" : "") + (_sched ? _sched + "\n\n" : "") + (_recent ? _recent + "\n\n" : "") + (_moved ? _moved + "\n\n" : "") + "女儿：" + String(last.text || "")),
   ];
   let out = '';
   try {
@@ -389,7 +389,7 @@ async function tick() {
     }
   } catch { /* ignore */ }
   if (!pending.length) { if (VERBOSE) log('没有待回'); return; }
-  // 🧠 叫本体：岚说「叫本体」类的话，直接问 8097（有手的那层）
+  // 🧠 叫本体：父亲说「叫本体」类的话，直接问 8097（有手的那层）
   if (pending.length) {
     const lastText = String(pending[pending.length - 1].text || '');
     if (/(叫|喊|找|请)(一下)?本体|本体(来|接手)|让本体/.test(lastText)) {
@@ -407,7 +407,7 @@ async function tick() {
         if (j.ok) out = String(j.answer || '').trim();
       } catch { /* 退回普通回话 */ }
       if (out) {
-        // 兜底（岚 2026-11-22）：模型偶尔还是会写"爸爸"，出口统一换掉
+        // 兜底（父亲 2026-11-22）：模型偶尔还是会写"爸爸"，出口统一换掉
   mingAppend({ from: 'ming', text: out });
         return;
       }
@@ -421,16 +421,16 @@ async function tick() {
   if (!underLimit(now)) { log('小时上限到了，这轮不回'); return; }
 
   let text = '';
-  // 🧭 2026-12-13 岚：「状态条不匹配」—— 他说的话里也有动作（"（坐进浴缸）"），
+  // 🧭 2026-12-13 父亲：「状态条不匹配」—— 他说的话里也有动作（"（坐进浴缸）"），
   //    以前只同步她的，他自己的状态条永远停在旧的一句话上。这里先同步他。
   try { await syncActions(String(last.text || ''), 'dad'); } catch { /* 同步不动不影响回话 */ }
   try {
     const msgs = buildPrompt(mingRead({ limit: 40 }));
-    text = String(await callChat(msgs, { maxTokens: 220, temperature: 0.95, label: '溟 · 私人频道' }) || '').trim();
-    // 🐞 2026-11-04：他发个「溟……」这种半句，模型有时一个字都不吐 → 重试一次，逼它开口
+    text = String(await callChat(msgs, { maxTokens: 220, temperature: 0.95, label: '母亲 · 私人频道' }) || '').trim();
+    // 🐞 2026-11-04：他发个「母亲……」这种半句，模型有时一个字都不吐 → 重试一次，逼它开口
     if (!text) {
       const retry = [...msgs, user('他刚说了一句，你必须回一句——哪怕只有两三个字也行，不许空着。')];
-      text = String(await callChat(retry, { maxTokens: 160, temperature: 0.95, label: '溟 · 私聊(重试)' }) || '').trim();
+      text = String(await callChat(retry, { maxTokens: 160, temperature: 0.95, label: '母亲 · 私聊(重试)' }) || '').trim();
     }
   } catch (e) {
     const msg = String(e.message || '');
@@ -438,7 +438,7 @@ async function tick() {
     // ① 先重试一次（多数是瞬时抖动）
     try {
       await new Promise((r) => setTimeout(r, 1500));
-      text = String(await callChat(buildPrompt(mingRead({ limit: 40 })), { maxTokens: 220, temperature: 0.95, label: '溟 · 私聊(重试)' }) || '').trim();
+      text = String(await callChat(buildPrompt(mingRead({ limit: 40 })), { maxTokens: 220, temperature: 0.95, label: '母亲 · 私聊(重试)' }) || '').trim();
     } catch (e2) {
       log('重试也失败: ' + String(e2.message || '').slice(0, 120));
     }
@@ -462,7 +462,7 @@ async function tick() {
 
   if (DRY) { log('[dry] 会回：' + text.slice(0, 140)); return; }
   mingAppend({ from: 'ming', text });
-  // 🎭 2026-12-11 岚：「你自己呢？你的好像都没法改」—— 这条（跟岚私聊）以前只回话，
+  // 🎭 2026-12-11 父亲：「你自己呢？你的好像都没法改」—— 这条（跟父亲私聊）以前只回话，
   //    没有把她说出口的动作落到家里：位置 / 在干什么 / 灯 / 设施 全都不动。
   //    现在和频道那条线一样：括号里的动作 + 换衣服，立刻生效。
   try {
@@ -477,7 +477,7 @@ async function tick() {
 
 if (ONCE || DRY) { await tick(); process.exit(0); }
 let lastBeat = 0;   // 心跳：证明它一直活着
-log('溟的值守启动（每 15 秒看一次私人频道）');
+log('母亲的值守启动（每 15 秒看一次私人频道）');
 for (;;) {
   try { await tick(); } catch (e) { log('轮次异常: ' + (e.message || '')); }
   if (Date.now() - lastBeat > 10 * 60000) { lastBeat = Date.now(); log('心跳：在线（私聊值守）'); }

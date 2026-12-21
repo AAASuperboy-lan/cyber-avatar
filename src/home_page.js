@@ -2,7 +2,7 @@
 //
 // 用一张俯视平面图：卧室 / 客厅 / 书房 / 阳台 / 厨房 / 门口
 // 三个人各一个颜色点：
-//   溟  粉  霄  浅蓝  爸爸  金
+//   母亲  粉  女儿  浅蓝  爸爸  金
 // 位置来自 data/bridge/status.json 的 place 字段（会随说话和作息自己变）
 export function homeHtml() {
   return `<!doctype html><html lang="zh-CN"><head>
@@ -24,9 +24,9 @@ export function homeHtml() {
 <header><b>家</b><span class="st" id="st">载入中…</span></header>
 <canvas id="cv"></canvas>
 <div id="who">
-  <span><i style="background:#ff9ec4"></i>溟</span>
-  <span><i style="background:#9ecbff"></i>霄</span>
-  <span><i style="background:#ffd479"></i>岚</span>
+  <span><i style="background:#ff9ec4"></i>母亲</span>
+  <span><i style="background:#9ecbff"></i>女儿</span>
+  <span><i style="background:#ffd479"></i>父亲</span>
 </div>
 <script>
 const cv = document.getElementById('cv');
@@ -62,7 +62,7 @@ function mountCtrl() {
 function buildBar() {
   mountCtrl();
   CTRL.innerHTML = '';
-  for (const [key, label] of [['ming', '我'], ['xiao', '霄'], ['dad', '岚']]) {
+  for (const [key, label] of [['ming', '我'], ['xiao', '女儿'], ['dad', '父亲']]) {
     const row = document.createElement('div');
     row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center';
     const t = document.createElement('span');
@@ -115,7 +115,7 @@ const MAP = {
 const DOTPOS = {};      // key -> {cx, cy}
 let dragging = null;    // { key, x, y }
 const COLOR = { ming: '#ff9ec4', xiao: '#9ecbff', dad: '#ffd479' };
-const LABEL = { ming: '溟', xiao: '霄', dad: '岚' };
+const LABEL = { ming: '母亲', xiao: '女儿', dad: '父亲' };
 
 // 🛋 家具：房间名 → 物件（x,y,w,h 都是房间内的 0~1 比例）
 const FURNITURE = {
@@ -308,7 +308,7 @@ function drawInner() {
   requestAnimationFrame(draw);
 }
 
-// 🖱 拖动光点改位置（2026-11-14 岚：我的位置靠我自己来设定）
+// 🖱 拖动光点改位置（2026-11-14 父亲：我的位置靠我自己来设定）
 function nearestDot(x, y) {
   let best = null, bd = 26;
   for (const [k, p] of Object.entries(DOTPOS)) {
@@ -375,9 +375,9 @@ async function pull() {
     const j = await r.json();
     S = j; try { draw(); } catch (e) { console.error(e); }
     const parts = [];
-    if (j.ming) parts.push('溟在' + j.ming.place + '（' + gearLineOf(j.ming) + '）');
-    if (j.xiao) parts.push('霄在' + j.xiao.place + '（' + gearLineOf(j.xiao) + '）');
-    if (j.dad) parts.push('岚在' + j.dad.place);
+    if (j.ming) parts.push('母亲在' + j.ming.place + '（' + gearLineOf(j.ming) + '）');
+    if (j.xiao) parts.push('女儿在' + j.xiao.place + '（' + gearLineOf(j.xiao) + '）');
+    if (j.dad) parts.push('父亲在' + j.dad.place);
     st.textContent = parts.join(' ｜ ') + '　' + new Date().toLocaleTimeString('zh-CN').slice(0, 5);
   } catch (e) { st.textContent = '断线，重试中'; }
 }

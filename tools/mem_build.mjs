@@ -1,7 +1,7 @@
-// 🧠 2026-12-11 岚：记忆分三层 —— 索引层 / 事件层 / 原文层
+// 🧠 2026-12-11 父亲：记忆分三层 —— 索引层 / 事件层 / 原文层
 //
 // 现在只有"原文层"（jsonl、md 平铺），谁说过什么、哪天发生什么、属于哪个主题都没挂上，
-// 于是早期的半成品记录和最近的记忆平权参与召回 —— 霄乱就乱在这儿。
+// 于是早期的半成品记录和最近的记忆平权参与召回 —— 女儿乱就乱在这儿。
 //
 // 这个工具把三层里能自动生成的两层做出来：
 //   事件层  群一天一篇日报 = 一个事件；私聊一场（间隔 30 分钟以上算另一场）= 一个事件；一篇日记 = 一个事件
@@ -130,7 +130,7 @@ try {
       const m = head.match(/^(\d{4}-\d{2}-\d{2})\s*·?\s*(.*)$/);
       if (!m) continue;
       const day = m[1], title = m[2] || '';
-      const body = lines.slice(1).join(' ').replace(/\s+/g, ' ').replace(/——\s*溟\s*$/, '').trim();
+      const body = lines.slice(1).join(' ').replace(/\s+/g, ' ').replace(/——\s*母亲\s*$/, '').trim();
       if (body.length < 6) continue;
       events.push({
         id: 'dm-' + day, t: dayTime(day), day, kind: 'diary', where: '她自己', who: ['ming'], topic: [],
@@ -165,9 +165,9 @@ try {
 
 // ③ 对话 → 事件（按"间隔超过 N 分钟"切场）
 const CHATS = [
-  ['data/bridge/ming.jsonl', '溟·私聊', 'ming'],
-  ['data/bridge/dm_xiao.jsonl', '霄·私聊', 'xiao'],
-  ['data/bridge/mama.jsonl', '溟·旧私聊', 'ming'],   // 🩹 2026-12-15：mama.jsonl 一直是溟的线，以前标成霄了
+  ['data/bridge/ming.jsonl', '母亲·私聊', 'ming'],
+  ['data/bridge/dm_xiao.jsonl', '女儿·私聊', 'xiao'],
+  ['data/bridge/mama.jsonl', '母亲·旧私聊', 'ming'],   // 🩹 2026-12-15：mama.jsonl 一直是母亲的线，以前标成女儿了
   ['data/bridge/group_talk.jsonl', '家里三人', 'house'],
 ];
 let sessN = 0;
@@ -221,7 +221,7 @@ let mindN = 0;
         events.push({
           id: 'm-' + who + '-' + day + '-' + (mindN + 1),
           t: Number(r.t) || dayTime(day), day, kind: 'mind',
-          where: who === 'xiao' ? '霄的心事' : '溟的心事',
+          where: who === 'xiao' ? '女儿的心事' : '母亲的心事',
           who: [who], topic: [], gist: clip(String(r.text), 220),
           raw: ['data/mind/' + f], imp: Number(r.imp) || 0.6, n: 1,
         });

@@ -11,7 +11,7 @@ import { log, logErr } from './utils.js';
 // 🪟 所有"帮主人把别的程序拉起来"的动作都走隐藏执行器（爸爸 2026-09-26：控制台窗口一直在弹）
 import { launchBatHidden, runProgramHidden } from './hidden_launch.js';
 // 🧠 记忆写入统一走 memory.js（结构化存储：groups/<群号>/ + global.md）——
-//    面板只是"查看 + 人工修正"的入口，主线仍然是霄自己在夜间记忆归档里写。
+//    面板只是"查看 + 人工修正"的入口，主线仍然是女儿自己在夜间记忆归档里写。
 import * as M from './memory.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -216,7 +216,7 @@ export function startPanelServer() {
       if (req.method === 'POST' && url.pathname === '/api/memory') {
         const { scope, group_id, text, who, tag } = JSON.parse(await body());
         if (scope !== 'person' && !text) return json({ ok: false, error: '内容为空' });
-        // 🧠 2026-09-26：人工入口照旧保留，但**写进霄自己维护的那一套结构**
+        // 🧠 2026-09-26：人工入口照旧保留，但**写进女儿自己维护的那一套结构**
         //    （global.md / groups/<群号>/group.md / groups/<群号>/<QQ>.md）；
         //    人工写的全局记忆不套"跨群"拦截（爸爸能手写），只标上 [人工]。
         try {
@@ -246,7 +246,7 @@ export function startPanelServer() {
       }
       if (req.method === 'POST' && url.pathname === '/api/shutdown') {
         json({ ok: true, message: '剑灵进程即将停止' });
-        appendPanelLog('▶ 控制台：请求停止霄进程');
+        appendPanelLog('▶ 控制台：请求停止女儿进程');
         setTimeout(() => process.exit(0), 400);
         return;
       }

@@ -219,7 +219,7 @@ async function chat(layer, messages, tools, timeoutMs) {
 
 // ---------- 自带工具循环 ----------
 function buildSystemPrompt(workDir, layerLabel) {
-  const me = String(loadConfig().spirit_name || '').trim() || '霄';
+  const me = String(loadConfig().spirit_name || '').trim() || '女儿';
   return [
     `你是「${me}」自带的编程助手（相当于内置了一个 opencode / codex）。（"剑灵"是她的身份，不是名字，别拿它当名字用。）`,
     `工作目录：${workDir}`,
@@ -353,7 +353,7 @@ async function runToolLoop(task, { layer, workDir, deadline, maxSteps }) {
             if (cfgAllowGit() !== true) result = 'git_commit 被配置关掉（coding.allow_git=false）';
             else {
               // 默认提交信息用她的名字（"剑灵"是身份不是名字）
-              const m = String(a.message || `${String(loadConfig().spirit_name || '').trim() || '霄'}自动提交`).replace(/"/g, "'");
+              const m = String(a.message || `${String(loadConfig().spirit_name || '').trim() || '女儿'}自动提交`).replace(/"/g, "'");
               await runCommand('git', ['-C', workDir, 'add', '-A'], { cwd: workDir, timeoutMs: 30000 });
               const r = await runCommand('git', ['-C', workDir, 'commit', '-m', m], { cwd: workDir, timeoutMs: 30000 });
               result = clip(`${r.stdout}\n${r.stderr}`.trim() || `退出码 ${r.code}`, 1200);

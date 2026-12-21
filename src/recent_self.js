@@ -1,4 +1,4 @@
-// 🧾 我刚做过什么 / 我刚换了地方（岚 2026-11-28）
+// 🧾 我刚做过什么 / 我刚换了地方（父亲 2026-11-28）
 //   没说话的时候做的事也要记得；换了位置，开口就要带上这个前提，别接上之前的话。
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const HOUSE = join(ROOT, 'data', 'house.json');
 
-const WHO_TAG = { ming: ['ming', '溟'], xiao: ['xiao', '霄'], dad: ['dad', '岚'] };
+const WHO_TAG = { ming: ['ming', '母亲'], xiao: ['xiao', '女儿'], dad: ['dad', '父亲'] };
 
 function readHouse() {
   try { return JSON.parse(readFileSync(HOUSE, 'utf8')); } catch { return {}; }

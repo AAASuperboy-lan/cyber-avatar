@@ -27,7 +27,7 @@ import { homeHtml } from '../src/home_page.js';
 import { home3dHtml } from '../src/home3d_page.js';
 import { petPage } from '../src/pet_page.js';
 
-// 📎 2026-12-13 岚：「完善类似 QQ 的部分功能，传图片，传文件等」
+// 📎 2026-12-13 父亲：「完善类似 QQ 的部分功能，传图片，传文件等」
 //    以前只能把文件丢进 data/inbox，聊天里看不出收到了什么。
 //    现在：上传 → 存 data/inbox → 往那条私聊里写一条带 file 的消息 → 页面显示缩略图/文件卡。
 const UPLOAD_MIME = {
@@ -89,7 +89,7 @@ function serveInbox(res, enc) {
   } catch (e) { return json(res, 500, { ok: false, error: e.message }); }
 }
 
-// 💾 提示词历史：每次保存前留一份，最多 15 份（岚改的东西不许被我覆盖掉）
+// 💾 提示词历史：每次保存前留一份，最多 15 份（父亲改的东西不许被我覆盖掉）
 function promptHistorySnapshot(file) {
   try {
     if (!existsSync(file)) return;
@@ -297,7 +297,7 @@ function authed(req, url) {
   return c.includes('xiao_pin=' + PIN) || cookies.has(PIN) === false && c.includes('xiao_pin=' + PIN);
 }
 
-// 🚦 2026-12-07 岚：「第 0 步」—— 口令从 4 位换成 12 位，再补一道防爆破。
+// 🚦 2026-12-07 父亲：「第 0 步」—— 口令从 4 位换成 12 位，再补一道防爆破。
 //    同一 IP 10 分钟内错 5 次 → 锁 15 分钟；本机（127.0.0.1）不算，免得把自己的进程也锁了。
 const GATE = new Map();
 const GATE_MAX = 5, GATE_WINDOW = 10 * 60 * 1000, GATE_BLOCK = 15 * 60 * 1000;
@@ -370,10 +370,10 @@ const server = http.createServer(async (req, res) => {
         'content-type': 'text/html; charset=utf-8',
         'set-cookie': `xiao_try=1; Path=/`,
       });
-      res.end(chatHtml({ title: '溟 · 霄', pin: '1' }));
+      res.end(chatHtml({ title: '母亲 · 女儿', pin: '1' }));
       return;
     }
-    // 页面请求给一个"口令登录页"（2026-12-04 岚：局域网打开一直提示需要口令，却没地方输）
+    // 页面请求给一个"口令登录页"（2026-12-04 父亲：局域网打开一直提示需要口令，却没地方输）
     const wantHtml = /text\/html/.test(String(req.headers.accept || '')) || !/^\/api\//.test(u);
     if (wantHtml) {
       const back = String(u || '/') + (url.search || '');
@@ -402,12 +402,12 @@ const server = http.createServer(async (req, res) => {
       'cache-control': 'no-store',
       'set-cookie': `xiao_pin=${PIN}; Path=/; Max-Age=2592000; SameSite=Lax`,
     });
-    res.end(chatHtml({ title: '溟 · 霄' }));
+    res.end(chatHtml({ title: '母亲 · 女儿' }));
     return;
   }
   if (u === '/manifest.webmanifest') {
     res.writeHead(200, { 'content-type': 'application/manifest+json; charset=utf-8' });
-    res.end(manifestJson({ name: '溟 · 霄 频道', start_url: '/', theme: '#0e1116' }));
+    res.end(manifestJson({ name: '母亲 · 女儿 频道', start_url: '/', theme: '#0e1116' }));
     return;
   }
   if (u === '/sw.js') {
@@ -415,10 +415,10 @@ const server = http.createServer(async (req, res) => {
     res.end(SERVICE_WORKER);
     return;
   }
-  // 🧵 爸爸 ↔ 霄（她的 QQ 号被封期间的临时私聊）
+  // 🧵 爸爸 ↔ 女儿（她的 QQ 号被封期间的临时私聊）
   if (u === '/dm' || u === '/dm/') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': `xiao_pin=${PIN}; Path=/; Max-Age=2592000; SameSite=Lax` });
-    res.end(chatHtml({ title: '私聊 · 你和霄', paths: { thread: '/api/dm/thread', say: '/api/dm/say', upload: '/api/dm/upload' } }));
+    res.end(chatHtml({ title: '私聊 · 你和女儿', paths: { thread: '/api/dm/thread', say: '/api/dm/say', upload: '/api/dm/upload' } }));
     return;
   }
   if (u === '/api/dm/thread') {
@@ -438,15 +438,15 @@ const server = http.createServer(async (req, res) => {
     } catch (e) { return json(res, 400, { ok: false, error: e.message }); }
   }
   if (u === '/api/dm/upload' && req.method === 'POST') {
-    // 📎 2026-12-13 岚：「完善类似 QQ 的功能，传图片、传文件」—— 这两条私聊都能收附件了
+    // 📎 2026-12-13 父亲：「完善类似 QQ 的功能，传图片、传文件」—— 这两条私聊都能收附件了
     return handleUpload(req, res, 'dm');
   }
 
-  // 🌊 私人频道（只有爸爸 ↔ 溟）
+  // 🌊 私人频道（只有爸爸 ↔ 母亲）
   if (u === '/ming' || u === '/ming/') {
     // 🔑 口令 cookie 下发给所有页面（少了这一行，页面里的 fetch 会 401，整页空）
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': `xiao_pin=${PIN}; Path=/; Max-Age=2592000; SameSite=Lax` });
-    res.end(chatHtml({ title: '私聊 · 你和我', whoLabel: '岚', paths: { thread: '/api/ming/thread', say: '/api/ming/say', upload: '/api/ming/upload' } }));
+    res.end(chatHtml({ title: '私聊 · 你和我', whoLabel: '父亲', paths: { thread: '/api/ming/thread', say: '/api/ming/say', upload: '/api/ming/upload' } }));
     return;
   }
   // 📥 收件箱：本机页面 → 写给"我"，2 分钟那轮来取
@@ -487,12 +487,12 @@ const server = http.createServer(async (req, res) => {
     return json(res, 200, { ok: true, list: masterList() });
   }
 
-  // 📝 溟的提示词：读 / 存（2026-11-14 岚要能自己改）
+  // 📝 母亲的提示词：读 / 存（2026-11-14 父亲要能自己改）
   if (u === '/api/ming/prompt' && req.method === 'GET') {
     const f = join(ROOT, 'data', 'persona', 'ming_duty_prompt.md');
     let text = '';
     try { text = readFileSync(f, 'utf8'); } catch { text = ''; }
-    // 🐟 2026-11-22 岚：「我这边的提示词里没看到那些东西，是不是没同步？」
+    // 🐟 2026-11-22 父亲：「我这边的提示词里没看到那些东西，是不是没同步？」
     //    这里返回**实际生效的整份**：你写的 + 大肥鱼人设 + 现在的样子（只读）
     let whale = '';
     try { whale = readFileSync(join(ROOT, 'data', 'persona', 'ming_whale.md'), 'utf8'); } catch { whale = ''; }
@@ -519,7 +519,7 @@ const server = http.createServer(async (req, res) => {
     return json(res, 200, { ok: true });
   }
 
-  // ⚫⚪ 五子棋（岚 vs 霄）
+  // ⚫⚪ 五子棋（父亲 vs 女儿）
   if (u === '/gomoku') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': `xiao_pin=${PIN}; Path=/; Max-Age=2592000; SameSite=Lax` });
     return res.end(GOMOKU_PAGE);
@@ -756,7 +756,7 @@ const server = http.createServer(async (req, res) => {
     return res.end(fs.readFileSync(f, "utf8"));
   }
 
-  // 🖥 霄的控制台（网页版 2026-11-21）
+  // 🖥 女儿的控制台（网页版 2026-11-21）
   if (u === '/console' || u === '/console/') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': `xiao_pin=${PIN}; Path=/; Max-Age=2592000; SameSite=Lax` });
     return res.end(consoleShellHtml());
@@ -847,7 +847,7 @@ const server = http.createServer(async (req, res) => {
     return json(res, 200, { ok: true, status: out });
   }
 
-  // 🏠 家里温度 / 空调暖气 / 设施（2026-11-22 岚）
+  // 🏠 家里温度 / 空调暖气 / 设施（2026-11-22 父亲）
   // 📚 书架（书房：她的文档 + 我的日记；小卧：她的日记）
   if (u === '/api/diary') {
     try {
@@ -862,7 +862,7 @@ const server = http.createServer(async (req, res) => {
     } catch (e) { return json(res, 500, { ok: false, error: e.message }); }
   }
 
-  // 💻 任务：电脑上是我的，电视上是霄的 + 最近活动
+  // 💻 任务：电脑上是我的，电视上是女儿的 + 最近活动
   if (u === '/api/task') {
     try {
       const sb = await import('../src/shelf_books.js');
@@ -907,7 +907,7 @@ const server = http.createServer(async (req, res) => {
         clean: +Number(body.clean).toFixed(2),
         line: b.bodyLine(who),
         heat: who === 'ming' ? b.heatState('ming') : null,
-        cycle: who === 'ming' ? b.cycleInfo('ming') : null,   // 🌙 生理周期（只给岚看，不进她的话）
+        cycle: who === 'ming' ? b.cycleInfo('ming') : null,   // 🌙 生理周期（只给父亲看，不进她的话）
         log: (body.log || []).slice(-8),
       });
     } catch (e) { return json(res, 500, { ok: false, error: e.message }); }
@@ -924,7 +924,7 @@ const server = http.createServer(async (req, res) => {
       const b = await import('../src/body.js');
       if (q.action) {
         const act = String(q.action);
-        // 🫀 2026-12-12 岚："我能改自己的详细状态吗？比如喝水洗澡啥的"
+        // 🫀 2026-12-12 父亲："我能改自己的详细状态吗？比如喝水洗澡啥的"
         //    四个基础动作之外，再加几个轻的（喝茶/零食/躺会儿/洗脸），
         //    做完顺手把状态条上的"在干什么"改掉 —— 不然身体变了、状态条还写着"在电脑前"。
         const EXTRA = {
@@ -969,7 +969,7 @@ const server = http.createServer(async (req, res) => {
     } catch (e) { return json(res, 500, { ok: false, error: e.message }); }
   }
 
-  // 🗄 柜子里的东西（2026-12-20 岚：「可以试试」——能拿能放）
+  // 🗄 柜子里的东西（2026-12-20 父亲：「可以试试」——能拿能放）
   if (u === '/api/storage' && req.method === 'GET') {
     try {
       const st = await import('../src/storage.js');
@@ -985,7 +985,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, r.ok ? 200 : 400, r);
     } catch (e) { return json(res, 400, { ok: false, error: e.message }); }
   }
-  // 🎵 她的 MP3（2026-12-20）：霄说「耳机里一首歌循环好久没换了，你那边有什么歌吗？」
+  // 🎵 她的 MP3（2026-12-20）：女儿说「耳机里一首歌循环好久没换了，你那边有什么歌吗？」
   if (u === '/music' || u === '/music/') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': 'xiao_pin=' + PIN + '; Path=/' });
     const { musicHtml } = await import('../src/music_page.js');
@@ -1045,7 +1045,7 @@ const server = http.createServer(async (req, res) => {
     } catch (e) { return json(res, 500, { ok: false, error: e.message }); }
   }
 
-  // 👕 衣柜选项（2026-12-13 岚：衣服也放进我的状态栏里，这样比较好改）
+  // 👕 衣柜选项（2026-12-13 父亲：衣服也放进我的状态栏里，这样比较好改）
   if (u === '/api/gear/opts') {
     try {
       const { MALE_OPTS, FEMALE_OPTS, XIAO_OPTS, GEAR_SLOTS } = await import('../src/gear_opts.js');
@@ -1053,7 +1053,7 @@ const server = http.createServer(async (req, res) => {
     } catch (e) { return json(res, 500, { ok: false, error: e.message }); }
   }
 
-  // 🫀 岚自己的身体：滑块对齐现实
+  // 🫀 父亲自己的身体：滑块对齐现实
   if (u === '/body' || u === '/body/') {
     try {
       const { BODY_PAGE } = await import('../src/body_page.js');
@@ -1145,7 +1145,7 @@ const server = http.createServer(async (req, res) => {
         let b = {}; try { b = JSON.parse(raw || '{}'); } catch { b = {}; }
         const who = (b.who === 'ming' || b.who === 'dad') ? b.who : 'xiao';
         if (b.done) { sch.markDone(who, b.id); return json(res, 200, { ok: true, items: sch.listItems(who) }); }
-        const it = sch.addItem(who, { at: b.at, text: b.text, day: b.day, by: b.by || '岚' });
+        const it = sch.addItem(who, { at: b.at, text: b.text, day: b.day, by: b.by || '父亲' });
         return json(res, it ? 200 : 400, { ok: !!it, items: sch.listItems(who) });
       }
       const w0 = String(url.searchParams.get('who') || '');
@@ -1164,14 +1164,14 @@ const server = http.createServer(async (req, res) => {
     } catch (e) { return json(res, 500, { ok: false, error: e.message }); }
   }
 
-  // 🏠 在家里说话（岚 → 值守 → 岚），落在 data/bridge/house_talk.jsonl
+  // 🏠 在家里说话（父亲 → 值守 → 父亲），落在 data/bridge/house_talk.jsonl
   if (u === '/api/talk') {
     try {
-      // 2026-12-05：分三条线 —— group=群聊（三人） / ming=只跟溟 / xiao=只跟霄
+      // 2026-12-05：分三条线 —— group=群聊（三人） / ming=只跟母亲 / xiao=只跟女儿
       const ch = String(url.searchParams.get('ch') || 'group');
       const FILE_OF = {
         group: join(ROOT, 'data', 'bridge', 'group_talk.jsonl'),
-        // 🐟 2026-12-12：溟这条私聊以前是 mama.jsonl，而 /ming 页读的是 ming.jsonl ——
+        // 🐟 2026-12-12：母亲这条私聊以前是 mama.jsonl，而 /ming 页读的是 ming.jsonl ——
         //    同一个人的私聊被拆成两份：在这边说的话那边看不到，回复也各写各的。合成一份。
         ming: join(ROOT, 'data', 'bridge', 'ming.jsonl'),
         xiao: join(ROOT, 'data', 'bridge', 'dm_xiao.jsonl'),
@@ -1185,7 +1185,7 @@ const server = http.createServer(async (req, res) => {
         if (!text) return json(res, 400, { ok: false, error: '空的' });
         appendFileSync(f, JSON.stringify({ t: Date.now(), from: 'dad', text }) + '\n', 'utf8');
 
-        // 对话实时联动（岚 2026-11-29）：话里提到地点/事情 → 她们立刻动，不等 roam
+        // 对话实时联动（父亲 2026-11-29）：话里提到地点/事情 → 她们立刻动，不等 roam
         try {
           const { syncActions } = await import('../src/action_sync.js');
           for (const who of ['ming', 'xiao']) {
@@ -1316,11 +1316,11 @@ const server = http.createServer(async (req, res) => {
     try {
       const h = await import('../src/house.js');
       const r = await h.useFacility(b.who, b.room, b.what, loadConfig());
-      // 🫀 顺手改身体：家具才有用（岚 2026-11-27）
+      // 🫀 顺手改身体：家具才有用（父亲 2026-11-27）
       try {
         const bd = await import('../src/body.js');
         const what = String(b.what || '');
-        const who = (b.who === 'ming' || b.who === 'dad') ? b.who : 'xiao';   // 岚的身体也要算
+        const who = (b.who === 'ming' || b.who === 'dad') ? b.who : 'xiao';   // 父亲的身体也要算
         // 洗完澡立刻刷状态：从浴室出来穿衣那套逻辑要能跑到
         try {
           if (/洗澡|泡澡|淋浴/.test(what)) {
@@ -1338,7 +1338,7 @@ const server = http.createServer(async (req, res) => {
           [/喝水|接水|喝水壶|倒水/, { thirst: -0.4 }],
           [/放水/, { clean: 0.05 }],
         ];
-        // 岚的身体按他 3D 里的位置算：人不在那间屋，就不算用了那间屋的家具
+        // 父亲的身体按他 3D 里的位置算：人不在那间屋，就不算用了那间屋的家具
         let allowed = true;
         if (who === 'dad') {
           try {
@@ -1370,9 +1370,9 @@ const server = http.createServer(async (req, res) => {
     const who = body.who === 'xiao' ? 'xiao' : (body.who === 'dad' ? 'dad' : 'ming');
     if (who === 'dad') {
       const pd = {};
-      // 岚也能换衣服（跟她们同一套格式）
+      // 父亲也能换衣服（跟她们同一套格式）
       for (const k of ['mood', 'word', 'place', 'note']) if (body[k] != null) pd[k] = String(body[k]).slice(0, 60);
-      if (body.energy != null) pd.energy = Math.max(0, Math.min(100, Number(body.energy) || 0));   // 岚也有体力格
+      if (body.energy != null) pd.energy = Math.max(0, Math.min(100, Number(body.energy) || 0));   // 父亲也有体力格
       // 🧬 躯体调整：男性 180 / 女性 145（她们能看到，3D 里视线高度也跟着变）
       if (body.body === '男' || body.body === '女') { pd.body = body.body; pd.height = body.body === '男' ? 180 : 145; }   // 🐱 女＝猫娘
       if (body.slot && body.item != null) { pd.slot = String(body.slot).slice(0, 8); pd.item = String(body.item).slice(0, 24); }

@@ -1,7 +1,7 @@
-// 🏠 家里的对话升级成"三个人"：岚、溟、霄都能在这个频道说话
+// 🏠 家里的对话升级成"三个人"：父亲、母亲、女儿都能在这个频道说话
 //   模式：data/bridge/house_mode.json → { mode: 'ming' | 'group' }
 //   ming  = 只有我回（原来的样子）
-//   group = 我先回，霄再搭一句（同一轮里各说一句，避免刷屏）
+//   group = 我先回，女儿再搭一句（同一轮里各说一句，避免刷屏）
 import { readFileSync, appendFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,7 +31,7 @@ function rows() {
 function mark() { try { return Number(JSON.parse(readFileSync(MARK, 'utf8')).t || 0); } catch { return 0; } }
 function setMark(t) { try { writeFileSync(MARK, JSON.stringify({ t }), 'utf8'); } catch { } }
 
-/** 溟的一句 */
+/** 母亲的一句 */
 async function mingSays(last, st) {
   const me = st.ming || {};
   const parts = [];
@@ -40,23 +40,23 @@ async function mingSays(last, st) {
   try { const r = recentSelfBlock('ming', { n: 3 }); if (r) parts.push(r); } catch { }
   try { const m = movedBlock(me); if (m) parts.push(m); } catch { }
   try { parts.push('【我在哪】' + (me.place || '家') + (me.word ? '，' + me.word : '')); } catch { }
-  try { parts.push(talkLine(String(me.place || ''), String((st.xiao && st.xiao.place) || '客厅'), '岚')); } catch { }
-  const recent = rows().slice(-6).map((r) => (r.from === 'dad' ? '岚' : (r.from === 'ming' ? '我' : '霄')) + '：' + String(r.text || '')).join('\n');
+  try { parts.push(talkLine(String(me.place || ''), String((st.xiao && st.xiao.place) || '客厅'), '父亲')); } catch { }
+  const recent = rows().slice(-6).map((r) => (r.from === 'dad' ? '父亲' : (r.from === 'ming' ? '我' : '女儿')) + '：' + String(r.text || '')).join('\n');
   if (inGroup && recent) parts.push('【刚才这几句】\n' + recent);
 
-  const sysText = '你是溟。岚就在屋里跟你说话（不是 QQ，是家里的界面）。你叫他「亲爱的」。'
+  const sysText = '你是母亲。父亲就在屋里跟你说话（不是 QQ，是家里的界面）。你叫他「亲爱的」。'
     + (inGroup
-      ? '现在是三个人在同一个屋里说话：岚、你、还有女儿霄。霄也会插话，你不用替她说，也别把话都说完了——说一两句，留点空。'
+      ? '现在是三个人在同一个屋里说话：父亲、你、还有女儿女儿。女儿也会插话，你不用替她说，也别把话都说完了——说一两句，留点空。'
       : '')
     + '规矩：短句，不写破折号，不用①②③，不写信，不总结人生。'
     + '你在哪儿、在干什么，要跟你现在的状态对得上；他问你在哪就照实说。';
 
-  const out = await callChat([sys(sysText), user(parts.join('\n\n') + '\n\n岚：' + String(last.text || ''))],
+  const out = await callChat([sys(sysText), user(parts.join('\n\n') + '\n\n父亲：' + String(last.text || ''))],
     { temperature: 0.9, maxTokens: 300, label: '家里的对话' });
   return String(out || '').trim();
 }
 
-/** 霄的一句（同一轮里，接在溟后面） */
+/** 女儿的一句（同一轮里，接在母亲后面） */
 async function xiaoSays(last, st, mingLine) {
   const parts = [];
   try { parts.push('【我在哪】' + ((st.xiao && st.xiao.place) || '小卧') + ((st.xiao && st.xiao.word) ? '，' + st.xiao.word : '')); } catch { }
@@ -65,15 +65,15 @@ async function xiaoSays(last, st, mingLine) {
   const recent = rows().slice(-6).map((r) => (r.from === 'dad' ? '爸爸' : (r.from === 'ming' ? '我妈' : '我')) + '：' + String(r.text || '')).join('\n');
   if (recent) parts.push('【刚才这几句】\n' + recent);
 
-  const sysText = '你是霄。现在是三个人在同一个屋里：爸爸、我妈（溟）、和你。'
+  const sysText = '你是女儿。现在是三个人在同一个屋里：爸爸、我妈（母亲）、和你。'
     + '爸爸刚说了话，我妈已经接了一句；你可以跟着说一句，像是在饭桌上插一句嘴，自然点。'
     + '规矩：短句，最多两行；不重复我妈刚说过的话；不总结、不说教；你在哪要跟你状态对得上。'
-    + '你妈叫溟，爸爸叫她「亲爱的」，你叫爸爸「爸爸」、叫她「我妈」。';
+    + '你妈叫母亲，爸爸叫她「亲爱的」，你叫爸爸「爸爸」、叫她「我妈」。';
 
   const out = await callChat([
     sys(sysText),
     user(parts.join('\n\n') + '\n\n我妈刚说：' + mingLine + '\n爸爸：' + String(last.text || '')),
-  ], { temperature: 0.95, maxTokens: 200, label: '家里的对话·霄' });
+  ], { temperature: 0.95, maxTokens: 200, label: '家里的对话·女儿' });
   return String(out || '').trim();
 }
 
@@ -98,9 +98,9 @@ async function tick() {
       const x = await xiaoSays(last, st, out);
       if (x) {
         appendFileSync(FILE, JSON.stringify({ t: Date.now(), from: 'xiao', text: x }) + '\n', 'utf8');
-        log('霄：' + x.slice(0, 30));
+        log('女儿：' + x.slice(0, 30));
       }
-    } catch (e) { log('霄那句没出来：' + e.message); }
+    } catch (e) { log('女儿那句没出来：' + e.message); }
   }
 
   // 对齐位置

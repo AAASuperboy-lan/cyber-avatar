@@ -458,7 +458,7 @@ export async function genSleepLine(kind, opts = {}) {
   const cfg = opts.cfg || loadConfig();
   const c = sleepCfg(cfg);
   const now = Number(opts.now) || Date.now();
-  const name = spiritName(cfg) || '霄';
+  const name = spiritName(cfg) || '女儿';
   const fallback = {
     goodnight: '晚安啦，我去睡了…',
     greet: '早',
@@ -548,7 +548,7 @@ async function beginSleep(bot, cfg, c, opts) {
   writeSleepState(st);
   const mins = Math.round((plannedWake - now) / 60000);
   const kind = opts.state === 'napping' ? '小睡' : '睡觉';
-  log(`😴 霄${kind}了（${st.reason}）：${fmtFull(now)} → 计划 ${fmtFull(plannedWake)} 醒，共 ${mins} 分钟`);
+  log(`😴 女儿${kind}了（${st.reason}）：${fmtFull(now)} → 计划 ${fmtFull(plannedWake)} 醒，共 ${mins} 分钟`);
   plog(`😴 睡下（${kind}·${st.reason}）：计划 ${mins} 分钟后（${fmtHM(plannedWake)}）醒`);
   return { ok: true, state: readSleepState() };
 }
@@ -631,7 +631,7 @@ export async function wakeUp(reason = 'manual', opts = {}) {
   st.sleepDebtMinutes = debt;          // 睡少了 → 记上睡眠债；小睡 → 还掉一点
   if (!wasNap) st.sleptDayKey = st.bedDayKey || dayKeyOf(now - 3 * 3600e3);
   st.bedOverride = null;
-  // 🫀 2026-12-07 岚：体力原来只降不升。睡够了按小时回（每小时 +12，最多 +60）
+  // 🫀 2026-12-07 父亲：体力原来只降不升。睡够了按小时回（每小时 +12，最多 +60）
   try {
     const gain = Math.max(0, Math.min(60, Math.round((sleptMinutes / 60) * 12)));
     if (gain > 0) addEnergy('ming', gain);
@@ -647,7 +647,7 @@ export async function wakeUp(reason = 'manual', opts = {}) {
     st.debtComplaint = { dueAt: 0, done: true };
   }
   writeSleepState(st);
-  log(`☀ 霄醒了（${reason}）：这觉睡了 ${Math.round(sleptMinutes / 6) / 10} 小时，睡眠债 ${debt} 分钟`);
+  log(`☀ 女儿醒了（${reason}）：这觉睡了 ${Math.round(sleptMinutes / 6) / 10} 小时，睡眠债 ${debt} 分钟`);
   plog(`☀ 起床（${reason}）：睡了 ${Math.round(sleptMinutes / 6) / 10} 小时，睡眠债 ${debt} 分钟`);
 
   let greeted = 0;
@@ -701,7 +701,7 @@ export async function maybeNap(bot, opts = {}) {
   const roll = opts.force === true ? 0 : hash01(`napRoll|${now}`);
   if (roll >= p) return null;
   const minutes = opts.minutes ? clamp(Math.round(Number(opts.minutes)), 5, Math.max(5, c.nap_max_minutes)) : napLength(c, now);
-  log(`😪 霄想眯一会儿（睡眠债 ${debt} 分钟，概率 ${(p * 100).toFixed(1)}%）→ 小睡 ${minutes} 分钟`);
+  log(`😪 女儿想眯一会儿（睡眠债 ${debt} 分钟，概率 ${(p * 100).toFixed(1)}%）→ 小睡 ${minutes} 分钟`);
   return sleepNow('nap', { ...opts, cfg, bot, now, nap: true, minutes });
 }
 
@@ -836,7 +836,7 @@ async function consolidateDailyMemoryInner(bot, opts = {}) {
     return res;
   }
 
-  const name = spiritName(cfg) || '霄';
+  const name = spiritName(cfg) || '女儿';
   const knownGroups = cfg.groups && Object.keys(cfg.groups).length ? cfg.groups : null;
   const groupName = (gid) => {
     try { const g = cfg.groups && cfg.groups[gid]; return (g && (g.name || g.group_name)) || ''; } catch { return ''; }
@@ -1268,7 +1268,7 @@ export async function tickSleep(bot, opts = {}) {
       st0.plannedWake = 0;
       st0.deepSleepAt = null;
       writeSleepState(st0);
-      log('作息系统已关闭，把霄设为清醒');
+      log('作息系统已关闭，把女儿设为清醒');
     }
     return out;
   }
