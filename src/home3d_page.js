@@ -3834,7 +3834,7 @@ export function home3dHtml() {
       var n = muNextIdx(true); if (n >= 0) muPlay(n); else muPaint();
     });
     var mb = el('mMusic'), box = el('musicBox');
-    if (mb && box) mb.onclick = function () { box.classList.toggle('hidden'); if (!box.classList.contains('hidden') && !MU.list.length) muLoad(); };
+    if (mb && box) mb.onclick = function () { box.classList.toggle('hidden'); if (!box.classList.contains('hidden')) muLoad(); };
     var mc = el('muClose'); if (mc && box) mc.onclick = function () { box.classList.add('hidden'); };
     var mlk = el('muLib'); if (mlk) mlk.onclick = function (e) { if (e) e.preventDefault(); var pin = ''; try { pin = new URLSearchParams(location.search).get('pin') || ''; } catch (x) {} window.open('/music' + (pin ? '?pin=' + encodeURIComponent(pin) : ''), '_blank'); };
     var bp = el('muPlay'); if (bp) bp.onclick = function () { if (MU.cur < 0 && MU.list.length) { muPlay(0); return; } if (muAu.paused) { var p = muAu.play(); if (p && p.catch) p.catch(function () { }); } else muAu.pause(); };
