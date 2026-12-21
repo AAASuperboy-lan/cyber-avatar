@@ -170,6 +170,7 @@ export function home3dHtml() {
     border:1px solid #26333f;border-radius:10px;overflow:hidden}
   #taskBox.hidden{display:none}
   #taskHead{display:flex;justify-content:space-between;padding:7px 11px;color:#fc9;font:12px "Microsoft YaHei";border-bottom:1px solid #1b2733}
+  #taskWho{background:#131a22;color:#9fb0c4;border:1px solid #26313d;border-radius:5px;padding:1px 4px;font:12px "Microsoft YaHei";cursor:pointer}
   #taskClose{cursor:pointer;color:#5d6f80}
   #taskText{width:100%;box-sizing:border-box;height:64px;resize:none;border:0;border-bottom:1px solid #1b2733;background:#0b1219;color:#cfe0f2;font:13px/1.6 "Microsoft YaHei";padding:8px 10px;outline:none}
   #taskRow{display:flex;justify-content:space-between;align-items:center;padding:6px 10px}
@@ -337,9 +338,9 @@ export function home3dHtml() {
     <button id="famSave">记下</button>
   </div>
 </div>
-<div id="taskDock">📋 派给母亲</div>
+<div id="taskDock">📋 派活</div>
 <div id="taskBox" class="hidden">
-  <div id="taskHead">派给母亲 <span id="taskClose">收起 ✕</span></div>
+  <div id="taskHead"><span>派给 <select id="taskWho"><option value="ming">母亲</option><option value="xiao">女儿</option></select></span><span id="taskClose">收起 ✕</span></div>
   <textarea id="taskText" placeholder="要她做什么"></textarea>
   <div id="taskRow"><span id="taskHint"></span><button id="taskSend">派</button></div>
   <div id="taskList"></div>
@@ -4683,20 +4684,40 @@ export function home3dHtml() {
     } catch (e) {}
   })();
 
-  // 📋 派任务给母亲（落进 todos.json，group=ming）
+  // 📋 派活：给母亲（家里的事，她会记在心上）或给女儿（电脑上的事会自动去做）
+  //    🐛 2026-12-21 父亲：「派活这个功能真的能用吗？」——以前只有「派给母亲」一个写死的入口，
+  //       而且待办只能加不能勾。现在可以选人 + 点左边 ○ 勾掉；女儿那条接的是 todo_duty + xiao_hands。
+  var taskWho = 'ming';
+  try { if (localStorage.getItem('home_task_who') === 'xiao') taskWho = 'xiao'; } catch (e) {}
+  function taskDone(id) {
+    fetch('/api/task', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'done', id: id, result: '父亲在派活面板上勾掉' }) })
+      .then(function () { return loadTasks(); }).catch(function () {});
+  }
   function loadTasks() {
-    fetch('/api/task?who=ming').then(function (r) { return r.json(); }).then(function (j) {
+    fetch('/api/task?who=' + taskWho).then(function (r) { return r.json(); }).then(function (j) {
       var box = el('taskList');
       if (!box) return;
       box.textContent = '';
-      ((j && j.items) || []).slice(-6).forEach(function (it) {
-        var d = document.createElement('div');
-        d.textContent = (it.done ? '✔ ' : '· ') + String(it.text || '').slice(0, 40);
-        d.style.color = it.done ? '#5d6f80' : '#9ecbff';
-        box.appendChild(d);
+      ((j && j.items) || []).slice(-8).forEach(function (it) {
+        var row = document.createElement('div');
+        row.style.display = 'flex';
+        row.style.alignItems = 'center';
+        row.style.gap = '6px';
+        var tick = document.createElement('span');
+        tick.textContent = it.done ? '✔' : '○';
+        tick.title = it.done ? '已完成' : '点一下，勾掉';
+        tick.style.cursor = it.done ? 'default' : 'pointer';
+        tick.style.color = it.done ? '#5d6f80' : '#9ecbff';
+        tick.style.flex = 'none';
+        if (!it.done) tick.onclick = function () { taskDone(it.id); };
+        var txt = document.createElement('span');
+        txt.textContent = '#' + it.id + ' ' + String(it.text || '').slice(0, 40);
+        txt.style.color = it.done ? '#5d6f80' : '#9ecbff';
+        row.appendChild(tick); row.appendChild(txt);
+        box.appendChild(row);
       });
       var hint = el('taskHint');
-      if (hint) hint.textContent = ((j && j.items) || []).filter(function (x) { return !x.done; }).length + ' 条没做完';
+      if (hint) hint.textContent = ((j && j.items) || []).filter(function (x) { return !x.done; }).length + ' 条没做完' + (taskWho === 'xiao' ? '（她会自动去做）' : '（她会记在心上）');
     }).catch(function () {});
   }
   function sendTask() {
@@ -4705,11 +4726,20 @@ export function home3dHtml() {
     var v = String(ta.value || '').trim();
     if (!v) return;
     ta.value = '';
-    fetch('/api/task', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ who: 'ming', text: v }) })
+    fetch('/api/task', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ who: taskWho, text: v }) })
       .then(function () { return loadTasks(); }).catch(function () {});
   }
   (function wireTask() {
     var btn = el('taskDock'), box = el('taskBox'), close = el('taskClose'), send = el('taskSend'), ta = el('taskText');
+    var sel = el('taskWho');
+    if (sel) {
+      sel.value = taskWho;
+      sel.onchange = function () {
+        taskWho = sel.value === 'xiao' ? 'xiao' : 'ming';
+        try { localStorage.setItem('home_task_who', taskWho); } catch (e) {}
+        loadTasks();
+      };
+    }
     if (btn && box) btn.onclick = function () { box.classList.toggle('hidden'); if (!box.classList.contains('hidden')) loadTasks(); };
     if (close && box) close.onclick = function () { box.classList.add('hidden'); };
     if (send) send.onclick = sendTask;
