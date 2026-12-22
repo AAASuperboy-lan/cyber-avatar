@@ -5104,7 +5104,7 @@ export function home3dHtml() {
         G.basePitch = mode === 'walk' ? walkPitch : pitch;
         return;   // 第一帧只校准
       }
-      var dyaw = wrap(v.yaw - G.base.yaw);
+      var dyaw = -wrap(v.yaw - G.base.yaw);   // 2026-12-22：手机上左右是反的，取反
       if (mode === 'walk') {
         walkYaw = G.baseYaw + dyaw;
         walkPitch = Math.max(-1.1, Math.min(1.1, G.basePitch + (v.pitch - G.base.pitch)));
