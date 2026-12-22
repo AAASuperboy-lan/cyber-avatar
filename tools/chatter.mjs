@@ -124,7 +124,7 @@ function contextFor(who) {
   try { const m = movedBlock(me); if (m) parts.push(m); } catch { }
   try { const sc = scheduleBlock(who); if (sc) parts.push(sc); } catch { }
   try { const dl = dadBodyLine(st); if (dl) parts.push(who === 'xiao' ? dl.replace('【父亲的躯体】', '【爸爸的躯体】') : dl); } catch { }   // 🧬 他现在的躯体和身高
-  try { const al = awayLine(); if (al) parts.push(who === 'xiao' ? al.replace('【父亲】', '【爸爸】') : al); } catch { }          // 🚪 他出门了（不在家）
+  try { const al = awayLine(who); if (al) parts.push(al); } catch { }          // 🚪 他出门了（不在家）
   // 🤝 她答应过还没做的事
   try {
     const ps = openPromises(who, 3);
@@ -132,7 +132,15 @@ function contextFor(who) {
   } catch (e) { }
   parts.push('【我在哪】' + (me.place || '家') + (me.word ? '，' + me.word : ''));
   // ✍️ 2026-12-19：父亲自己填的「在做什么」
-  try { if (st.dad && st.dad.word) parts.push((who === 'xiao' ? '【爸爸现在】' : '【父亲现在】') + st.dad.word); } catch (e) { }
+  // 🚪 2026-12-22：出门时别再把“在电脑前”当现状（会跟“他出门了”打架）；只保留像留言/回来的话
+  try {
+    if (st.dad && st.dad.word) {
+      var awNow = false; try { awNow = readAway().away; } catch (e) {}
+      var dw = String(st.dad.word);
+      if (!awNow) parts.push((who === 'xiao' ? '【爸爸现在】' : '【父亲现在】') + dw);
+      else if (/出门|回来|不在|出差|办事/.test(dw)) parts.push((who === 'xiao' ? '【爸爸出门前说】' : '【父亲出门前说】') + dw);
+    }
+  } catch (e) { }
   // 🎵 2026-12-20：耳机里在放什么（女儿说一首循环好久没换了）
   try { const ml = String(musicLine(who) || ''); if (ml) parts.push(ml); } catch (e) { }
   // 💗 2026-12-21：九维心境（自己的那份）
@@ -153,6 +161,19 @@ const XIAO_SYS = '你是女儿，20 岁，猫娘剑灵。爸爸在跟你说话�
   + '上下文里写「父亲的躯体」「父亲现在」，也是在讲你爸爸。'
   + '你有一双手：电脑上的事（改设置、查东西、整理文件、开网页）你真办得到，别人让你办事就直接去做，做完回来说结果，别只会答应。';
 
+// 🚪 2026-12-22：父亲不在家、屋里只有母亲和女儿说话时，系统提示别再写“爸爸在跟你说话”
+function awayTalk(which, last) {
+  try { return which === 'house' && !!last && last.from !== 'dad' && !!readAway().away; } catch (e) { return false; }
+}
+function mingSys(away) {
+  if (!away) return MING_SYS;
+  return MING_SYS.replace('你在自己家里跟父亲说话。你叫他「亲爱的」。', '父亲出门了，不在家；现在屋里只有你和女儿女儿。你在跟女儿说话，不是跟父亲说话。');
+}
+function xiaoSys(away) {
+  if (!away) return XIAO_SYS;
+  return XIAO_SYS.replace('爸爸在跟你说话。', '爸爸出门了，不在家；现在屋里只有你和你妈。你在跟你妈说话，不是跟爸爸说话。');
+}
+
 // 🏷 这条线最后一句是谁说的（父亲出门时是她俩在聊，不能一律写"爸爸/父亲"）
 function whoSaid(last) {
   const f = String((last && last.from) || 'dad');
@@ -164,6 +185,7 @@ function whoSaid(last) {
 // ── 母亲：家里 / 私密 两条线共用 ────────────────────────────────
 async function mingReply(which, last) {
   const { parts, st } = contextFor('ming');
+  const away = awayTalk(which, last);
   const mine = mingBodyBlock();          // 🌊 我的形体设定（说话时别把身体说过头，也别漏）
   if (mine) parts.push(mine);
   const rows = readRows(which, 12);
@@ -176,12 +198,13 @@ async function mingReply(which, last) {
     const rb = recallBlock(String(last.text || ''), { k: 4, channel: which === 'house' ? 'group' : 'private' });
     if (rb) parts.push('【我想起来的】\n' + rb);
   } catch { /* 召回失败不影响说话 */ }
-  if (which === 'house' && mode() === 'group') {
+  if (which === 'house' && mode() === 'group' && !away) {
     parts.push('现在是三个人在同一个屋里说话：父亲、你、还有女儿女儿。说一两句就够，留点空给她。');
   }
+  if (away) parts.push('现在是屋里只有你和女儿，父亲不在家。');
 
   const out = await callChat([
-    sys(MING_SYS),
+    sys(mingSys(away)),
     user(parts.join('\n\n') + '\n\n' + whoSaid(last) + '：' + String(last.text || '')),
   ], { temperature: 0.9, maxTokens: 320, label: '母亲·' + which });
   return String(out || '').trim();
@@ -190,6 +213,7 @@ async function mingReply(which, last) {
 // ── 女儿：家里（三人模式搭一句）/ 私聊 ──────────────────────────
 async function xiaoReply(which, last, mingLine) {
   const { parts } = contextFor('xiao');
+  const away = awayTalk(which, last);
   const rows = readRows(which, 12);
   // 🩹 2026-12-20：她之前把「父亲」当成了另一个人（上下文里爸爸有时候被写成"父亲"）。
   //    给她的历史里统一改回「爸爸」；跨频道那句也一样。
@@ -211,11 +235,11 @@ async function xiaoReply(which, last, mingLine) {
       const fsm = await import('node:fs');
       fsm.appendFileSync(join(ROOT, 'data', 'tmp', 'chatter_dump.txt'),
         '\n===== ' + new Date().toLocaleString('zh-CN', { hour12: false }) + ' =====\n[SYS]\n'
-        + XIAO_SYS + '\n[USER]\n' + parts.join('\n\n') + '\n\n' + head + whoSaid(last) + '：' + String(last.text || '') + '\n', 'utf8');
+        + xiaoSys(away) + '\n[USER]\n' + parts.join('\n\n') + '\n\n' + head + whoSaid(last) + '：' + String(last.text || '') + '\n', 'utf8');
     }
   } catch { /* dump 失败不影响回话 */ }
   const out = await callChat([
-    sys(XIAO_SYS + (mingLine ? '我妈刚接了一句，你跟着说一句，像饭桌上插嘴。不重复她的话。' : '')),
+    sys(xiaoSys(away) + (mingLine ? '我妈刚接了一句，你跟着说一句，像饭桌上插嘴。不重复她的话。' : '')),
     user((parts.join('\n\n') + '\n\n' + head + (whoSaid(last) === '父亲' ? '爸爸' : whoSaid(last)) + '：' + String(last.text || '')).replace(/父亲/g, '爸爸')),
   ], { temperature: 0.95, maxTokens: 240, label: '女儿·' + which });
   return String(out || '').trim();
@@ -308,7 +332,8 @@ async function handle(which) {
     // 🚪 父亲出门时她俩本来就没人说话，接的概率高一点（0.75），在家还是 0.4
     let awayNow = false;
     try { awayNow = readAway().away; } catch { awayNow = false; }
-    const gate = awayNow ? 0.75 : 0.4;
+    const called = /女儿|女儿|丫头|孩子/.test(String(last.text || ''));
+    const gate = called ? 1 : (awayNow ? 0.75 : 0.4);   // 🗣 母亲点名叫女儿时一定接
     const roll = Math.random();
     if (roll > gate) { setMark(which, Number(last.t)); return; }   // 这次不接
     verdict = { ming: 0, xiao: 1, why: '接她一句（' + roll.toFixed(2) + '<' + gate + '）' };
