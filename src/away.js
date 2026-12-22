@@ -24,11 +24,16 @@ export function setAway(on, note = '') {
 }
 
 /** 给她/她们的提示词用：他人不在家 */
-export function awayLine() {
+export function awayLine(who = 'ming') {
   const a = readAway();
   if (!a.away) return '';
   const mins = a.since ? Math.round((Date.now() - a.since) / 60000) : 0;
   const dur = mins < 60 ? mins + ' 分钟' : Math.round(mins / 60) + ' 小时';
+  if (who === 'xiao') {
+    return '【爸爸】出门了，已经出去 ' + dur + '（不在家）。'
+      + '别一直找爸爸、别等他回来才做事；该干什么干什么。'
+      + '家里就你和你妈，想说话就跟她说两句，但别一直聊。';
+  }
   return '【父亲】他出门了，已经出去 ' + dur + '（不在家）。'
     + '别一直找他、别等他回来才做事；该干什么干什么。'
     + '家里就你和女儿，想说话就跟她说两句，但别一直聊。';
