@@ -4988,13 +4988,16 @@ export function home3dHtml() {
   // 🪑 打开家页面就把"父亲在哪"同步一下（同步父亲的位置；一小时内只做一次）
   (function syncDadPlace() {
     try {
-      var last = Number(localStorage.getItem('dadPlaceSync') || 0);
-      if (Date.now() - last < 3600000) return;
-      localStorage.setItem('dadPlaceSync', String(Date.now()));
-      fetch('/api/status/set', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ who: 'dad', place: '书房', word: '在电脑前', placeWhy: '打开家页面', auto: true }),
+      fetch('/api/away', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.away && j.away.away) return;   // 🚪 出门中：别把“在书房·在电脑前”写回去，不然她们以为我在家
+        var last = Number(localStorage.getItem('dadPlaceSync') || 0);
+        if (Date.now() - last < 3600000) return;
+        localStorage.setItem('dadPlaceSync', String(Date.now()));
+        return fetch('/api/status/set', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ who: 'dad', place: '书房', word: '在电脑前', placeWhy: '打开家页面', auto: true }),
+        });
       }).catch(function () {});
     } catch (e) { /* 不影响页面 */ }
   })();
