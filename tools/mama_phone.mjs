@@ -1470,11 +1470,13 @@ const server = http.createServer(async (req, res) => {
   if (u === '/ip') {
     const os = await import('node:os');
     const list = [];
+    let tsIp = '';
     for (const [name, arr] of Object.entries(os.networkInterfaces())) {
       for (const a of arr || []) {
         if (a.family !== 'IPv4' || a.internal) continue;
         if (a.address.startsWith('169.254.')) continue;
         if (a.address.startsWith('172.') && /vethernet|wsl/i.test(name)) continue;
+        if (/tailscale/i.test(name)) { tsIp = tsIp || a.address; continue; }
         list.push(a.address);
       }
     }
@@ -1488,6 +1490,11 @@ const server = http.createServer(async (req, res) => {
       https: `https://${ip}:8443/home?pin=${PIN}`,
       cursorHttps: `https://${ip}:8443/cursor?pin=${PIN}`,
     };
+    if (tsIp) {
+      body.tailscale = tsIp;
+      body.httpsTailscale = `https://${tsIp}:8443/home?pin=${PIN}`;
+      body.cursorHttpsTailscale = `https://${tsIp}:8443/cursor?pin=${PIN}`;
+    }
     return json(res, 200, body);
   }
 
