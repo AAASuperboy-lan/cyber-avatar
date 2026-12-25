@@ -1217,6 +1217,106 @@ export function home3dHtml() {
     gBench(list, -6.60, 6.10);
   }
 
+  // 🎄 2026-12-25 圣诞节：院子里的圣诞树 + 家里的花环、彩灯、小圣诞树
+  function xmasMiniTree(list, x, z, baseY, room, sc) {
+    box(list, x, z, 0.16 * sc, 0.16 * sc, 0.28 * sc, '#5a3b22', baseY, room);
+    box(list, x, z, 0.62 * sc, 0.62 * sc, 0.36 * sc, '#2f6b3e', baseY + 0.22 * sc, room);
+    box(list, x, z, 0.45 * sc, 0.45 * sc, 0.30 * sc, '#3f8149', baseY + 0.52 * sc, room);
+    box(list, x, z, 0.30 * sc, 0.30 * sc, 0.24 * sc, '#4d8754', baseY + 0.78 * sc, room);
+    box(list, x, z, 0.10 * sc, 0.10 * sc, 0.10 * sc, '#ffd166', baseY + 1.0 * sc, room);
+    box(list, x - 0.18 * sc, z + 0.12 * sc, 0.08 * sc, 0.08 * sc, 0.08 * sc, '#e4574f', baseY + 0.42 * sc, room);
+    box(list, x + 0.16 * sc, z + 0.10 * sc, 0.08 * sc, 0.08 * sc, 0.08 * sc, '#63b3ed', baseY + 0.66 * sc, room);
+  }
+
+  function xmasTree(list, x, z, sc) {
+    sc = sc || 1;
+    var cols = ['#e4574f', '#ffd166', '#63b3ed', '#f5f0e6', '#b58ce0'];
+    box(list, x, z, 0.42 * sc, 0.42 * sc, 0.9 * sc, '#5a3b22', 0, null);
+    var tiers = [
+      [2.9, 1.25, 0.75, '#2f5a37'],
+      [2.25, 1.1, 1.8, '#3a6a41'],
+      [1.6, 0.95, 2.75, '#44764a'],
+      [0.95, 0.8, 3.55, '#4f8452']
+    ];
+    var n = 0;
+    tiers.forEach(function (t, ti) {
+      box(list, x, z, t[0] * sc, t[0] * sc, t[1] * sc, t[3], t[2] * sc, null);
+      var cnt = 8 - ti * 2;
+      for (var i = 0; i < cnt; i++) {
+        var a = i / cnt * Math.PI * 2 + ti * 0.5;
+        var r = (t[0] / 2) * sc * 0.93;
+        var oy = t[2] * sc + t[1] * sc * (0.32 + (i % 2) * 0.3);
+        box(list, x + Math.cos(a) * r, z + Math.sin(a) * r, 0.16 * sc, 0.16 * sc, 0.16 * sc, cols[n % cols.length], oy, null);
+        n++;
+        var a2 = (i + 0.5) / cnt * Math.PI * 2 + ti * 0.5;
+        box(list, x + Math.cos(a2) * r * 0.99, z + Math.sin(a2) * r * 0.99, 0.07 * sc, 0.07 * sc, 0.07 * sc, '#ffe9a8', t[2] * sc + t[1] * sc * 0.78, null);
+      }
+    });
+    // 树顶金星
+    box(list, x, z, 0.34 * sc, 0.12 * sc, 0.34 * sc, '#ffd76a', 4.35 * sc, null);
+    box(list, x, z, 0.12 * sc, 0.34 * sc, 0.34 * sc, '#ffd76a', 4.35 * sc, null);
+    // 树下礼物
+    var gifts = [
+      [-0.95, 0.90, 0.62, 0.52, 0.38, '#c83e3e', '#f4d06f'],
+      [0.86, 1.00, 0.52, 0.46, 0.30, '#3f6fa8', '#f4d06f'],
+      [0.05, 1.35, 0.46, 0.42, 0.26, '#e0b84f', '#c83e3e'],
+      [-1.35, 0.30, 0.40, 0.40, 0.24, '#5b8c5a', '#f4f1e8']
+    ];
+    gifts.forEach(function (g) {
+      var gx = x + g[0] * sc, gz = z + g[1] * sc, gw = g[2] * sc, gd = g[3] * sc, gh = g[4] * sc;
+      box(list, gx, gz, gw, gd, gh, g[5], 0, null);
+      box(list, gx, gz, 0.09 * sc, gd + 0.02, 0.035, g[6], gh - 0.035, null);
+      box(list, gx, gz, gw + 0.02, 0.09 * sc, 0.035, g[6], gh - 0.035, null);
+    });
+  }
+
+  function xmasGarland(list, x1, z1, x2, z2, y, room) {
+    var n = Math.max(5, Math.round(Math.hypot(x2 - x1, z2 - z1) / 0.24));
+    var bc = ['#ffd166', '#e4574f', '#63b3ed', '#f5f0e6'];
+    for (var i = 0; i <= n; i++) {
+      var t = i / n, x = x1 + (x2 - x1) * t, z = z1 + (z2 - z1) * t;
+      box(list, x, z, 0.16, 0.16, 0.14, i % 2 ? '#3f8149' : '#2f6b3e', y, room);
+      if (i % 2 === 0) box(list, x, z, 0.09, 0.09, 0.09, bc[(i / 2) % bc.length], y - 0.12, room);
+    }
+  }
+
+  function xmasWreath(list, x, z, y, room, plane) {
+    var greens = ['#2f6b3e', '#3b7d47', '#48924f'];
+    for (var i = 0; i < 14; i++) {
+      var a = i / 14 * Math.PI * 2;
+      if (plane === 'z') box(list, x + Math.cos(a) * 0.34, z, 0.16, 0.06, 0.16, greens[i % 3], y + Math.sin(a) * 0.34, room);
+      else box(list, x, z + Math.cos(a) * 0.34, 0.06, 0.16, 0.16, greens[i % 3], y + Math.sin(a) * 0.34, room);
+    }
+    // 红蝴蝶结（在下方）
+    if (plane === 'z') {
+      box(list, x, z, 0.22, 0.07, 0.12, '#c93838', y - 0.50, room);
+      box(list, x - 0.14, z, 0.10, 0.07, 0.16, '#c93838', y - 0.52, room);
+      box(list, x + 0.14, z, 0.10, 0.07, 0.16, '#c93838', y - 0.52, room);
+    } else {
+      box(list, x, z, 0.07, 0.22, 0.12, '#c93838', y - 0.50, room);
+      box(list, x, z - 0.14, 0.07, 0.10, 0.16, '#c93838', y - 0.52, room);
+      box(list, x, z + 0.14, 0.07, 0.10, 0.16, '#c93838', y - 0.52, room);
+    }
+  }
+
+  function buildChristmas(list) {
+    // 院子里的圣诞树（南边草地上，别挡着阳台小路）
+    xmasTree(list, 3.20, 12.80, 1.0);
+    // 客厅：窗上彩灯 + 电视墙上的花环 + 边柜上的小圣诞树
+    xmasGarland(list, 7.50, 0.10, 11.90, 0.10, 2.38, '客厅');
+    xmasWreath(list, 7.29, 1.80, 2.05, '客厅', 'x');
+    xmasMiniTree(list, 11.50, 3.25, 1.12, '客厅', 0.75);
+    // 主卧
+    xmasGarland(list, 0.40, 0.10, 3.60, 0.10, 2.44, '主卧');
+    xmasWreath(list, 1.75, 0.10, 1.95, '主卧', 'z');
+    // 女儿的小卧
+    xmasGarland(list, 3.52, 6.35, 3.52, 8.20, 2.38, '小卧');
+    xmasWreath(list, 3.52, 7.35, 1.88, '小卧', 'x');
+    // 书房
+    xmasGarland(list, 4.30, 0.10, 6.85, 0.10, 2.42, '书房');
+    xmasWreath(list, 5.15, 0.10, 2.00, '书房', 'z');
+  }
+
   // ---------------- 场景 ----------------
   var SCENE = null, CEIL = null;
   function ensureScene() {
@@ -1231,6 +1331,7 @@ export function home3dHtml() {
     pushQ(list, [[PORCH.x, -0.02, PORCH.z], [PORCH.x, -0.02, PORCH.z + PORCH.d], [PORCH.x + 0.2, -0.02, PORCH.z + PORCH.d], [PORCH.x + 0.2, -0.02, PORCH.z]], '#5c5850', 0.9, '门口', [0, 1, 0]);
     buildWalls(list);
     buildFurniture(list);
+    buildChristmas(list);
 
     // 天花板单独一份（最后画，保证看得见）
     CEIL = [];
@@ -1287,6 +1388,7 @@ export function home3dHtml() {
     [-8.6, 1.4, 0.5, 0.5], [-9.4, 8.6, 0.5, 0.5], [1.6, -6.2, 0.5, 0.5], [9.0, -6.6, 0.5, 0.5],
     [16.6, 0.9, 0.5, 0.5], [17.2, 11.2, 0.5, 0.5], [2.4, 15.6, 0.5, 0.5], [12.6, 16.6, 0.5, 0.5],
     [19.6, 16.2, 0.5, 0.5], [-5.2, 13.5, 0.5, 0.5], [15.0, 6.4, 0.5, 0.5],
+    [3.20, 12.80, 1.10, 1.10],   // 🎄 圣诞树（树干和礼物堆，别穿过去）
     [5.0, -8.75, 33.5, 0.5], [5.0, 18.75, 33.5, 0.5], [-11.75, 5.0, 0.5, 27.0], [21.75, 5.0, 0.5, 27.0],
     [-6.60, 6.10, 1.3, 0.5], [-2.20, 2.55, 0.35, 0.35], [7.20, 10.55, 0.35, 0.35], [13.60, 9.90, 0.35, 0.35]
   ];
