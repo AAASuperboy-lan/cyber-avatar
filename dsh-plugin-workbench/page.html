@@ -477,7 +477,11 @@
       $('setInfo').textContent = '交接文档目录：' + (j.docsDirResolved || '（未设置）') + (j.hasCyber ? '' : '　｜　没有检测到 cyber-avatar');
       $('setPaths').textContent = '数据：' + (j.dataDir || '~/.dsh/workbench') + '　｜　项目目录：' + (j.cyberDir || '—');
       applySettingsUI();
-    } catch (e) { toast(e.message); }
+    } catch (e) {
+      // 旧版宿主还没重启时没有 /api/settings；别让设置页看起来是坏的，先藏起来
+      const tab = document.querySelector('.tab[data-tab="settings"]'); if (tab) tab.style.display = 'none';
+      SETTINGS = null;
+    }
   }
   function applySettingsUI() {
     if (!SETTINGS) return;
