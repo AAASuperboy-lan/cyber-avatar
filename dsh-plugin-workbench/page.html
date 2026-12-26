@@ -34,6 +34,12 @@
   .form { display: grid; grid-template-columns: 120px 1fr auto; gap: 6px; margin: 12px 0; }
   .form input { width: 100%; }
   .form2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+  select { background: #0b1017; border: 1px solid #223040; color: #dbe3ec; border-radius: 8px; padding: 6px 8px; font: inherit; outline: none; }
+  input[type="checkbox"] { accent-color: #4f9ee8; }
+  label.chk { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px dashed #1f2833; cursor: pointer; }
+  label.chk:last-of-type { border-bottom: 0; }
+  label.chk .muted { display: block; margin-top: 2px; }
+  .muted.off { color: #d7a26a; }
   .btn { padding: 6px 12px; border-radius: 8px; border: 1px solid #2f7ac0; background: #17406b; color: #dcf0ff; cursor: pointer; font: inherit; }
   .btn.ghost { border-color: #2a3642; background: transparent; color: #9fb0c4; }
   .btn:hover { filter: brightness(1.15); }
@@ -53,7 +59,8 @@
     <button class="tab" data-tab="handoffs">交接</button>
     <button class="tab" data-tab="memory">记忆</button>
     <button class="tab" data-tab="persona">人格</button>
-    <button class="tab" data-tab="starmap">星图</button>
+    <button class="tab" id="tabStar" data-tab="starmap">星图</button>
+    <button class="tab" data-tab="settings">设置</button>
   </nav>
   <span class="grow"></span>
   <button class="mini" id="refresh">刷新</button>
@@ -64,6 +71,16 @@
     <div class="row wrap">
       <input id="q" type="search" placeholder="搜会话（在树上高亮）">
       <span class="muted" id="sessCount"></span>
+    </div>
+    <div class="row wrap" style="margin:6px 0">
+      <select id="wsFilter"><option value="">全部工作区</option></select>
+      <select id="recentFilter">
+        <option value="0">全部时间</option>
+        <option value="7">最近 7 天</option>
+        <option value="30">最近 30 天</option>
+        <option value="90">最近 90 天</option>
+      </select>
+      <label class="chk" style="padding:0;border:0"><input type="checkbox" id="showCross" checked><span>显示跨分支连线</span></label>
     </div>
     <div class="muted" style="margin:6px 0">树：中心「会话」→ 工作区 → 会话；橙线是分支，灰线是归属；紫色虚线是同题，蓝色虚线是共同话题。点节点看详情。</div>
     <canvas id="treeCv" style="width:100%;height:600px;border:1px solid #1f2833;border-radius:10px;background:#0b1017;display:block;margin:6px 0"></canvas>
@@ -89,6 +106,7 @@
       <input id="mq" type="search" placeholder="搜记忆（两块一起搜）">
       <button class="mini" id="mSearch">搜</button>
     </div>
+    <div class="muted" id="memModeNote" style="margin:6px 0"></div>
     <div class="muted" style="margin:12px 0 6px">共享记忆 · DSH 会话一起写的（回填的旧会话也在里面）</div>
     <div class="form2">
       <textarea id="mText" rows="2" placeholder="往共享记忆里记一条"></textarea>
@@ -98,16 +116,38 @@
       </div>
     </div>
     <div id="memList"></div>
-    <div class="muted" style="margin:18px 0 6px">家里的记忆 · cyber-avatar data/mem（只读，搜的时候一起搜）</div>
-    <div id="houseList"></div>
+    <div id="houseBox">
+      <div class="muted" style="margin:18px 0 6px">家里的记忆 · cyber-avatar data/mem（只读，搜的时候一起搜）</div>
+      <div id="houseList"></div>
+    </div>
   </section>
 
   <section class="pane" id="p-persona">
-    <p class="muted">这是所有 DSH 会话共用的人格设定文本，已经自动拼进每个会话的系统提示词；改完保存，从下一轮生效。</p>
+    <p class="muted" id="personaModeNote">这是所有 DSH 会话共用的人格设定文本（可在「设置」里关闭同步）。改完保存，从下一轮生效。</p>
     <textarea id="personaText" rows="10"></textarea>
     <div class="row" style="margin-top:8px">
       <button class="btn" id="personaSave">保存</button>
       <button class="btn ghost" id="personaCopy">复制</button>
+    </div>
+  </section>
+
+  <section class="pane" id="p-settings">
+    <div class="card">
+      <div class="title">同步到每个 DSH 会话</div>
+      <div class="meta">「工作属性更多」的用法：人格和记忆可以分开关；关了以后就只剩会话索引、共享板、交接文档这些工作台功能，不会往系统提示词里塞东西。</div>
+      <label class="chk"><input type="checkbox" id="setPersona"><span>同步人格<div class="muted">把 persona.md 拼进每个会话的系统提示词</div></span></label>
+      <label class="chk"><input type="checkbox" id="setMemory"><span>同步记忆<div class="muted">把共享记忆（以及开了家里联动时的家里记忆）拼进系统提示词</div></span></label>
+      <label class="chk"><input type="checkbox" id="setHouse"><span>家里联动（cyber-avatar）<div class="muted">家里记忆、星图、项目目录、服务探活；没有 cyber-avatar 的安装可关掉</div></span></label>
+      <label class="chk"><input type="checkbox" id="setBackfill"><span>旧会话自动补进共享记忆<div class="muted">打开工作台时把旧会话的标题和开头写进 memory.jsonl（需要同时开「同步记忆」）</div></span></label>
+      <div class="row" style="margin-top:10px">
+        <input id="setDocs" placeholder="交接文档目录（留空 = 自动找 cyber-avatar/data/docs）" style="flex:1">
+        <button class="btn" id="setSave">保存设置</button>
+      </div>
+      <div class="muted" id="setInfo" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <div class="title">数据位置</div>
+      <div class="meta" id="setPaths"></div>
     </div>
   </section>
 
@@ -130,6 +170,7 @@
   const post = (url, body) => api(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   const el = (tag, cls, text) => { const d = document.createElement(tag); if (cls) d.className = cls; if (text != null) d.textContent = text; return d; };
   let toastTimer = 0;
+  let SETTINGS = null;
   const toast = (t) => { const d = $('toast'); d.textContent = t; d.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => d.classList.remove('on'), 1600); };
   const fmtT = (ms) => { if (!ms) return ''; const d = new Date(ms); const p = (n) => String(n).padStart(2, '0'); return (d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
   const fmtSize = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
@@ -154,14 +195,21 @@
     if (b.dataset.tab === 'memory') loadMemory();
     if (b.dataset.tab === 'persona') loadPersona();
     if (b.dataset.tab === 'starmap') loadStarmap();
+    if (b.dataset.tab === 'settings') loadSettings();
   });
   $('refresh').onclick = () => { const t = document.querySelector('.tab.on'); if (t) t.onclick(); };
 
   // ---- 会话树：会话列表 + 联系 合成一张树图 ----
   let TREE = null, TSEL = null, THIT = [];
+  let WS_FILTER = '', RECENT_DAYS = 0;
   function countLeaves(n) { return (n.children && n.children.length) ? n.children.reduce((a, c) => a + countLeaves(c), 0) : 1; }
   function buildTree(g) {
-    const sessions = (g.nodes || []).filter((n) => !(n.title === '(空会话)' && !n.firstUser));
+    let sessions = (g.nodes || []).filter((n) => !(n.title === '(空会话)' && !n.firstUser));
+    if (WS_FILTER) sessions = sessions.filter((s) => (s.workspace || s.cwd || '未分组') === WS_FILTER);
+    if (RECENT_DAYS > 0) {
+      const cut = Date.now() - RECENT_DAYS * 86400000;
+      sessions = sessions.filter((s) => Number(s.lastAt || s.createdAt || 0) >= cut);
+    }
     const byId = new Map(sessions.map((s) => [s.id, s]));
     const kids = new Map(), roots = [];
     for (const s of sessions) {
@@ -180,10 +228,26 @@
     }
     for (const s of roots) { const w = wsMap.get(s.workspace || s.cwd || '未分组'); if (w) w.children.push(mk(s)); }
     const root = { id: '__root__', kind: 'root', title: '会话', children: [...wsMap.values()].sort((a, b) => countLeaves(b) - countLeaves(a)) };
-    return { root, byId, sessions, cross: (g.edges || []).filter((e) => e.kind !== 'branch') };
+    return { root, byId, sessions, cross: (g.edges || []).filter((e) => e.kind !== 'branch' && byId.has(e.a) && byId.has(e.b)) };
+  }
+  function fillWsFilter(g) {
+    const sel = $('wsFilter'); if (!sel) return;
+    const cur = sel.value;
+    const map = new Map();
+    for (const s of (g.nodes || [])) {
+      const key = s.workspace || s.cwd || '未分组';
+      if (!map.has(key)) {
+        const nm = String(s.cwd || key).replaceAll(String.fromCharCode(92), '/').split('/').filter(Boolean).pop() || '未分组';
+        map.set(key, nm);
+      }
+    }
+    sel.textContent = '';
+    const o0 = el('option'); o0.value = ''; o0.textContent = '全部工作区（' + map.size + '）'; sel.appendChild(o0);
+    for (const [k, label] of map) { const o = el('option'); o.value = k; o.textContent = label; sel.appendChild(o); }
+    if (cur && map.has(cur)) sel.value = cur; else { WS_FILTER = ''; sel.value = ''; }
   }
   async function loadTree() {
-    try { const g = await api('/workbench/api/graph'); TREE = buildTree(g); renderTree(); }
+    try { const g = await api('/workbench/api/graph'); fillWsFilter(g); TREE = buildTree(g); renderTree(); }
     catch (e) { $('sessCount').textContent = '读取出错：' + e.message; }
   }
   function treeMatch(n, q) {
@@ -227,7 +291,7 @@
         ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
       }
     }
-    for (const e of TREE.cross) {
+    if ($('showCross').checked) for (const e of TREE.cross) {
       const a = pos.get(e.a), b = pos.get(e.b); if (!a || !b) continue;
       const on = sel && (e.a === sel || e.b === sel);
       ctx.setLineDash([4, 4]);
@@ -297,6 +361,9 @@
     if (hit) { TSEL = TSEL === hit ? null : hit; renderTree(); }
   });
   $('q').oninput = () => { if (TREE) renderTree(); else loadTree(); };
+  $('wsFilter').onchange = () => { WS_FILTER = $('wsFilter').value; loadTree(); };
+  $('recentFilter').onchange = () => { RECENT_DAYS = Number($('recentFilter').value) || 0; loadTree(); };
+  $('showCross').onchange = () => { if (TREE) renderTree(); };
 
   async function loadShared() {
     try {
@@ -346,7 +413,7 @@
         c.appendChild(read);
         box.appendChild(c);
       }
-      if (!(j.docs || []).length) box.appendChild(el('p', 'muted', 'data/docs 里还没有交接文档'));
+      if (!(j.docs || []).length) box.appendChild(el('p', 'muted', '这个目录里还没有交接文档（可在「设置」里改交接文档目录）'));
     } catch (e) { $('handoffList').textContent = '出错：' + e.message; }
   }
 
@@ -367,6 +434,8 @@
         box.appendChild(c);
       }
       if (!(j.items || []).length) box.appendChild(el('p', 'muted', '还没有记忆条目'));
+      const hb = $('houseBox'); const hOn = j.houseLink !== false;
+      if (hb) hb.style.display = hOn ? '' : 'none';
       const hbox = $('houseList'); hbox.textContent = '';
       for (const it of (j.household || [])) {
         const c = el('div', 'card');
@@ -386,16 +455,55 @@
   };
 
   let personaText = '';
-  async function loadPersona() { try { const j = await api('/workbench/api/persona'); personaText = j.text || ''; $('personaText').value = personaText; } catch (e) { toast(e.message); } }
+  async function loadPersona() {
+    try { const j = await api('/workbench/api/persona'); personaText = j.text || ''; $('personaText').value = personaText; } catch (e) { toast(e.message); }
+    if (SETTINGS) applySettingsUI();
+  }
   let starLoaded = false;
   async function loadStarmap() {
     if (starLoaded) return;
-    try { const j = await api('/workbench/api/starurl'); $('starFrame').src = j.url; starLoaded = true; } catch (e) { toast(e.message); }
+    if (SETTINGS && !SETTINGS.houseLink) { toast('家里联动已关'); return; }
+    try { const j = await api('/workbench/api/starurl'); if (!j.url) { toast('家里联动已关'); return; } $('starFrame').src = j.url; starLoaded = true; } catch (e) { toast(e.message); }
   }
+  async function loadSettings() {
+    try {
+      const j = await api('/workbench/api/settings');
+      SETTINGS = j;
+      $('setPersona').checked = !!j.syncPersona;
+      $('setMemory').checked = !!j.syncMemory;
+      $('setHouse').checked = !!j.houseLink;
+      $('setBackfill').checked = !!j.autoBackfill;
+      $('setDocs').value = j.docsDir || '';
+      $('setInfo').textContent = '交接文档目录：' + (j.docsDirResolved || '（未设置）') + (j.hasCyber ? '' : '　｜　没有检测到 cyber-avatar');
+      $('setPaths').textContent = '数据：' + (j.dataDir || '~/.dsh/workbench') + '　｜　项目目录：' + (j.cyberDir || '—');
+      applySettingsUI();
+    } catch (e) { toast(e.message); }
+  }
+  function applySettingsUI() {
+    if (!SETTINGS) return;
+    const star = $('tabStar'); if (star) star.style.display = SETTINGS.houseLink ? '' : 'none';
+    const hb = $('houseBox'); if (hb) hb.style.display = SETTINGS.houseLink ? '' : 'none';
+    const pn = $('personaModeNote');
+    if (pn) {
+      pn.textContent = SETTINGS.syncPersona ? '人格同步：开（会拼进每个 DSH 会话的系统提示词，保存后下一轮生效）' : '人格同步：关（这份文本只保存在这里，不会进系统提示词）';
+      pn.className = 'muted' + (SETTINGS.syncPersona ? '' : ' off');
+    }
+    const mn = $('memModeNote');
+    if (mn) {
+      mn.textContent = (SETTINGS.syncMemory ? '记忆同步：开' : '记忆同步：关（只查看/编辑，不注入提示词）') + (SETTINGS.houseLink ? '' : '　｜　家里联动：关');
+      mn.className = 'muted' + (SETTINGS.syncMemory ? '' : ' off');
+    }
+    const onTab = document.querySelector('.tab.on');
+    if (!SETTINGS.houseLink && onTab && onTab.dataset.tab === 'starmap') { const s = document.querySelector('[data-tab="sessions"]'); if (s) s.click(); }
+  }
+  $('setSave').onclick = async () => {
+    const patch = { syncPersona: $('setPersona').checked, syncMemory: $('setMemory').checked, houseLink: $('setHouse').checked, autoBackfill: $('setBackfill').checked, docsDir: $('setDocs').value };
+    try { SETTINGS = await post('/workbench/api/settings', patch); await loadSettings(); toast('设置已保存，下一轮生效'); } catch (e) { toast(e.message); }
+  };
   $('personaSave').onclick = async () => { await post('/workbench/api/persona', { text: $('personaText').value }); toast('已保存'); };
   $('personaCopy').onclick = () => navigator.clipboard.writeText($('personaText').value).then(() => toast('已复制人格文本'));
 
-  loadTree(); loadShared(); loadPersona();
+  loadSettings(); loadTree(); loadShared(); loadPersona();
   setInterval(() => { if (document.querySelector('.tab.on').dataset.tab === 'sessions') loadTree(); }, 15000);
 })();
 </script>
