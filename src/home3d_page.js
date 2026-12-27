@@ -266,6 +266,14 @@ export function home3dHtml() {
     border:1px solid #243140;color:#d7e6f4;font-size:12px;max-width:280px;display:none;z-index:20}
   #hint{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);padding:6px 12px;border-radius:8px;
     background:rgba(20,40,60,.9);border:1px solid #2f5f8a;color:#cfe6ff;font-size:12px;display:none;z-index:15}
+  #stageOverlay{position:fixed;inset:0;z-index:80;background:rgba(4,8,13,.78);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+  #stageOverlay.on{display:flex}
+  #stageCard{width:min(96vw,560px);height:min(90vh,820px);display:flex;flex-direction:column;border:1px solid #2a3d50;border-radius:14px;overflow:hidden;background:#0d141c;box-shadow:0 16px 50px rgba(0,0,0,.55)}
+  #stageHead{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#101b26;color:#dbe9f7;font:13px "Microsoft YaHei",sans-serif;flex:none}
+  #stageHead b{font-weight:600}
+  #stageHead .grow{flex:1}
+  #stageFrame{flex:1;width:100%;border:0;background:#0b1016;display:block}
+  #stageClose{padding:3px 12px;border-radius:999px;border:1px solid #2c4257;background:#122231;color:#bcd2e6;font:12px "Microsoft YaHei",sans-serif;cursor:pointer}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="hud"><b>家</b><br><span id="sub"></span></div>
@@ -291,6 +299,14 @@ export function home3dHtml() {
   <div class="mi" data-act="task">📋 派活</div>
   <div class="mi" data-act="fam">👪 家人状态</div>
   <div class="mi" id="miGyro" data-act="gyro">🧭 陀螺仪视角</div>
+  <div class="mi" data-act="live2d">🧍 Live2D 皮套（女儿）</div>
+  <div class="mi" data-act="dafeiyu">🐋 大肥鱼 3D（母亲）</div>
+</div>
+<div id="stageOverlay" role="dialog" aria-label="模型舞台">
+  <div id="stageCard">
+    <div id="stageHead"><b id="stageTitle">Live2D 皮套</b><span class="grow"></span><button id="stageClose">关闭</button></div>
+    <iframe id="stageFrame" title="模型舞台"></iframe>
+  </div>
 </div>
 <div id="setBar"><button id="setToggle">⚙ 设置</button></div>
 <div id="settings" class="hidden">
@@ -5158,6 +5174,8 @@ export function home3dHtml() {
         try { pinC = new URLSearchParams(location.search).get('pin') || ''; } catch (e) { }
         window.open('/cursor' + (pinC ? '?pin=' + encodeURIComponent(pinC) : ''), '_blank');
       }
+      else if (a === 'live2d') { if (window.__homeStage) window.__homeStage.open('live2d'); }
+      else if (a === 'dafeiyu') { if (window.__homeStage) window.__homeStage.open('dafeiyu'); }
       else if (a === 'gyro') { t = el('mGyro'); if (t) t.click(); }
       else if (a === 'music') { t = el('mMusic'); if (t) t.click(); }
       else if (a === 'chat') { t = el('xdock'); if (t) t.click(); }
@@ -5172,6 +5190,25 @@ export function home3dHtml() {
         act(this.getAttribute('data-act'));
       };
     }
+  })();
+
+  // 🖼 2026-12-27 父亲：在“家”里也能看皮套和 3D 大肥鱼（功能菜单里的两项）
+  (function initStage() {
+    var ov = el('stageOverlay'), fr = el('stageFrame'), tt = el('stageTitle'), cl = el('stageClose');
+    if (!ov || !fr) return;
+    var names = { live2d: '女儿 · Live2D 皮套', dafeiyu: '母亲 · 大肥鱼 3D' };
+    var urls = { live2d: '/live2d?embed=1', dafeiyu: '/dafeiyu' };
+    function close() { ov.classList.remove('on'); fr.removeAttribute('src'); }
+    function open(kind) {
+      if (!urls[kind]) return;
+      tt.textContent = names[kind] || '模型舞台';
+      fr.src = urls[kind];
+      ov.classList.add('on');
+    }
+    window.__homeStage = { open: open, close: close };
+    if (cl) cl.onclick = close;
+    ov.addEventListener('mousedown', function (e) { if (e.target === ov) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.classList.contains('on')) { e.stopPropagation(); close(); } }, true);
   })();
 
   // 🧭 2026-12-21 父亲：手机内置陀螺仪 → 类似 VR 的转头视角。
