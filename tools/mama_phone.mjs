@@ -1501,7 +1501,7 @@ const server = http.createServer(async (req, res) => {
     try {
       const h = await import('../src/house.js');
       const st = await h.readHouse(loadConfig());
-      return json(res, 200, { ok: true, ...h.houseSnapshot(st), locks: h.lockState(), live2d: st.live2d || { on: true, by: '', at: 0 }, outdoorText: h.outdoorText(st) });
+      return json(res, 200, { ok: true, ...h.houseSnapshot(st), locks: h.lockState(), live2d: st.live2d || { on: true, by: '', at: 0 }, dafeiyu3d: h.dafeiyu3dState ? h.dafeiyu3dState() : { on: false, by: '', at: 0 }, outdoorText: h.outdoorText(st) });
     } catch (e) { return json(res, 500, { ok: false, error: e.message }); }
   }
   if (u === '/api/house' && req.method === 'POST') {
@@ -1522,6 +1522,10 @@ const server = http.createServer(async (req, res) => {
       if (b.live2d) {
         const r = await h.setLive2d(b.live2d === 'on', String(b.who || 'dad'), loadConfig());
         return json(res, 200, { ok: true, live2d: r });
+      }
+      if (b.dafeiyu3d !== undefined) {
+        const r = await h.setDafeiyu3d(b.dafeiyu3d === 'on' || b.dafeiyu3d === true, String(b.who || 'dad'), loadConfig());
+        return json(res, 200, { ok: true, dafeiyu3d: r });
       }
       if (b.device) {
         const r = await h.setDevice(String(b.room || ''), String(b.device), b.setTemp, loadConfig());
