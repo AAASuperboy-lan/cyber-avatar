@@ -277,6 +277,10 @@ function authed(req, url) {
   if (url.pathname === '/api/dsh') return true;            // DSH 通道（电脑屏用）
   if (url.pathname === '/api/dsh/feed') return true;       // 插件回写我的回复   // 舞台页本身不含秘密
   if (url.pathname.startsWith('/live2d/vendor/') || url.pathname.startsWith('/live2d/model/')) return true;
+  // 🐋 大肥鱼 3D 舞台：页面 + 静态资源；状态读取公开，发送指令要本机 / pin
+  if (url.pathname === '/dafeiyu' || url.pathname === '/dafeiyu/') return true;
+  if (url.pathname.startsWith('/dafeiyu/')) return true;
+  if (url.pathname === '/api/dafeiyu' && req.method === 'GET') return true;
   // 🏠 本机进程（值守/本体/定时脚本）改状态免 pin：它们本来就没有 cookie（2026-11-21）
   try {
     const ip = String(req.socket.remoteAddress || '').replace('::ffff:', '');
@@ -288,6 +292,7 @@ function authed(req, url) {
     //    以前这些请求没带 pin → 401 被静默吞掉：她"喝水"身体不掉、关灯灯不灭。
     if (fromLocal && /^\/api\/(body|house)(\/|$)/.test(url.pathname)) return true;
     if (fromLocal && /^\/api\/music(\/|$)/.test(url.pathname)) return true;
+    if (fromLocal && /^\/api\/dafeiyu(\/|$)/.test(url.pathname)) return true;
     if (fromLocal && /^\/api\/storage(\/|$)/.test(url.pathname)) return true;
     if (fromLocal && /^\/api\/emotion(\/|$)/.test(url.pathname)) return true;
     if (/^\/music\/song\//.test(url.pathname)) return true;
@@ -1264,6 +1269,36 @@ const server = http.createServer(async (req, res) => {
   }
 
   // 📺 她的 B 站：切帧看，一天两个
+  // 🐋 大肥鱼 3D：舞台页 + CC0 模型/脚本静态文件
+  if (u === '/dafeiyu' || u === '/dafeiyu/') {
+    try { const { DAFEIYU_PAGE } = await import('../src/dafeiyu_page.js'); return html(res, DAFEIYU_PAGE); }
+    catch (e) { res.writeHead(500); return res.end(String(e.message)); }
+  }
+  if (u.startsWith('/dafeiyu/')) {
+    try {
+      const rel = decodeURIComponent(u.replace('/dafeiyu/', ''));
+      if (!rel || rel.includes('..') || rel.startsWith('/') || rel.includes('\\')) throw new Error('bad');
+      const fp = join(ROOT, 'data', 'dafeiyu', ...rel.split('/'));
+      const buf = readFileSync(fp);
+      const ext = (fp.split('.').pop() || '').toLowerCase();
+      const types = { js: 'application/javascript; charset=utf-8', mjs: 'application/javascript; charset=utf-8', json: 'application/json; charset=utf-8', glb: 'model/gltf-binary', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', css: 'text/css; charset=utf-8', wav: 'audio/wav', mp3: 'audio/mpeg' };
+      res.writeHead(200, { 'content-type': types[ext] || 'application/octet-stream', 'content-length': buf.length, 'cache-control': 'max-age=3600' });
+      return res.end(buf);
+    } catch (e) { res.writeHead(404); return res.end('没有这个文件'); }
+  }
+  if (u === '/api/dafeiyu') {
+    try {
+      const m = await import('../src/dafeiyu.js');
+      if (req.method === 'POST') {
+        let raw = ''; for await (const ch of req) raw += ch;
+        let b = {}; try { b = JSON.parse(raw || '{}'); } catch { b = {}; }
+        const st = m.setDafeiyu(b);
+        return json(res, 200, { ok: true, ...st });
+      }
+      return json(res, 200, { ok: true, ...m.readDafeiyu() });
+    } catch (e) { return json(res, 400, { ok: false, error: e.message }); }
+  }
+
   if (u === '/api/bili') {
     try {
       const b = await import('../src/bili_frames.js');
