@@ -379,6 +379,29 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(String(req.url || '/'), 'http://x');
   const u = url.pathname;
 
+  // 🎨 2026-12-27 亮色模式：所有 HTML 页面自动挂 boot + css（控制台顶栏切换，localStorage 记住）
+  if (u === '/xiao-theme.css' || u === '/xiao-theme-boot.js') {
+    try {
+      const f = join(ROOT, 'src', u === '/xiao-theme.css' ? 'xiao_theme.css' : 'xiao_theme_boot.js');
+      res.writeHead(200, { 'content-type': u.endsWith('.css') ? 'text/css; charset=utf-8' : 'application/javascript; charset=utf-8', 'cache-control': 'no-store' });
+      return res.end(readFileSync(f));
+    } catch (e) { res.writeHead(404); return res.end('no theme asset'); }
+  }
+  const _themeEnd = res.end.bind(res);
+  res.end = function (chunk, ...rest) {
+    try {
+      // Node 的 writeHead 之后 getHeader 拿不到这里需要的值；直接看正文像不像 HTML
+      let s = null;
+      if (typeof chunk === 'string') s = chunk;
+      else if (Buffer.isBuffer(chunk) && chunk.includes('<head')) s = chunk.toString('utf8');
+      if (s && /<head[^>]*>/i.test(s) && !s.includes('xiao-theme-boot.js')) {
+        s = s.replace(/<head[^>]*>/i, (m) => m + '\n<link rel="stylesheet" href="/xiao-theme.css">\n<script src="/xiao-theme-boot.js"></script>\n');
+        return _themeEnd(s, ...rest);
+      }
+    } catch { /* 注入失败就当没这回事 */ }
+    return _themeEnd(chunk, ...rest);
+  };
+
   // 🚦 先看这个 IP 是不是被锁了（放在最前：锁了就一律 429，口令对也不放行）
   const ip0 = ipOf(req);
   if (!isLocalIp(ip0)) {
