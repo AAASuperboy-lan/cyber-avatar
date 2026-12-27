@@ -24,13 +24,14 @@ export const XIAO_LIVE2D_PAGE = `<!doctype html>
   <select id="expr"><option value="">表情</option></select>
   <button id="blink">眨眼</button>
   <button id="talk">说一句</button>
-  <a href="/home" style="color:#7c93a8">回家</a>
+  <a id="goHome" href="/home" style="color:#7c93a8">回家</a>
 </div>
 <script src="/live2d/vendor/pixi.js"></script>
 <script src="/live2d/vendor/core.js"></script>
 <script src="/live2d/vendor/display-cubism4.js"></script>
 <script>
 (function(){
+  if (/[?&]embed=1/.test(location.search)) { var __gh = document.getElementById('goHome'); if (__gh) __gh.style.display = 'none'; }
   var errBox = document.getElementById('err');
   function fail(msg){ errBox.textContent = String(msg); console.error(msg); }
   window.addEventListener('error', function(e){ fail('脚本出错：' + (e.message || e.error)); });
