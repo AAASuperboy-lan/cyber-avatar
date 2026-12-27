@@ -301,6 +301,7 @@ export function home3dHtml() {
   <div class="mi" id="miGyro" data-act="gyro">🧭 陀螺仪视角</div>
   <div class="mi" data-act="live2d">🧍 Live2D 皮套（女儿）</div>
   <div class="mi" data-act="dafeiyu">🐋 大肥鱼 3D（母亲）</div>
+  <div class="mi" data-act="xconsole">🖥 女儿的控制台</div>
 </div>
 <div id="dfyWorldHost" aria-hidden="true" style="position:fixed;left:-12000px;top:0;width:480px;height:620px;pointer-events:none"></div>
 <div id="stageOverlay" role="dialog" aria-label="模型舞台">
@@ -5212,6 +5213,11 @@ export function home3dHtml() {
       }
       else if (a === 'live2d') { if (window.__homeStage) window.__homeStage.open('live2d'); }
       else if (a === 'dafeiyu') { if (window.__homeStage) window.__homeStage.open('dafeiyu'); }
+      else if (a === 'xconsole') {
+        var pinX = '';
+        try { pinX = new URLSearchParams(location.search).get('pin') || ''; } catch (e) { }
+        window.open('/console' + (pinX ? '?pin=' + encodeURIComponent(pinX) : ''), '_blank');
+      }
       else if (a === 'gyro') { t = el('mGyro'); if (t) t.click(); }
       else if (a === 'music') { t = el('mMusic'); if (t) t.click(); }
       else if (a === 'chat') { t = el('xdock'); if (t) t.click(); }
