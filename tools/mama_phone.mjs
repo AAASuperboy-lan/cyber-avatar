@@ -157,6 +157,7 @@ import { state as petState, setExpr as petSetExpr, setMouth as petSetMouth, setA
 import { readStatus, setStatus } from '../src/status.js';
 import { consolePageHtml, consoleShellHtml, consoleTimeline, consoleMeta, consoleSay } from '../src/console_page.js';
 import { workbenchHtml, workSession, workGroups, workDiary } from '../src/console_work.js';
+import { settingsHtml } from '../src/console_settings.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CFG = join(ROOT, 'config.json');
@@ -831,6 +832,70 @@ const server = http.createServer(async (req, res) => {
     let st = null;
     try { const now = readStatus(); st = now && now.xiao ? { place: now.xiao.place, word: now.xiao.word } : null; } catch { st = null; }
     return json(res, 200, { ok: true, work: workSession(), groups: workGroups(6), diary: workDiary(6), status: st });
+  }
+  if (u === '/console/settings') {
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': `xiao_pin=${PIN}; Path=/; Max-Age=2592000; SameSite=Lax` });
+    return res.end(settingsHtml());
+  }
+  if (u === '/api/console/settings') {
+    const readCfg = () => JSON.parse(readFileSync(join(ROOT, 'config.json'), 'utf8'));
+    const fieldsOf = (c) => {
+      const b = c.behavior || {};
+      return {
+        nyan: b.nyan_mode === true, split: b.split_reply?.enabled !== false, fire: b.fire_mode === true,
+        code: c.selfupgrade?.allow_code !== false, restart: c.selfupgrade?.allow_restart !== false,
+        advanced: c.advanced?.allow_any_config !== false,
+        cap: Number(b.hourly_msg_cap ?? 0), cool: Number(b.group_cooldown_seconds ?? 0),
+        dmin: Number(b.reply_delay_min ?? 0), dmax: Number(b.reply_delay_max ?? 0),
+        pause: Number(b.owner_active_pause_sec ?? 0), recall: Number(b.recall_window_seconds ?? 0),
+        model: String(c.deepseek?.model || ''),
+      };
+    };
+    if (req.method === 'GET') {
+      try { return json(res, 200, { ok: true, fields: fieldsOf(readCfg()) }); }
+      catch (e) { return json(res, 500, { ok: false, error: e.message }); }
+    }
+    if (req.method === 'POST') {
+      let raw = '';
+      try { for await (const ch of req) raw += ch; } catch { }
+      let p = {};
+      try { p = JSON.parse(raw || '{}'); } catch { return json(res, 400, { ok: false, error: 'bad json' }); }
+      let c;
+      try { c = readCfg(); } catch (e) { return json(res, 500, { ok: false, error: e.message }); }
+      const cur = fieldsOf(c), want = Object.assign({}, cur);
+      for (const k of ['nyan', 'split', 'fire', 'code', 'restart', 'advanced']) {
+        if (typeof p[k] === 'boolean') want[k] = p[k];
+      }
+      for (const k of ['cap', 'cool', 'dmin', 'dmax', 'pause', 'recall']) {
+        if (p[k] === undefined) continue;
+        const n = Number(p[k]);
+        if (!Number.isFinite(n) || n < 0 || n > 1e7) return json(res, 400, { ok: false, error: '数字不对：' + k });
+        want[k] = n;
+      }
+      if (want.dmin > want.dmax) return json(res, 400, { ok: false, error: '延迟下限不能大于上限' });
+      if (typeof p.model === 'string') {
+        const m = p.model.trim();
+        if (!m || m.length > 80 || /[\r\n]/.test(m)) return json(res, 400, { ok: false, error: '模型名不对' });
+        want.model = m;
+      }
+      const sent = [];
+      const neq = (a, b) => Number(a) !== Number(b);
+      if (want.nyan !== cur.nyan) sent.push('设置 猫娘模式 ' + (want.nyan ? '开' : '关'));
+      if (want.split !== cur.split) sent.push('设置 断句 ' + (want.split ? '开' : '关'));
+      if (want.fire !== cur.fire) sent.push('设置 火力全开 ' + (want.fire ? '开' : '关'));
+      if (want.code !== cur.code) sent.push('设置 改代码 ' + (want.code ? '开' : '关'));
+      if (want.restart !== cur.restart) sent.push('设置 自重启 ' + (want.restart ? '开' : '关'));
+      if (want.advanced !== cur.advanced) sent.push('设置 高级指令 ' + (want.advanced ? '开' : '关'));
+      if (neq(want.cap, cur.cap)) sent.push('设置 上限 ' + want.cap);
+      if (neq(want.cool, cur.cool)) sent.push('设置 冷却 ' + want.cool);
+      if (neq(want.dmin, cur.dmin) || neq(want.dmax, cur.dmax)) sent.push('设置 延迟 ' + want.dmin + ' ' + want.dmax);
+      if (neq(want.pause, cur.pause)) sent.push('设置 暂停 ' + want.pause);
+      if (neq(want.recall, cur.recall)) sent.push('设置 撤回 ' + want.recall);
+      if (want.model !== cur.model) sent.push('设置 模型 ' + want.model);
+      for (const cmd of sent) { try { consoleSay(cmd); } catch { /* ignore */ } }
+      return json(res, 200, { ok: true, count: sent.length, sent });
+    }
+    return json(res, 405, { ok: false, error: 'method' });
   }
   if (u === '/console/chat') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': `xiao_pin=${PIN}; Path=/; Max-Age=2592000; SameSite=Lax` });
