@@ -179,7 +179,6 @@ export function consolePageHtml() {
 // ── 外壳：一整个控制台（左边导航、右边 iframe，老页面全带上）───────────────
 export const CONSOLE_TABS = [
   { id: 'work',   name: '工作台',    url: '/console/work' },
-  { id: 'chat',   name: '对话',      url: '/console/chat' },
   { id: 'home',   name: '家（3D）',  url: '/home' },
   { id: 'home2d', name: '家（2D）',  url: '/home2d' },
   { id: 'star',   name: '星图 · 女儿',  url: '/starmap?who=xiao' },
