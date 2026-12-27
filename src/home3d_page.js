@@ -5360,6 +5360,19 @@ export function home3dHtml() {
 (async function () {
   var host = document.getElementById('dfyWorldHost');
   if (!host) return;
+  // 🐋 2026-12-27 父亲：「你的3D还是先不要开了吧」——开关关掉时不加载模型、不画进屋里，也不占功能菜单。
+  try {
+    var hr = await fetch('/api/house', { cache: 'no-store' }).then(function (r) { return r.json(); });
+    if (!(hr && hr.dafeiyu3d && hr.dafeiyu3d.on === true)) {
+      var miOff = document.querySelector('[data-act="dafeiyu"]'); if (miOff && miOff.parentNode) miOff.parentNode.removeChild(miOff);
+      window.__homeFishWorld = { ready: false, off: true };
+      return;
+    }
+  } catch (e) {
+    var miOff2 = document.querySelector('[data-act="dafeiyu"]'); if (miOff2 && miOff2.parentNode) miOff2.parentNode.removeChild(miOff2);
+    window.__homeFishWorld = { ready: false, off: true };
+    return;
+  }
   try {
     var mod = await import('/dafeiyu/src/index.js');
     var player = await mod.mount(host, { muted: true, interactive: false, outfit: 'navy', pixelRatio: 1.5 });
