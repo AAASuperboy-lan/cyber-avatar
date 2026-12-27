@@ -217,7 +217,9 @@ export function consoleShellHtml() {
   #where b { color:var(--acc); font-weight:600; }
   #sideToggle { background:#1d232c; color:#c3c9d4; border:1px solid var(--line); border-radius:6px; padding:3px 9px; cursor:pointer; font-size:13px; line-height:1.4; }
   #sideToggle:hover { color:#fff; border-color:#3a4656; }
-  #reload { margin-left:auto; background:#1d232c; color:#c3c9d4; border:1px solid var(--line); border-radius:6px; padding:3px 10px; cursor:pointer; font-size:12px; }
+  #hdrRight { margin-left:auto; display:flex; gap:6px; align-items:center; }
+  #reload, #themeToggle { background:#1d232c; color:#c3c9d4; border:1px solid var(--line); border-radius:6px; padding:3px 10px; cursor:pointer; font-size:12px; }
+  #reload:hover, #themeToggle:hover { color:#fff; border-color:#3a4656; }
   iframe { flex:1; width:100%; border:0; background:var(--bg); }
 </style></head>
 <body>
@@ -230,7 +232,10 @@ export function consoleShellHtml() {
     <button id="sideToggle" title="收起侧边栏" aria-label="收起侧边栏" aria-expanded="true">☰</button>
     <span id="dot"></span>
     <span id="where">状态读取中…</span>
-    <button id="reload">刷新本页</button>
+    <span id="hdrRight">
+      <button id="themeToggle" title="切换到亮色模式" aria-label="切换主题">☀ 亮色</button>
+      <button id="reload">刷新本页</button>
+    </span>
   </header>
   <iframe id="view" src="about:blank"></iframe>
 </div>
@@ -262,6 +267,31 @@ export function consoleShellHtml() {
     localStorage.setItem('console_nav_closed', closed ? '1' : '0');
     applyNavState(closed);
   };
+  const themeToggle = document.getElementById('themeToggle');
+  let theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  function applyTheme(t) {
+    theme = t === 'light' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    if (themeToggle) {
+      themeToggle.textContent = theme === 'light' ? '🌙 暗色' : '☀ 亮色';
+      themeToggle.title = theme === 'light' ? '切换到暗色模式' : '切换到亮色模式';
+      themeToggle.setAttribute('aria-label', themeToggle.title);
+    }
+    try {
+      const d = view.contentDocument;
+      if (d) d.documentElement.dataset.theme = theme;
+    } catch (e) { }
+  }
+  applyTheme(theme);
+  themeToggle.onclick = () => {
+    const next = theme === 'light' ? 'dark' : 'light';
+    localStorage.setItem('xiao_theme', next);
+    applyTheme(next);
+  };
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'xiao_theme') applyTheme(e.newValue === 'light' ? 'light' : 'dark');
+  });
   async function tick() {
     try {
       const r = await fetch('/api/status', { cache: 'no-store' });
