@@ -302,6 +302,7 @@ export function home3dHtml() {
   <div class="mi" data-act="live2d">🧍 Live2D 皮套（女儿）</div>
   <div class="mi" data-act="dafeiyu">🐋 大肥鱼 3D（母亲）</div>
 </div>
+<div id="dfyWorldHost" aria-hidden="true" style="position:fixed;left:-12000px;top:0;width:480px;height:620px;pointer-events:none"></div>
 <div id="stageOverlay" role="dialog" aria-label="模型舞台">
   <div id="stageCard">
     <div id="stageHead"><b id="stageTitle">Live2D 皮套</b><span class="grow"></span><button id="stageClose">关闭</button></div>
@@ -3712,6 +3713,21 @@ export function home3dHtml() {
     return { who: who, x: base.x, y: base.y - rad - 10, place: pp[2] };
   }
 
+  // 🐋 2026-12-27：把隐藏 WebGL 舞台里的大肥鱼按房间深度画进主画布
+  function drawFishWorldSprite(fishW, fw) {
+    try {
+      var b = fishW.base, cv = fw.canvas;
+      var h = fishW.hpx, w = h * cv.width / cv.height;
+      var x = b.x - w / 2, y = b.y - h;
+      ctx.save();
+      ctx.globalAlpha = 0.22; ctx.fillStyle = '#000';
+      ctx.beginPath(); ctx.ellipse(b.x, b.y, w * 0.24, Math.max(2, w * 0.055), 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.drawImage(cv, x, y, w, h);
+      ctx.restore();
+    } catch (e) { /* 不因为一条鱼把家画崩 */ }
+  }
+
   // ---------------- 画 ----------------
   /** 按颜色乘一个亮度系数（#rrggbb） */
   var __shadeCache = {};
@@ -3890,14 +3906,33 @@ export function home3dHtml() {
 
     var drawn = [];
     var vis = mode === 'walk' ? visibleRooms() : null;
+    // 🐋 2026-12-27：3D 大鱼直接站在母亲旁边。先投影脚底，排在 drawn 的深度序列里。
+    var fishW = null, fishFW = null;
+    try {
+      var fw0 = window.__homeFishWorld;
+      if (fw0 && fw0.ready && fw0.canvas) {
+        var fp0 = personPos('ming');
+        var fRoom = fp0[2] || '';
+        if (!vis || vis[fRoom] || fRoom === '门口' || fRoom === '潮庭') {
+          var fx0 = fp0[0] + 0.36, fz0 = fp0[1] + 0.12;
+          var fb0 = project([fx0, 0, fz0]);
+          if (fb0 && fb0.d > 0.35) {
+            fishW = { base: fb0, d: fb0.d, hpx: Math.min(1500, fb0.s * 1.28) };
+            fishFW = fw0;
+          }
+        }
+      }
+    } catch (e) { fishW = null; fishFW = null; }
     drawFaces(list, drawn, vis);
     // 天花板也参与同一次深度排序（原来单独一遍画在最后，会把墙面家具整块盖掉）
     drawFaces(CEIL, drawn, vis);
     drawFaces(dyn, drawn, null);
     drawn.sort(function (a, b) { return b.d - a.d; });
 
+    var fishDone = false;
     for (var k = 0; k < drawn.length; k++) {
       var q = drawn[k];
+      if (fishW && !fishDone && q.d < fishW.d) { drawFishWorldSprite(fishW, fishFW); fishDone = true; }
       ctx.fillStyle = faceColor(q.col, q.shade, q.label);
       ctx.beginPath();
       ctx.moveTo(q.p[0].x, q.p[0].y);
@@ -3911,6 +3946,7 @@ export function home3dHtml() {
         ctx.globalAlpha = 0.14; ctx.fillStyle = '#8fd0ff'; ctx.fill(); ctx.globalAlpha = 1;
       }
     }
+    if (fishW && !fishDone) drawFishWorldSprite(fishW, fishFW);
 
     // 灯光：亮灯的房间在地上留一团暖光
     Object.keys(LAMP_POS).forEach(function (room) {
@@ -5312,6 +5348,43 @@ export function home3dHtml() {
   setInterval(refresh, 2000);   // 🎭 2026-12-11：行为一变要马上看见（内存腾出来了，2 秒吃得消）
   draw();
   step();
+})();
+</script>
+<script type="module">
+(async function () {
+  var host = document.getElementById('dfyWorldHost');
+  if (!host) return;
+  try {
+    var mod = await import('/dafeiyu/src/index.js');
+    var player = await mod.mount(host, { muted: true, interactive: false, outfit: 'navy', pixelRatio: 1.5 });
+    var W = { ready: true, canvas: player.canvas, player: player, state: null, seq: -1 };
+    window.__homeFishWorld = W;
+    function apply(st, fresh) {
+      if (!player || !st) return;
+      var ch = fresh ? ['action', 'expression', 'outfit'] : (Array.isArray(st.changed) ? st.changed : []);
+      try {
+        if (ch.indexOf('outfit') >= 0 && Object.prototype.hasOwnProperty.call(mod.outfits, st.outfit)) player.setOutfit(st.outfit);
+        if (ch.indexOf('expression') >= 0 && Object.prototype.hasOwnProperty.call(mod.expressions, st.expression)) player.setExpression(st.expression);
+        if (ch.indexOf('action') >= 0 && Object.prototype.hasOwnProperty.call(mod.actions, st.action)) player.play(st.action);
+      } catch (e) { console.warn('home fish apply', e); }
+      W.state = st;
+    }
+    async function tick() {
+      try {
+        var r = await fetch('/api/dafeiyu', { cache: 'no-store' });
+        if (!r.ok) return;
+        var st = await r.json();
+        if (st && typeof st.seq === 'number' && st.seq !== W.seq) {
+          var fresh = W.seq < 0; W.seq = st.seq; apply(st, fresh);
+        }
+      } catch (e) { /* 舞台离线时先安静 */ }
+    }
+    tick(); setInterval(tick, 800);
+    window.addEventListener('pagehide', function () { try { player.destroy(); } catch (e) {} }, { once: true });
+  } catch (e) {
+    window.__homeFishWorld = { ready: false, error: String(e && e.message ? e.message : e) };
+    console.warn('home fish world:', e);
+  }
 })();
 </script></body></html>`;
 }
