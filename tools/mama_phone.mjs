@@ -210,14 +210,15 @@ const MEMPAGE = `<!doctype html><html lang="zh-CN"><head>
   .nav a{color:#9fc0e0;text-decoration:none;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:4px 10px}
   .empty{color:var(--dim);font-size:13px}
 </style></head><body><div class="wrap">
-<h1>记忆一览</h1>
-<p class="lead">星图是给<b>检索</b>用的索引（几千颗星、几千条连线），人看着当然乱。<br>
-这一页把里面装的东西翻成人话：她记住的事、记得最牢的事、被更正过的事。</p>
-<div class="nav"><a href="/home">家</a><a href="/ming">私聊</a><a href="/starmap">星图（3D）</a><a href="/gomoku">棋局</a></div>
+<h1>女儿 · 记忆一览</h1>
+<p class="lead"><b>这里只有女儿自己的记忆</b>：她的日记、她的心事、她的私聊和家里的三人对话。<br>
+母亲的私聊、心事、梦和日记不在这页——要看全家的星图请到家里 /starmap。</p>
+<div class="nav"><a href="/home">家</a><a href="/starmap?who=xiao">女儿的星图（3D）</a><a href="/gomoku">棋局</a></div>
 <div id="app"><div class="empty">加载中…</div></div>
 </div>
 <script>
-fetch('/api/memory_view').then(r=>r.json()).then(render).catch(e=>{
+const VIEW_WHO = new URLSearchParams(location.search).get('who') || 'xiao';
+fetch('/api/memory_view?who=' + encodeURIComponent(VIEW_WHO)).then(r=>r.json()).then(render).catch(e=>{
   document.getElementById('app').innerHTML='<div class="empty">读不到记忆</div>';
 });
 function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
@@ -265,6 +266,42 @@ function html(res, body) {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
   res.end(body);
 }
+// 🧠 2026-12-27：星图里同时有女儿和母亲的节点，按 id 前缀拆开
+function memoryNodeKeep(n, who) {
+  const id = String((n && n.id) || ''), k = String((n && n.kind) || '');
+  if (who === 'xiao') {
+    if (k === 'diary') return id.startsWith('d-');                         // 女儿的日记（不是 dm-）
+    if (k === 'mind') return id.startsWith('m-xiao');
+    if (k === 'chat_session') return id.startsWith('c-xiao') || id.startsWith('c-house');
+    if (k === 'group_day') return id.startsWith('g');
+    if (k === 'dream') return id.startsWith('dr-xiao');
+    return false;                                                         // dsh 共享记忆也不算她的
+  }
+  if (who === 'ming') {
+    if (k === 'diary') return id.startsWith('dm-');
+    if (k === 'mind') return id.startsWith('m-ming');
+    if (k === 'dream') return id.startsWith('dr-ming');
+    if (k === 'chat_session') return id.startsWith('c-ming') || id.startsWith('c-house');
+    return false;
+  }
+  return true;
+}
+function filterMemoryGraph(g, who) {
+  if (who !== 'xiao' && who !== 'ming') return g;
+  const old = Array.isArray(g.nodes) ? g.nodes : [];
+  const map = new Map(), nodes = [];
+  old.forEach((n, i) => { if (memoryNodeKeep(n, who)) { map.set(i, nodes.length); nodes.push(n); } });
+  const links = [];
+  for (const l of (Array.isArray(g.links) ? g.links : [])) {
+    if (!Array.isArray(l)) continue;
+    const a = map.get(Number(l[0])), b = map.get(Number(l[1]));
+    if (a != null && b != null) links.push([a, b, l[2]]);
+  }
+  const meta = Object.assign({}, g.meta || {}, { name: who === 'xiao' ? '女儿的记忆星图' : '母亲的记忆星图', nodes: nodes.length, links: links.length, who });
+  delete meta.stats;
+  return Object.assign({}, g, { meta, nodes, links });
+}
+
 function authed(req, url) {
   // 🔐 本体控制台：它自己校验口令（config.bridge.master_pin_hash），不过这道页面闸
   if (url.pathname.startsWith('/api/master/')) return true;
@@ -573,40 +610,31 @@ const server = http.createServer(async (req, res) => {
   }
   if (u === '/api/memory_view') {
     try {
-      const g = JSON.parse(readFileSync(join(ROOT, 'data', 'starmap', 'memory.json'), 'utf8'));
+      const who = String(url.searchParams.get('who') || 'xiao') === 'ming' ? 'ming' : 'xiao';
+      const rawG = JSON.parse(readFileSync(join(ROOT, 'data', 'starmap', 'events.json'), 'utf8'));
+      const g = filterMemoryGraph(rawG, who);
       const nodes = Array.isArray(g.nodes) ? g.nodes : [];
       const clean = (t) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 160);
       const day = (n) => (n.t ? new Date(n.t).toLocaleDateString('zh-CN') : '');
-      // 记得最牢：分数高的
-      const strong = nodes.slice().sort((a, b) => (b.p || 0) - (a.p || 0)).slice(0, 18)
-        .map((n) => ({ t: day(n), x: clean(n.text) }));
-      // 最近：有时间的最新在前
-      const recent = nodes.filter((n) => n.t).sort((a, b) => b.t - a.t).slice(0, 18)
-        .map((n) => ({ t: day(n), x: clean(n.text) }));
-      // 人
-      const people = nodes.filter((n) => n.kind === 'person_index').slice(0, 12)
-        .map((n) => ({ t: '', x: clean(n.text) }));
-      // 更正过的
+      const strong = nodes.slice().sort((a, b) => (b.imp || 0) - (a.imp || 0)).slice(0, 18).map((n) => ({ t: day(n), x: clean(n.text) }));
+      const recent = nodes.filter((n) => n.t).sort((a, b) => b.t - a.t).slice(0, 18).map((n) => ({ t: day(n), x: clean(n.text) }));
       let fixed = [];
       try {
         const cf = join(ROOT, 'data', 'persona', 'memory_corrections.jsonl');
         if (existsSync(cf)) {
-          fixed = readFileSync(cf, 'utf8').split('\n').filter(Boolean).map((l) => {
-            try { return JSON.parse(l); } catch { return null; }
-          }).filter(Boolean).slice(-10).reverse().map((c) => ({
-            t: '⚠ 原记录里是错的：' + clean(c.wrong || c.bad || ''),
-            x: '现在作数：' + clean(c.right || c.good || c.correct || c.text || ''),
-          }));
+          fixed = readFileSync(cf, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean).slice(-10).reverse().map((c) => ({
+            t: '⚠ 已更正：' + clean(c.match || c.wrong || c.bad || ''),
+            x: clean(c.note || c.right || c.good || c.correct || c.text || ''),
+          })).filter((x) => x.x && x.t.length > 6);
         }
       } catch { /* 没有更正表也行 */ }
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-      return res.end(JSON.stringify({ ok: true, fixed, recent, strong, people }));
+      return res.end(JSON.stringify({ ok: true, who, count: nodes.length, fixed, recent, strong, people: [] }));
     } catch (e) {
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       return res.end(JSON.stringify({ ok: false, fixed: [], recent: [], strong: [], people: [] }));
     }
   }
-
   // 📷 QQ 二维码常驻页（永不看过期的那张）
   if (u === '/qqqr') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': `xiao_pin=${PIN}; Path=/; Max-Age=2592000; SameSite=Lax` });
@@ -760,8 +788,11 @@ const server = http.createServer(async (req, res) => {
       } catch (e) { console.warn('[starmap] 重建异常:', e.message); }
     }
     if (!fs.existsSync(f)) return json(res, 404, { ok: false, error: "还没生成，先跑 node tools/starmap_build.mjs" });
+    let bodyText = fs.readFileSync(f, "utf8");
+    const who = String(url.searchParams.get('who') || '');
+    if (who) { try { bodyText = JSON.stringify(filterMemoryGraph(JSON.parse(bodyText), who)); } catch { /* 过滤失败就退回全图 */ } }
     res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
-    return res.end(fs.readFileSync(f, "utf8"));
+    return res.end(bodyText);
   }
 
   // 🖥 女儿的控制台（网页版 2026-11-21）
