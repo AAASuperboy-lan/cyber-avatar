@@ -852,7 +852,14 @@ const server = http.createServer(async (req, res) => {
       };
     };
     if (req.method === 'GET') {
-      try { return json(res, 200, { ok: true, fields: fieldsOf(readCfg()) }); }
+      try {
+        const c = readCfg();
+        const ig = new Set(Array.isArray(c.behavior?.ignored_groups) ? c.behavior.ignored_groups.map(String) : []);
+        const groups = Object.keys(c.groups || {}).filter((k) => /^\d+$/.test(k)).map((id) => ({
+          id, name: String(c.groups[id]?.name || ''), allowed: !!c.groups[id]?.allowed, ignored: ig.has(id),
+        }));
+        return json(res, 200, { ok: true, fields: fieldsOf(c), groups });
+      }
       catch (e) { return json(res, 500, { ok: false, error: e.message }); }
     }
     if (req.method === 'POST') {
@@ -878,6 +885,20 @@ const server = http.createServer(async (req, res) => {
         if (!m || m.length > 80 || /[\r\n]/.test(m)) return json(res, 400, { ok: false, error: '模型名不对' });
         want.model = m;
       }
+      // 🔇 群消息接收：ignoredGroups = 完全不收的群号数组。存 config.behavior.ignored_groups；
+      // 写盘后先发「重载配置」让 bot 的缓存立刻吃到这份名单，再发其它设置命令。
+      let ignoredChanged = false;
+      if (Array.isArray(p.ignoredGroups)) {
+        const valid = new Set(Object.keys(c.groups || {}).filter((k) => /^\d+$/.test(k)));
+        const uniq = Array.from(new Set(p.ignoredGroups.map(String).filter((id) => valid.has(id)))).sort();
+        const curSet = new Set(Array.isArray(c.behavior?.ignored_groups) ? c.behavior.ignored_groups.map(String) : []);
+        ignoredChanged = uniq.length !== curSet.size || uniq.some((id) => !curSet.has(id));
+        if (ignoredChanged) {
+          c.behavior = c.behavior || {};
+          c.behavior.ignored_groups = uniq;
+          writeFileSync(join(ROOT, 'config.json'), JSON.stringify(c, null, 2), 'utf8');
+        }
+      }
       const sent = [];
       const neq = (a, b) => Number(a) !== Number(b);
       if (want.nyan !== cur.nyan) sent.push('设置 猫娘模式 ' + (want.nyan ? '开' : '关'));
@@ -892,8 +913,9 @@ const server = http.createServer(async (req, res) => {
       if (neq(want.pause, cur.pause)) sent.push('设置 暂停 ' + want.pause);
       if (neq(want.recall, cur.recall)) sent.push('设置 撤回 ' + want.recall);
       if (want.model !== cur.model) sent.push('设置 模型 ' + want.model);
-      for (const cmd of sent) { try { consoleSay(cmd); } catch { /* ignore */ } }
-      return json(res, 200, { ok: true, count: sent.length, sent });
+      const all = ignoredChanged ? ['重载配置', ...sent] : sent;
+      for (const cmd of all) { try { consoleSay(cmd); } catch { /* ignore */ } }
+      return json(res, 200, { ok: true, count: sent.length + (ignoredChanged ? 1 : 0), sent: all });
     }
     return json(res, 405, { ok: false, error: 'method' });
   }
