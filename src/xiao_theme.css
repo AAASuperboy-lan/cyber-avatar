@@ -1,0 +1,46 @@
+/* 2026-12-27 · 亮色模式
+ * 控制台外壳（/console）用真正的浅色变量；其余页面（含控制台各 iframe 和直接打开的页面）
+ * 在 html 根元素上做 invert + hue-rotate：深色变浅色、色相基本不变。
+ * img / video 再反相一次，二维码、照片、聊天图片保持原色。pet 皮套页不反相（只给浅色底）。
+ */
+html[data-theme="light"][data-app="console"] {
+  color-scheme: light;
+  --bg: #f2f6fa;
+  --panel: #ffffff;
+  --line: #d4dfea;
+  --txt: #1e2a37;
+  --fg: #1e2a37;
+  --dim: #5a6c80;
+  --acc: #0a6fc2;
+  --ok: #0c7a52;
+  --warn: #936000;
+  --bad: #b83b2e;
+  --me: #d5eaff;
+  --her: #e9eff5;
+}
+html[data-theme="light"][data-app="console"] body { background: var(--bg); color: var(--txt); }
+html[data-theme="light"][data-app="console"] nav { background: var(--panel); border-right-color: var(--line); }
+html[data-theme="light"][data-app="console"] header { background: var(--panel); border-bottom-color: var(--line); }
+html[data-theme="light"][data-app="console"] .tab { color: #33495e; }
+html[data-theme="light"][data-app="console"] .tab:hover { background: #eaf2f9; color: #122333; }
+html[data-theme="light"][data-app="console"] .tab.on { background: #d5eafb; color: #0a5fa6; }
+html[data-theme="light"][data-app="console"] #reload,
+html[data-theme="light"][data-app="console"] #sideToggle,
+html[data-theme="light"][data-app="console"] #themeToggle { background: #edf3f8; color: #33495e; border-color: #cfdbe6; }
+html[data-theme="light"][data-app="console"] #reload:hover,
+html[data-theme="light"][data-app="console"] #sideToggle:hover,
+html[data-theme="light"][data-app="console"] #themeToggle:hover { background: #e2ecf5; color: #102434; border-color: #b9cadb; }
+
+/* 其它所有页面：原深色主题整体反相成浅色 */
+html[data-theme="light"]:not([data-app="console"]):not([data-app="pet"]) {
+  filter: invert(1) hue-rotate(180deg);
+}
+/* 图片、视频、二维码保持原本颜色 */
+html[data-theme="light"]:not([data-app="console"]):not([data-app="pet"]) img,
+html[data-theme="light"]:not([data-app="console"]):not([data-app="pet"]) video {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* 皮套页：模型保持原色，只给一块浅色底和浅色提示 */
+html[data-theme="light"][data-app="pet"] body { background: #f2f6fa !important; }
+html[data-theme="light"][data-app="pet"] #hint { color: #4d5f72; background: rgba(255, 255, 255, .78); }
