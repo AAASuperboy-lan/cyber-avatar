@@ -205,6 +205,7 @@ export function consoleShellHtml() {
   html,body { height:100%; margin:0; }
   body { background:var(--bg); color:var(--txt); font:13.5px/1.6 "Microsoft YaHei",system-ui,sans-serif; display:flex; }
   nav { width:150px; flex:0 0 150px; background:var(--panel); border-right:1px solid var(--line); display:flex; flex-direction:column; padding:10px 8px; gap:4px; overflow:auto; }
+  body.nav-closed nav { display:none; }
   nav .brand { font-size:14px; font-weight:700; padding:6px 8px 10px; letter-spacing:.5px; }
   nav .brand small { display:block; font-size:11px; color:var(--dim); font-weight:400; letter-spacing:0; }
   .tab { display:block; padding:7px 10px; border-radius:7px; color:#c3c9d4; text-decoration:none; font-size:13px; }
@@ -215,6 +216,8 @@ export function consoleShellHtml() {
   #dot { width:8px; height:8px; border-radius:50%; background:var(--dim); }
   #dot.on { background:var(--ok); box-shadow:0 0 8px var(--ok); }
   #where b { color:var(--acc); font-weight:600; }
+  #sideToggle { background:#1d232c; color:#c3c9d4; border:1px solid var(--line); border-radius:6px; padding:3px 9px; cursor:pointer; font-size:13px; line-height:1.4; }
+  #sideToggle:hover { color:#fff; border-color:#3a4656; }
   #reload { margin-left:auto; background:#1d232c; color:#c3c9d4; border:1px solid var(--line); border-radius:6px; padding:3px 10px; cursor:pointer; font-size:12px; }
   iframe { flex:1; width:100%; border:0; background:var(--bg); }
 </style></head>
@@ -225,6 +228,7 @@ export function consoleShellHtml() {
 </nav>
 <div id="wrap">
   <header>
+    <button id="sideToggle" title="收起侧边栏" aria-label="收起侧边栏" aria-expanded="true">☰</button>
     <span id="dot"></span>
     <span id="where">状态读取中…</span>
     <button id="reload">刷新本页</button>
@@ -246,6 +250,19 @@ export function consoleShellHtml() {
   tabs.forEach((t) => t.addEventListener('click', (e) => { e.preventDefault(); open(t.dataset.id); }));
   open(location.hash.slice(1) || localStorage.getItem('console_tab') || 'work');
   document.getElementById('reload').onclick = () => location.reload();
+  const sideToggle = document.getElementById('sideToggle');
+  function applyNavState(closed) {
+    document.body.classList.toggle('nav-closed', closed);
+    sideToggle.title = closed ? '展开侧边栏' : '收起侧边栏';
+    sideToggle.setAttribute('aria-label', sideToggle.title);
+    sideToggle.setAttribute('aria-expanded', closed ? 'false' : 'true');
+  }
+  applyNavState(localStorage.getItem('console_nav_closed') === '1');
+  sideToggle.onclick = () => {
+    const closed = !document.body.classList.contains('nav-closed');
+    localStorage.setItem('console_nav_closed', closed ? '1' : '0');
+    applyNavState(closed);
+  };
   async function tick() {
     try {
       const r = await fetch('/api/status', { cache: 'no-store' });
