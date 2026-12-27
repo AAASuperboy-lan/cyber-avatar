@@ -18,6 +18,7 @@ export function settingsHtml() {
   section.card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:13px 15px; }
   section h2 { margin:0 0 10px; font-size:12px; color:var(--dim); font-weight:600; letter-spacing:.5px; }
   .switches { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:9px; }
+  #groups { grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); }
   .sw { display:flex; align-items:flex-start; gap:9px; border:1px solid var(--line); border-radius:9px; padding:9px 10px; cursor:pointer; background:#11161d; }
   .sw:hover { border-color:#34465a; }
   .sw input { margin:3px 0 0; accent-color:var(--acc); flex:0 0 auto; }
@@ -42,6 +43,11 @@ export function settingsHtml() {
   <span class="note">旧控制台「设置」页的网页版 · 应用后约 2 秒生效</span>
 </header>
 <main>
+  <section class="card">
+    <h2>群消息接收 <span style="text-transform:none;letter-spacing:0;color:var(--dim);font-weight:400">· 取消勾选 = 完全不让女儿接收这个群的消息</span></h2>
+    <div class="switches" id="groups"><span class="field">读取中…</span></div>
+    <div class="foot" style="margin-top:9px">取消勾选：不记录、不进上下文、不回应，也不会主动去那个群说话。它和「允许群」不是一个东西——「允许群」管能不能发言，这里管收不收到消息。改完点下面的「应用设置」。</div>
+  </section>
   <section class="card">
     <h2>说话方式 &amp; 权限</h2>
     <div class="switches">
@@ -82,12 +88,28 @@ export function settingsHtml() {
   const $ = (id) => document.getElementById(id);
   const NUMS = ['cap', 'cool', 'dmin', 'dmax', 'pause', 'recall'];
   const BOLS = ['nyan', 'split', 'fire', 'code', 'restart', 'advanced'];
+  let ALL_GROUPS = [];
+  function renderGroups() {
+    var box = $('groups'); box.innerHTML = '';
+    if (!ALL_GROUPS.length) { var e = document.createElement('span'); e.className = 'field'; e.textContent = '没有群'; box.appendChild(e); return; }
+    ALL_GROUPS.forEach(function (g) {
+      var lab = document.createElement('label'); lab.className = 'sw';
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !g.ignored; cb.setAttribute('data-gid', g.id);
+      var sp = document.createElement('span');
+      var b = document.createElement('b'); b.textContent = g.name || ('群 ' + g.id);
+      var sm = document.createElement('small'); sm.textContent = '群 ' + g.id + (g.allowed ? ' · 允许发言' : ' · 目前不允许发言');
+      sp.appendChild(b); sp.appendChild(sm);
+      lab.appendChild(cb); lab.appendChild(sp); box.appendChild(lab);
+    });
+  }
   function msg(s, cls) { var e = $('msg'); e.textContent = s; e.className = cls || ''; }
   function collect() {
     var v = {};
     BOLS.forEach(function (k) { v[k] = $(''+k).checked; });
     NUMS.forEach(function (k) { v[k] = Number($(''+k).value); });
     v.model = $('model').value.trim();
+    v.ignoredGroups = Array.from(document.querySelectorAll('#groups input[data-gid]'))
+      .filter(function (cb) { return !cb.checked; }).map(function (cb) { return cb.getAttribute('data-gid'); });
     return v;
   }
   async function load(showMsg) {
@@ -96,6 +118,8 @@ export function settingsHtml() {
       var j = await r.json();
       if (!j.ok) throw new Error(j.error || '读取失败');
       var f = j.fields;
+      ALL_GROUPS = j.groups || [];
+      renderGroups();
       BOLS.forEach(function (k) { $(''+k).checked = !!f[k]; });
       NUMS.forEach(function (k) { $(''+k).value = f[k] == null ? '' : f[k]; });
       $('model').value = f.model || '';
@@ -117,7 +141,7 @@ export function settingsHtml() {
       if (!j.ok) throw new Error(j.error || '发送失败');
       if (!j.count) { msg('没有改动', 'ok'); return; }
       msg('已下发 ' + j.count + ' 条，等她写回 config.json…');
-      await new Promise(function (res) { setTimeout(res, 2600); });
+      await new Promise(function (res) { setTimeout(res, 4500); });
       await load(false);
       msg('已生效 · 已重新读取 config.json', 'ok');
     } catch (e) { msg('出错：' + e.message, 'bad'); }
