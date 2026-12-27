@@ -93,10 +93,15 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 
+const WHO = new URLSearchParams(location.search).get('who') || '';
+if (WHO === 'xiao' || WHO === 'ming') {
+  document.title = (WHO === 'xiao' ? '女儿' : '母亲') + '的记忆星图';
+  const tt = document.querySelector('header .t'); if (tt) tt.textContent = (WHO === 'xiao' ? '女儿' : '母亲') + '的记忆星图';
+}
 async function load(name) {
   liveMap = name;
   statEl.textContent = '载入中…';
-  const r = await fetch('/api/starmap/' + name, { cache: 'no-store' });
+  const r = await fetch('/api/starmap/' + name + (WHO ? '?who=' + encodeURIComponent(WHO) : ''), { cache: 'no-store' });
   const j = await r.json();
   G = j;
   pinned = null; hover = null; zoom = 1; FOCUS = null;   // 换图时清掉聚焦
@@ -585,7 +590,7 @@ if (qEl) qEl.oninput = function () { QUERY = String(qEl.value || '').trim(); ren
 let liveMap = "events";
 setInterval(async () => {
   try {
-    const r = await fetch('/api/starmap/' + liveMap, { cache: 'no-store' });
+    const r = await fetch('/api/starmap/' + liveMap + (WHO ? '?who=' + encodeURIComponent(WHO) : ''), { cache: 'no-store' });
     const j = await r.json();
     if (!j || !j.meta) return;
     if (!G || !G.meta || j.meta.built !== G.meta.built) {
