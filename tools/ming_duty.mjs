@@ -27,6 +27,7 @@ import { callChat, sys, user } from '../src/ai.js';
 import { acquireLockFile } from '../src/single_instance.js';
 import { openPromises } from '../src/promises.js';
 import { musicLine } from '../src/music.js';
+import { parseFishTags, setDafeiyu } from '../src/dafeiyu.js';
 import { dreamLine } from '../src/dreams.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -86,6 +87,17 @@ function log(msg) {
   const line = '[' + new Date().toLocaleString('zh-CN', { hour12: false }) + '] ' + msg + '\n';
   try { appendFileSync(LOG, line, 'utf8'); } catch { /* ignore */ }
   if (VERBOSE) process.stdout.write(line);
+}
+// 🐋 2026-12-27：值守母亲的隐式动作标签（如 <fish>wave happy</fish>），不留给父亲看到
+function applyFishTags(text, who) {
+  try {
+    const r = parseFishTags(text);
+    if (r.patch && !DRY) {
+      try { setDafeiyu({ ...r.patch, who }); log('🐋 大肥鱼：' + JSON.stringify(r.patch)); }
+      catch (e) { log('大肥鱼没动成：' + (e.message || e)); }
+    }
+    return r.text || text;
+  } catch { return text; }
 }
 
 function personaFiles() {
@@ -183,6 +195,7 @@ try { __ctx = ctxBlock('ch:ming'); } catch { /* ignore */ }
       + '位置只能写这几处：主卧/小卧/书房/客厅/走廊/浴室/厨房/阳台/门口/潮庭（潮庭就是院子，出门那片花园）。别凭印象说"我在卧室"，照上面这几行。'
       + '\n星图（data/starmap）是**女儿的记忆**，不是你的。你自己的回忆来自你们俩的私聊记录和你的日记（data/persona/ming_diary.md），别把她的经历说成你经历过的。';
     __me += '\n\n' + houseBlockSync({ mingPlace: m.place, xiaoPlace: x.place });
+    __me += '\n\n【大肥鱼 3D】你有一只显示在「家 → 功能 → 大肥鱼 3D」的替身。想让它做动作/表情时，在回话最后单独起一行写 <fish>wave happy</fish>（动作 idle/wave/nod/jump/spin/tilt；表情 normal/happy/wink/surprise/squeeze/sleepy/cry；服装 navy/winter）。这行程序会吃掉，不会给父亲看到；不想动就不用写。';
     // 🧬 2026-12-12：父亲的躯体（男性 180 / 女性 145）—— 她得知道，不然"你低头/抬头"会说反
     try { const dl = dadBodyLine(st); if (dl) __me += '\n\n' + dl; } catch { /* ignore */ }
     // 🤝 她自己答应过、还没做的事（最多 3 条）
@@ -350,6 +363,8 @@ async function answerXiao() {
   } catch (e) { out = '我这边卡了一下，你说的话我看到了，等会儿回你。'; }
   out = String(out || "").trim();
   if (!out) return;
+  out = applyFishTags(out, '值守母亲');
+  if (!out) out = '嗯。';
   // 🎭 话里的括号动作落地（她看着我说话时能对上）
   try {
     const acts = await syncActions(out, 'ming');
@@ -455,6 +470,8 @@ async function tick() {
     }
   }
   if (!text) { log('生成空'); if (!DRY) mingAppend({ from: 'ming', text: '嗯。' }); return; }
+  text = applyFishTags(text, '值守母亲');
+  if (!text) text = '嗯。';
 
   // 再确认一次还是他最后说话（防我这个会话刚好回了）
   const again = mingPending();
