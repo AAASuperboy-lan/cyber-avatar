@@ -193,7 +193,7 @@ export const CONSOLE_TABS = [
 ];
 
 export function consoleShellHtml() {
-  const tabs = CONSOLE_TABS.map((t) => `<a class="tab" data-id="${t.id}" href="#${t.id}">${t.name}</a>`).join('');
+  const tabs = CONSOLE_TABS.map((t) => `<a class="tab" data-id="${t.id}" data-url="${t.url}" href="#${t.id}">${t.name}</a>`).join('');
   return `<!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
@@ -238,8 +238,8 @@ export function consoleShellHtml() {
   function open(id) {
     const t = tabs.find((x) => x.dataset.id === id) || tabs[0];
     tabs.forEach((x) => x.classList.toggle('on', x === t));
-    let u = t.getAttribute('href').slice(1);
-    if (u === 'root') u = '';
+    let u = t.dataset.url || t.getAttribute('href').slice(1);
+    if (u === 'root') u = '/';
     view.src = u + (u.includes('?') ? '&' : '?') + 'pin=' + encodeURIComponent(pin);
     localStorage.setItem('console_tab', t.dataset.id);
   }
