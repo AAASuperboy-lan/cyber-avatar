@@ -1,4 +1,4 @@
-﻿// 💬 我和女儿的聊天页（2026-11-04 爸爸：频道内加一个"我们俩的聊天页"，像私聊；还要手机能看）
+// 💬 我和女儿的聊天页（2026-11-04 爸爸：频道内加一个"我们俩的聊天页"，像私聊；还要手机能看）
 //
 // 一份 HTML 两个地方用：
 //   · 桌面面板  http://127.0.0.1:8099/chat   （纯聊天，状态栏那些都不带）
@@ -293,7 +293,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register(API+'/sw.js
     </div>
     <textarea id="pText" spellcheck="false" style="flex:1;width:100%;box-sizing:border-box;background:#0e141b;color:#cfe0f0;border:1px solid #1e2730;border-radius:8px;padding:12px;font:13px/1.6 Consolas,'Microsoft YaHei',monospace;resize:none"></textarea>
     <details id="pMergedBox" style="background:#0b1117;border:1px solid #1e2730;border-radius:8px;padding:8px 10px">
-      <summary style="cursor:pointer;color:#9fb0c4;font:12px/1.6 'Microsoft YaHei',sans-serif">实际生效的整份</summary>
+      <summary style="cursor:pointer;color:#9fb0c4;font:12px/1.6 'Microsoft YaHei',sans-serif">最近一次实际发给模型的整份（含动态上下文）</summary>
       <div id="pMerged" style="white-space:pre-wrap;max-height:34vh;overflow:auto;color:#8fa0b2;font:12px/1.6 Consolas,'Microsoft YaHei',monospace;margin-top:6px"></div>
     </details>
     <div id="pTip" style="color:#7d8b9c;font:12px/1.5 'Microsoft YaHei',sans-serif;min-height:18px"></div>
@@ -331,11 +331,11 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register(API+'/sw.js
       const j = await r.json();
       ta.value = j.text || '';
       const mg = document.getElementById('pMerged');
-      if (mg) mg.textContent = j.composed || j.text || '';
+      if (mg) mg.textContent = j.actual || ('（还没有实际发送记录；下面先显示静态拼合）\n\n' + (j.composed || j.text || ''));
       const L = j.lengths || {};
       tip.textContent = '你写的 ' + ta.value.length + ' 字'
         + (L.whale ? '｜人设补充 ' + L.whale + ' 字' : '')
-        + (L.total ? '｜整份 ' + L.total + ' 字' : '');
+        + (j.actual ? '｜上次实际发送 ' + j.actual.length + ' 字' + (j.actualAt ? '（' + new Date(j.actualAt).toLocaleString('zh-CN', { hour12: false }) + '）' : '') : '');
     } catch (e) { tip.textContent = '读不到：' + e.message; }
   };
   document.getElementById('pClose').onclick = () => { panel.style.display = 'none'; };

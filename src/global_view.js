@@ -28,7 +28,7 @@ export const GLOBAL_LIMITS = {
   // 这一段总长上限（提示词要省着用）。3200 → 2500：这一段以前会把后面那两句
   // "认得人 ≠ 把别群的事说出来 / 查人用 qq_whois"给挤掉（截断是砍尾巴的），
   // 现在尾巴**先预留**，只压中间的名单（见 renderGlobalBlock）。
-  blockChars: 2500,
+  blockChars: 1000,   // 2026-12-27 瘦身：全局视野 2500 → 1000（认人够用；按名字查人仍走 qq_whois）
 };
 
 function personaRoot() {

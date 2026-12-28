@@ -1555,7 +1555,7 @@ export function home3dHtml() {
 
   // 🗄 柜子里的东西（2026-12-20）：真的能拿能放
   var STORAGE = null, CAB_OPEN = '';
-  var CAB_KEYS = ['n1', 'n2', 'n3', 'c1', 'c2', 'c3', 'kc1'];
+  var CAB_KEYS = ['n1', 'n2', 'n3', 'c1', 'c2', 'c3', 'kc1', 'f1'];
   function loadStorage() {
     return fetch('/api/storage').then(function (r) { return r.json(); }).then(function (j) {
       if (j && j.ok) STORAGE = j.storage || {};
@@ -2184,7 +2184,7 @@ export function home3dHtml() {
     } else {
       USE[it.key] = USE[it.key] ? 0 : 1;
       // 🗄 2026-12-20：打开柜子就弹面板，能看能拿能放
-      if (it.kind === 'cab' && CAB_KEYS.indexOf(it.key) >= 0) {
+      if ((it.kind === 'cab' || it.kind === 'fridge') && CAB_KEYS.indexOf(it.key) >= 0) {
         if (USE[it.key]) openCabinet(it.key, it.label); else closeCabinet();
       }
     }

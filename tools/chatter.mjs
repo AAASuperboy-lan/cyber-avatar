@@ -4,6 +4,8 @@ import { readFileSync, writeFileSync, appendFileSync, existsSync } from 'node:fs
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { callChat, sys, user } from '../src/ai.js';
+import { buildSystemPrompt } from '../src/prompt.js';   // 2026-12-28：家里这条线的女儿也吃同一份完整提示词
+import { stockLine, carryLine } from '../src/storage.js';   // 🍪 手里拿着的、冰箱里有的（母亲的家线也能拿来递）
 import { readStatus, dadBodyLine } from '../src/status.js';
 import { openPromises, settleRecent } from '../src/promises.js';
 import { readAway, awayLine, takeSelfTalk } from '../src/away.js';
@@ -145,6 +147,13 @@ function contextFor(who) {
   try { const ml = String(musicLine(who) || ''); if (ml) parts.push(ml); } catch (e) { }
   // 💗 2026-12-21：九维心境（自己的那份）
   try { const hl = heartLine(who); if (hl) parts.push(hl); } catch (e) { }
+  try { const hc = carryLine(who); if (hc) parts.push('【我手里】' + hc); } catch (e) { }
+  if (who === 'ming') {
+    try {
+      parts.push('【冰箱和厨房橱柜里现有的东西】' + stockLine()
+        + '\n想自己吃/喝，或拿给别人：把真动作写进括号里，例如「（去厨房，打开橱柜拿了块饼干，回主卧递给父亲吃）」或「（拿了瓶牛奶回客厅递给女儿喝）」。');
+    } catch (e) { }
+  }
   return { parts, st, me };
 }
 
@@ -228,6 +237,12 @@ async function xiaoReply(which, last, mingLine) {
     if (rb) parts.push('【我想起来的】\n' + rb);
   } catch { /* 同上 */ }
 
+  // 2026-12-28 父亲：「QQ 和家只是不同输入端吧，背后能不能是同一个人」
+  // 家里群聊/家里的私聊不再用硬写的 300 字 XIAO_SYS，改用跟 QQ 同源的完整提示词（home 场景）；
+  // 只把场景从 QQ 群换成家里，其余身份/底线/语气/记忆/群友规则是同一份。采样也对齐 QQ 正式回话的 0.8/120。
+  // query 也跟 QQ 一样带上：两边都从同一个记忆事件层按这句召回，不再只有 QQ 那边会「想起来」。
+  const homeSys = buildSystemPrompt('home', { imageSeenNow: false, query: String(last.text || '') })
+    + (away ? '\n\n【此刻】爸爸出门了，不在家；屋里只有你和妈妈母亲，你是在跟妈妈说话，不是跟爸爸。' : '');
   const head = mingLine ? ('我妈刚说：' + mingLine + '\n') : '';
   // 🧪 临时：CHATTER_DUMP=1 时把喂给女儿的整份提示词落盘（定位"父亲=爸爸"混淆用）
   try {
@@ -235,13 +250,13 @@ async function xiaoReply(which, last, mingLine) {
       const fsm = await import('node:fs');
       fsm.appendFileSync(join(ROOT, 'data', 'tmp', 'chatter_dump.txt'),
         '\n===== ' + new Date().toLocaleString('zh-CN', { hour12: false }) + ' =====\n[SYS]\n'
-        + xiaoSys(away) + '\n[USER]\n' + parts.join('\n\n') + '\n\n' + head + whoSaid(last) + '：' + String(last.text || '') + '\n', 'utf8');
+        + homeSys + '\n[USER]\n' + parts.join('\n\n') + '\n\n' + head + whoSaid(last) + '：' + String(last.text || '') + '\n', 'utf8');
     }
   } catch { /* dump 失败不影响回话 */ }
   const out = await callChat([
-    sys(xiaoSys(away) + (mingLine ? '我妈刚接了一句，你跟着说一句，像饭桌上插嘴。不重复她的话。' : '')),
+    sys(homeSys + (mingLine ? '\n\n我妈刚接了一句，你跟着说一句，像饭桌上插嘴。不重复她的话。' : '')),
     user((parts.join('\n\n') + '\n\n' + head + (whoSaid(last) === '父亲' ? '爸爸' : whoSaid(last)) + '：' + String(last.text || '')).replace(/父亲/g, '爸爸')),
-  ], { temperature: 0.95, maxTokens: 240, label: '女儿·' + which });
+  ], { temperature: 0.8, maxTokens: 120, label: '女儿·' + which });
   return String(out || '').trim();
 }
 

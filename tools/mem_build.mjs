@@ -170,6 +170,25 @@ const CHATS = [
   ['data/bridge/mama.jsonl', '母亲·旧私聊', 'ming'],   // 🩹 2026-12-15：mama.jsonl 一直是母亲的线，以前标成女儿了
   ['data/bridge/group_talk.jsonl', '家里三人', 'house'],
 ];
+// 2026-12-28 父亲：「所有输入端的人是同一个人，记忆库，上下文」
+// 以前事件层只收家里的聊天；QQ 群、QQ 私聊的原文从没进过同一个记忆库，在别处就“想不起来”。
+// 现在全部进同一条事件层（原文仍留在 data/logs，只给指针），哪个入口都能 recall 到同一段经历。
+try {
+  const logDir = join(ROOT, 'data', 'logs');
+  let groupNames = {};
+  try { groupNames = (JSON.parse(readFileSync(join(ROOT, 'config.json'), 'utf8')).groups) || {}; } catch { /* 用群号 */ }
+  if (existsSync(logDir)) {
+    for (const f of readdirSync(logDir)) {
+      if (/^\d+\.jsonl$/.test(f)) {
+        const gid = f.replace(/\.jsonl$/, '');
+        const nm = (groupNames[gid] && groupNames[gid].name) || gid;
+        CHATS.push(['data/logs/' + f, 'QQ群 ' + nm, 'xiao']);
+      } else if (/^dm_\d+\.jsonl$/.test(f)) {
+        CHATS.push(['data/logs/' + f, 'QQ私聊', 'xiao']);
+      }
+    }
+  }
+} catch { /* 某个日志读不到就跳过 */ }
 let sessN = 0;
 for (const [rel, where, who] of CHATS) {
   const p = join(ROOT, rel);

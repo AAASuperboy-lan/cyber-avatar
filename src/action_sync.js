@@ -6,8 +6,10 @@
 //
 // 只认"做得到"的动作；认不出就不动，绝不瞎编。
 import { readFileSync } from 'node:fs';
+import { readStorage, readHands } from './storage.js';
 
 const BASE = 'http://127.0.0.1:8098';
+const WHO_NAME = { xiao: '女儿', ming: '母亲', dad: '父亲' };
 // 谁睡哪间：她说「躺到床上」却没提房间时用这个，不能按「当前在哪」算（浴室里没有床）
 const BEDROOM = { ming: '主卧', xiao: '小卧', dad: '主卧' };
 
@@ -20,6 +22,7 @@ const ROOM_WORDS = {
 const OBJECT_ROOMS = [
   { re: /灶台|锅|火苗|抽油烟|炒|煮|烧水壶/, room: '厨房', word: '在灶台边' },
   { re: /冰箱/, room: '厨房', word: '开冰箱' },
+  { re: /橱柜|碗柜/, room: '厨房', word: '在橱柜旁' },
   { re: /水槽|洗碗|洗菜/, room: '厨房', word: '在水槽边' },
   { re: /餐桌|吃饭/, room: '厨房', word: '在餐桌旁' },
   { re: /浴缸|泡在水里|水面/, room: '浴室', word: '在浴缸里' },
@@ -46,8 +49,8 @@ const ACTS = [
   { re: /(关.{0,2}灯|灯.{0,2}关|拧灭|按灭|关掉.{0,2}灯)/, kind: 'lamp', on: false },
   { re: /(开.{0,2}灯|灯.{0,2}开|拧亮|按亮|点亮|亮起来)/, kind: 'lamp', on: true },
   { re: /(放水|开水|拧开)/, kind: 'use', what: '放水' },
-  { re: /喝.{0,2}(水|一口|下去)|灌.{0,2}水/, kind: 'body', action: 'drink' },
-  { re: /吃.{0,2}(饭|东西|一口)|啃.{0,2}(面包|饭)/, kind: 'body', action: 'eat' },
+  { re: /喝.{0,6}(水|牛奶|酸奶|果汁|饮料|茶|咖啡|豆浆|矿泉水|饮料瓶)|(水|牛奶|酸奶|果汁|饮料|茶|咖啡|豆浆|矿泉水|饮料瓶).{0,6}喝|灌.{0,2}(水|饮料)/, kind: 'body', action: 'drink' },
+  { re: /吃.{0,6}(饭|东西|一口|面包|苹果|鸡蛋|青菜|剩菜|酸奶|饼干|零食|挂面|面|水果|蛋糕)|(饭|面包|苹果|鸡蛋|青菜|剩菜|酸奶|饼干|零食|挂面|面|水果|蛋糕).{0,6}吃|啃.{0,4}(面包|苹果|饭|东西)/, kind: 'body', action: 'eat' },
   { re: /(锁门|把门锁)/, kind: 'lock', locked: true },
   { re: /(开门|把门开|拉开门)/, kind: 'lock', locked: false },
   { re: /(做饭|下厨|炒)/, kind: 'place+use', room: '厨房', what: '做饭' },
@@ -67,6 +70,31 @@ export function brackets(text) {
   return out;
 }
 
+function itemsInText(seg) {
+  try {
+    const st = readStorage();
+    const hands = readHands();
+    const names = [];
+    for (const k of ['f1', 'kc1', 'c3']) for (const n of (st[k] || [])) if (n) names.push(n);
+    for (const arr of Object.values(hands)) for (const x of (arr || [])) if (x && x.item) names.push(x.item);
+    return [...new Set(names)].filter((n) => String(seg).includes(n))
+      .sort((a, b) => String(seg).indexOf(a) - String(seg).indexOf(b));
+  } catch { /* 读不到库存就让 API 自己挑 */ }
+  return [];
+}
+function itemInText(seg) { return itemsInText(seg)[0] || ''; }
+
+// 从「给/递给/喂/拿给…」后面认出收东西的人（不是说话的人）。认不出来就不当成喂别人。
+function recipientIn(seg) {
+  const m = String(seg || '').match(/(?:递给|拿给|送给|端给|喂给|喂|给)\s*(?:了)?\s*(母亲|妈妈|妈|女儿|女儿|丫头|父亲|爸爸|dad|ming|xiao)/i);
+  if (!m) return '';
+  const x = String(m[1]).toLowerCase();
+  if (x === '母亲' || x === '妈妈' || x === '妈' || x === 'ming') return 'ming';
+  if (x === '女儿' || x === '女儿' || x === '丫头' || x === 'xiao') return 'xiao';
+  if (x === '父亲' || x === '爸爸' || x === 'dad') return 'dad';
+  return '';
+}
+
 async function post(path, body) {
   try {
     const r = await fetch(BASE + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(6000) });
@@ -75,8 +103,15 @@ async function post(path, body) {
 }
 
 function roomIn(s) {
-  for (const [k, v] of Object.entries(ROOM_WORDS)) if (v && s.includes(k)) return v;
-  return '';
+  // 一句里可能先写到 kitchen 再写回哪间屋：取最后出现的那个屋（如「走到厨房…走回主卧」→ 主卧）。
+  let found = '', at = -1;
+  const text = String(s || '');
+  for (const [k, v] of Object.entries(ROOM_WORDS)) {
+    if (!v) continue;
+    const i = text.lastIndexOf(k);
+    if (i > at) { at = i; found = v; }
+  }
+  return found;
 }
 
 /**
@@ -148,6 +183,74 @@ export async function syncActions(text, who = 'xiao') {
       }
     } catch { /* 认不出来就算了 */ }
 
+    // 🍪 2026-12-28 父亲：去厨房找出饼干（或喝的），带回来给母亲吃；父亲/母亲/女儿三个人走同一套。
+    // 先「拿」：冰箱/橱柜 → 谁的手里；再「给」：手里 → 对方的嘴里（真的改对方身体）。
+    const segItems = itemsInText(seg);
+    const giveTo = recipientIn(seg);
+    const giveOther = !!giveTo && giveTo !== who;
+    const hasTakeVerb = /(拿|取|带走|带上|揣|翻出|找出|找到|掏出|拎|抓|端起|端了|提)/.test(seg);
+    if (segItems.length || giveOther) {
+      if (/(厨房|冰箱|橱柜|碗柜)/.test(seg)) {
+        // 句中提到厨房/冰箱/橱柜：拿东西这一步人先在厨房（「走到厨房…走回主卧」里不能先落到最后那个屋）
+        if (place !== '厨房') {
+          await post('/api/status/set', { who, place: '厨房', word: '过来拿东西', placeWhy: '自己说的', auto: true });
+          place = '厨房'; done.push('到厨房');
+        }
+        placeSet = true;
+      } else if (r && !placeSet) {
+        // 比如「回客厅递给母亲」：先把人落到句子里说的屋
+        await post('/api/status/set', { who, place: r, word: '过来拿东西', placeWhy: '自己说的', auto: true });
+        place = r; placeSet = true; done.push('到' + r);
+      }
+    }
+    if (segItems.length && (hasTakeVerb || giveOther)) {
+      const hands = readHands();
+      const taken = [];
+      for (const it of segItems) {
+        if ((hands[who] || []).some((x) => x.item === it)) continue; // 已经拿在手里的，不重复扣库存
+        const res = await post('/api/carry/take', { who, item: it });
+        if (res && res.ok) {
+          taken.push(it);
+          done.push('拿了' + it + '（' + (res.from === 'f1' ? '冰箱' : res.from === 'kc1' ? '厨房橱柜' : '边柜') + '）');
+        }
+      }
+      if (taken.length) {
+        await post('/api/status/set', { who, place: place || '厨房', word: '拿着' + taken.join('、'), placeWhy: '自己说的', auto: true });
+        placeSet = true;
+      }
+    }
+    if (!giveOther && segItems.length && hasTakeVerb && r && r !== '厨房' && /(厨房|冰箱|橱柜|碗柜)/.test(seg)) {
+      // 「拿了块饼干回小卧」：拿完回到句子里最后说的那间屋
+      await post('/api/status/set', { who, place: r, word: '拿好东西回来', placeWhy: '自己说的', auto: true });
+      place = r; placeSet = true; done.push('到' + r);
+    }
+    if (giveOther) {
+      // 带回来：送到收东西的人现在所在的屋（不靠她猜，也不靠台词里写没写对屋名）
+      let targetPlace = '';
+      try {
+        const rr = await fetch(BASE + '/api/status', { signal: AbortSignal.timeout(4000) });
+        const sj = await rr.json();
+        targetPlace = (sj[giveTo] && sj[giveTo].place) || '';
+      } catch { /* 读不到就不硬搬 */ }
+      if (targetPlace && targetPlace !== place) {
+        await post('/api/status/set', { who, place: targetPlace, word: '拿着东西过来', placeWhy: '自己说的', auto: true });
+        place = targetPlace; placeSet = true; done.push('到' + targetPlace);
+      }
+      const giveList = segItems.length ? segItems : [''];
+      let gaveAny = false;
+      for (const it of giveList) {
+        const res = await post('/api/carry/give', { from: who, to: giveTo, item: it });
+        if (res && res.ok) {
+          gaveAny = true;
+          done.push('给' + (WHO_NAME[giveTo] || giveTo) + (res.kind === 'drink' ? '喝' : '吃') + res.item);
+        }
+      }
+      if (gaveAny && (place || targetPlace)) {
+        await post('/api/status/set', { who, place: place || targetPlace, word: '刚递给' + (WHO_NAME[giveTo] || giveTo) + '东西', placeWhy: '自己说的', auto: true });
+      }
+      continue; // 递给别人吃的/喝的：这一句里说话的人自己不跟着吃
+    }
+
     for (const a of ACTS) {
       if (!a.re.test(seg)) continue;
       if (a.kind === 'lamp') {
@@ -156,8 +259,8 @@ export async function syncActions(text, who = 'xiao') {
         await post('/api/house', { room, lamp: a.on ? 'on' : 'off', who });
         done.push((a.on ? '开灯' : '关灯') + '（' + room + '）');
       } else if (a.kind === 'body') {
-        await post('/api/body', { who, action: a.action });
-        done.push(a.action === 'drink' ? '喝水' : '吃东西');
+        const res = await post('/api/body', { who, action: a.action, item: itemInText(seg) });
+        if (res && res.ok) done.push((a.action === 'drink' ? '喝' : '吃') + (res.consumed && res.consumed.item ? res.consumed.item : (a.action === 'drink' ? '水' : '东西')));
       } else if (a.kind === 'use') {
         const room = r || place || '';
         if (!room) break;

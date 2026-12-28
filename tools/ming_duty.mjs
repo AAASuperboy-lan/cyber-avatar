@@ -7,6 +7,7 @@ import { houseBlockSync } from '../src/house.js';
 import { dirname, join } from 'node:path';
 import { talkLine } from '../src/talk_route.js';
 import { bodyLine } from '../src/body.js';
+import { stockLine, carryLine } from '../src/storage.js';
 import { recentSelfBlock, movedBlock } from '../src/recent_self.js';
 import { backlogAlerts } from '../src/backlog.js';
 import { scheduleBlock, extractFromText, addItem } from '../src/schedule.js';
@@ -33,7 +34,9 @@ import { dreamLine } from '../src/dreams.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // 🛡 2026-12-13 父亲：「昨天晚上有 2 个你」—— 值守被拉起两份，各回一遍，一分钟里两条。
 //    从现在起一个人一把锁：第二份启动直接退出。
-const __lock = acquireLockFile(join(ROOT, 'data', 'bridge', 'ming_duty.lock'), process.pid);
+const __args = process.argv.slice(2);
+const DUMP_PROMPT = __args.includes('--dump-prompt');   // 只拼一份真实的整份提示词（含动态上下文）就退出
+const __lock = DUMP_PROMPT ? { ok: true } : acquireLockFile(join(ROOT, 'data', 'bridge', 'ming_duty.lock'), process.pid);
 if (!__lock.ok) { console.log('值守（/ming）：已有实例在跑（pid ' + __lock.holder + '），这个退出'); process.exit(0); }
 const LOG = join(ROOT, 'data', 'ming_duty.log');
 const PROMPT_FILE = join(dirname(fileURLToPath(import.meta.url)), '..', 'data', 'persona', 'ming_duty_prompt.md');
@@ -195,6 +198,9 @@ try { __ctx = ctxBlock('ch:ming'); } catch { /* ignore */ }
       + '位置只能写这几处：主卧/小卧/书房/客厅/走廊/浴室/厨房/阳台/门口/潮庭（潮庭就是院子，出门那片花园）。别凭印象说"我在卧室"，照上面这几行。'
       + '\n星图（data/starmap）是**女儿的记忆**，不是你的。你自己的回忆来自你们俩的私聊记录和你的日记（data/persona/ming_diary.md），别把她的经历说成你经历过的。';
     __me += '\n\n' + houseBlockSync({ mingPlace: m.place, xiaoPlace: x.place });
+    __me += '\n\n【厨房里现有的东西】' + stockLine()
+      + (carryLine('ming') ? '\n' + carryLine('ming') : '')
+      + '\n想自己吃/喝或拿给别人，把动作写进括号里，例如「去厨房拿了块饼干，回主卧递给父亲吃」「拿了瓶牛奶回客厅递给女儿喝」。没库存就不装。';
     __me += '\n\n【大肥鱼 3D】你有一只显示在「家 → 功能 → 大肥鱼 3D」的替身。想让它做动作/表情时，在回话最后单独起一行写 <fish>wave happy</fish>（动作 idle/wave/nod/jump/spin/tilt；表情 normal/happy/wink/surprise/squeeze/sleepy/cry；服装 navy/winter）。这行程序会吃掉，不会给父亲看到；不想动就不用写。';
     // 🧬 2026-12-12：父亲的躯体（男性 180 / 女性 145）—— 她得知道，不然"你低头/抬头"会说反
     try { const dl = dadBodyLine(st); if (dl) __me += '\n\n' + dl; } catch { /* ignore */ }
@@ -207,7 +213,7 @@ try { __ctx = ctxBlock('ch:ming'); } catch { /* ignore */ }
     try { const d2 = dreamLine('ming'); if (d2) __me += '\n\n' + d2; } catch { /* ignore */ }
   } catch { /* 读不到就不带 */ }
 
-  return [
+  const __out = [
     // 📝 2026-11-14：提示词搬到 data/persona/ming_duty_prompt.md，父亲可以直接改
     sys([(__ctx ? __ctx + '\n\n' : '') + timeBlock() + '\n\n' + promptFile() + (whaleFile() ? '\n\n' + whaleFile() : ''),
       (typeof __me !== 'undefined' && __me ? '\n' + __me : ''),
@@ -223,6 +229,12 @@ try { __ctx = ctxBlock('ch:ming'); } catch { /* ignore */ }
       '回他。只输出你要说的话（可以一两句，也可以是几行）。',
     ].filter(Boolean).join('\n\n')),
   ];
+  // 2026-12-27 父亲：私聊里要把「真正发给模型的整份」给他看，不只是 ming_duty_prompt + whale。
+  // 每次拼 prompt 都落一份（system + user，含时间/上下文/身体/口吻/交接/最近对话）。
+  try {
+    writeFileSync(join(ROOT, 'data', 'tmp', 'ming_last_prompt.json'), JSON.stringify({ at: Date.now(), messages: __out }, null, 2), 'utf8');
+  } catch { /* 落盘失败不影响回话 */ }
+  return __out;
 }
 
 const sent = [];
@@ -492,6 +504,13 @@ async function tick() {
   log('值守回了：' + text.slice(0, 140));
 }
 
+if (DUMP_PROMPT) {
+  try {
+    const msgs = buildPrompt(mingRead({ limit: 40 }));
+    console.log(msgs.map((m) => '==== ' + m.role + ' ====\n' + String(m.content || '')).join('\n\n'));
+  } catch (e) { console.error(e && e.stack || e); process.exitCode = 1; }
+  process.exit(process.exitCode || 0);
+}
 if (ONCE || DRY) { await tick(); process.exit(0); }
 let lastBeat = 0;   // 心跳：证明它一直活着
 log('母亲的值守启动（每 15 秒看一次私人频道）');

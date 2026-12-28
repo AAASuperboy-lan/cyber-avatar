@@ -332,6 +332,7 @@ function authed(req, url) {
     if (fromLocal && /^\/api\/music(\/|$)/.test(url.pathname)) return true;
     if (fromLocal && /^\/api\/dafeiyu(\/|$)/.test(url.pathname)) return true;
     if (fromLocal && /^\/api\/storage(\/|$)/.test(url.pathname)) return true;
+    if (fromLocal && /^\/api\/carry(\/|$)/.test(url.pathname)) return true;
     if (fromLocal && /^\/api\/emotion(\/|$)/.test(url.pathname)) return true;
     if (/^\/music\/song\//.test(url.pathname)) return true;
   } catch { /* ignore */ }
@@ -566,13 +567,24 @@ const server = http.createServer(async (req, res) => {
     let whale = '';
     try { whale = readFileSync(join(ROOT, 'data', 'persona', 'ming_whale.md'), 'utf8'); } catch { whale = ''; }
     const composed = text.trimEnd() + (whale ? '\n\n' + whale.trimEnd() : '');
+    // 2026-12-27：私聊里的「实际生效的整份」以前只静态拼了 ming_duty_prompt + whale，
+    // 缺时间/上下文/位置/身体/口吻/交接/最近对话。现在直接读 ming_duty 上一次真正拼好的
+    // system + user 两份消息（data/tmp/ming_last_prompt.json）。
+    let actual = '', actualAt = 0;
+    try {
+      const lp = JSON.parse(readFileSync(join(ROOT, 'data', 'tmp', 'ming_last_prompt.json'), 'utf8'));
+      actual = (Array.isArray(lp.messages) ? lp.messages : []).map((m) => '==== ' + (m.role === 'system' ? 'system' : 'user') + ' ====\n' + String(m.content || '')).join('\n\n');
+      actualAt = Number(lp.at || 0);
+    } catch { /* 还没发过一次就不硬编 */ }
     return json(res, 200, {
       ok: true,
       text,                                  // 你写的那份（可编辑）
       whale,                                 // 大肥鱼那段（只读）
-      composed,                              // 实际生效的全文
+      composed,                              // 旧版静态拼合（仅兜底）
+      actual,                                // 最近一次真正发给模型的整份（system + user）
+      actualAt,
       merged: true,
-      lengths: { yours: text.length, whale: whale.length, total: composed.length },
+      lengths: { yours: text.length, whale: whale.length, total: composed.length, actual: actual.length },
     });
   }
   if (u === '/api/ming/prompt' && req.method === 'POST') {
@@ -919,6 +931,73 @@ const server = http.createServer(async (req, res) => {
     }
     return json(res, 405, { ok: false, error: 'method' });
   }
+  // 📝 2026-12-27 父亲：女儿的提示词也放设置里。可编辑的追加段在 data/persona/xiao_prompt.md，
+  // 由 src/prompt.js 的 buildPersonaCore 末尾追加；这里是读写 + 「实际拼出来的整份」只读预览。
+  if (u === '/api/console/xiao-prompt') {
+    // 🔁 2026-12-27 父亲：「不是追加！是完整可改！」——按场景保存整份覆盖（私聊 dm / 每个群各一份）。
+    // 存在 data/persona/xiao_prompts/<scope>.md；buildSystemPrompt 开头优先读它。恢复默认=删除该文件。
+    const dir = join(ROOT, 'data', 'persona', 'xiao_prompts');
+    const pickScope = (s) => {
+      const v = String(s || 'dm');
+      try {
+        const c = JSON.parse(readFileSync(join(ROOT, 'config.json'), 'utf8'));
+        return (v === 'dm' || v === 'home' || (/^\d+$/.test(v) && c.groups && Object.prototype.hasOwnProperty.call(c.groups, v))) ? v : 'dm';
+      } catch { return 'dm'; }
+    };
+    const { buildSystemPrompt } = await import('../src/prompt.js');
+    if (req.method === 'GET') {
+      const scope = pickScope(url.searchParams.get('scope'));
+      let overridden = false;
+      try { overridden = readFileSync(join(dir, scope + '.md'), 'utf8').trim().length > 0; } catch { }
+      try {
+        const text = buildSystemPrompt(scope, { imageSeenNow: false });
+        return json(res, 200, { ok: true, scope, text, length: text.length, overridden });
+      } catch (e) { return json(res, 500, { ok: false, error: e.message }); }
+    }
+    if (req.method === 'POST') {
+      let raw = '';
+      try { for await (const ch of req) raw += ch; } catch { }
+      let b = {};
+      try { b = JSON.parse(raw || '{}'); } catch { return json(res, 400, { ok: false, error: 'bad json' }); }
+      const scope = pickScope(b.scope);
+      const text = String(b.text ?? '');
+      if (!text.trim()) return json(res, 400, { ok: false, error: '空的；要恢复默认请点「恢复默认」' });
+      if (text.length > 150000) return json(res, 413, { ok: false, error: '太长了（最多 150000 字）' });
+      try {
+        mkdirSync(dir, { recursive: true });
+        const fp = join(dir, scope + '.md');
+        if (existsSync(fp)) {
+          const hd = join(ROOT, 'data', 'persona', 'prompt_history');
+          try { mkdirSync(hd, { recursive: true }); } catch { }
+          const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+          try { writeFileSync(join(hd, 'xiao_prompt_' + scope + '.' + stamp + '.md'), readFileSync(fp, 'utf8'), 'utf8'); } catch { }
+        }
+        writeFileSync(fp, text, 'utf8');
+      } catch (e) { return json(res, 500, { ok: false, error: e.message }); }
+      return json(res, 200, { ok: true, scope, length: text.length, overridden: true });
+    }
+    if (req.method === 'DELETE') {
+      const scope = pickScope(url.searchParams.get('scope'));
+      try {
+        const fs = await import('node:fs');
+        fs.rmSync(join(dir, scope + '.md'), { force: true });
+        return json(res, 200, { ok: true, scope, overridden: false });
+      } catch (e) { return json(res, 500, { ok: false, error: e.message }); }
+    }
+    return json(res, 405, { ok: false, error: 'method' });
+  }
+  if (u === '/api/console/xiao-prompt/preview') {
+    try {
+      let scope = String(url.searchParams.get('scope') || 'dm');
+      const c = JSON.parse(readFileSync(join(ROOT, 'config.json'), 'utf8'));
+      if (!(scope === 'dm' || scope === 'home' || (/^\d+$/.test(scope) && c.groups && Object.prototype.hasOwnProperty.call(c.groups, scope)))) scope = 'dm';
+      const { buildSystemPrompt } = await import('../src/prompt.js');
+      const text = buildSystemPrompt(scope, { imageSeenNow: false });
+      let overridden = false;
+      try { overridden = readFileSync(join(ROOT, 'data', 'persona', 'xiao_prompts', scope + '.md'), 'utf8').trim().length > 0; } catch { }
+      return json(res, 200, { ok: true, scope, length: text.length, text, overridden });
+    } catch (e) { return json(res, 500, { ok: false, error: e.message }); }
+  }
   if (u === '/console/chat') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': `xiao_pin=${PIN}; Path=/; Max-Age=2592000; SameSite=Lax` });
     return res.end(consolePageHtml());
@@ -1099,6 +1178,18 @@ const server = http.createServer(async (req, res) => {
           washface: { delta: { clean: 0.25 }, word: '洗了把脸', energy: 0 },
         };
         const WORD = { drink: '刚喝过水', eat: '刚吃过饭', toilet: '刚上完厕所', shower: '刚洗完澡' };
+        // 🍎 2026-12-28：吃喝要真的从冰箱(f1)/橱柜(kc1)/边柜(c3)里扣一件；没有库存就不生效。
+        let consumed = null;
+        if (act === 'drink' || act === 'eat' || act === 'tea' || act === 'snack') {
+          const stk = await import('../src/storage.js');
+          const kind = (act === 'drink' || act === 'tea') ? 'drink' : 'eat';
+          const prefer = String(q.item || (act === 'tea' ? '茶叶' : act === 'snack' ? '零食' : ''));
+          const got = stk.consume(kind, prefer, who);
+          if (!got.ok) return json(res, 400, { ok: false, error: got.error });
+          consumed = got;
+          if (act === 'drink' || act === 'tea') WORD[act] = '刚喝了' + (got.item || '东西');
+          if (act === 'eat' || act === 'snack') WORD[act] = '刚吃了' + (got.item || '东西');
+        }
         const r = EXTRA[act]
           ? (b.setBody(who, EXTRA[act].delta), { ok: true })
           : b.doAction(who, act);
@@ -1112,7 +1203,7 @@ const server = http.createServer(async (req, res) => {
             if (word) St.setStatus(who, { word, placeWhy: '自己说的', auto: true });
           }
         } catch { /* 回不了体力/改不了状态都不影响这一笔 */ }
-        return json(res, r.ok ? 200 : 400, { ok: r.ok, error: r.error, line: r.ok ? b.bodyLine(who) : '' });
+        return json(res, r.ok ? 200 : 400, { ok: r.ok, error: r.error, line: r.ok ? b.bodyLine(who) : '', consumed });
       }
       b.setBody(who, { bladder: q.bladder, bowel: q.bowel, thirst: q.thirst, hunger: q.hunger, clean: q.clean });
       return json(res, 200, { ok: true, line: b.bodyLine(who) });
@@ -1148,6 +1239,41 @@ const server = http.createServer(async (req, res) => {
       const st = await import('../src/storage.js');
       const r = u.endsWith('/take') ? st.takeItem(String(b.key || ''), b.item) : st.putItem(String(b.key || ''), b.item);
       return json(res, r.ok ? 200 : 400, r);
+    } catch (e) { return json(res, 400, { ok: false, error: e.message }); }
+  }
+  // 🍪 2026-12-28 父亲：去厨房拿饼干（或喝的）回来给母亲吃；父亲/母亲/女儿三个人都能做。
+  // 拿：库存 → 手里；给：手里 → 对方嘴里（真的改变对方身体），不是只当一句话。
+  if (u === '/api/carry' && req.method === 'GET') {
+    try { const st = await import('../src/storage.js'); return json(res, 200, { ok: true, hands: st.readHands() }); }
+    catch (e) { return json(res, 500, { ok: false, error: e.message }); }
+  }
+  if (u === '/api/carry/take' && req.method === 'POST') {
+    try {
+      let raw = ''; for await (const ch of req) raw += ch;
+      const b = JSON.parse(raw || '{}');
+      const st = await import('../src/storage.js');
+      const r = st.takeForHand(String(b.who || ''), String(b.item || ''));
+      return json(res, r.ok ? 200 : 400, r);
+    } catch (e) { return json(res, 400, { ok: false, error: e.message }); }
+  }
+  if (u === '/api/carry/give' && req.method === 'POST') {
+    try {
+      let raw = ''; for await (const ch of req) raw += ch;
+      const b = JSON.parse(raw || '{}');
+      const st = await import('../src/storage.js');
+      const from = ['xiao', 'ming', 'dad'].includes(String(b.from)) ? String(b.from) : '';
+      const to = ['xiao', 'ming', 'dad'].includes(String(b.to)) ? String(b.to) : '';
+      const got = st.giveHand(from, to, String(b.item || ''));
+      if (!got.ok) return json(res, 400, got);
+      const kind = got.kind || st.itemKind(got.item);
+      if (!kind) return json(res, 400, { ok: false, error: '这不是吃的或喝的' });
+      const bdy = await import('../src/body.js');
+      const br = bdy.doAction(to, kind === 'drink' ? 'drink' : 'eat');
+      try {
+        const St = await import('../src/status.js');
+        if (br.ok) St.setStatus(to, { word: (kind === 'drink' ? '刚喝了' : '刚吃了') + got.item, placeWhy: '自己说的', auto: true });
+      } catch { /* 状态改不了不影响吃进去 */ }
+      return json(res, br.ok ? 200 : 400, { ok: !!br.ok, error: br.error, item: got.item, kind, fed: to, from, fromKey: got.fromKey });
     } catch (e) { return json(res, 400, { ok: false, error: e.message }); }
   }
   // 🎵 她的 MP3（2026-12-20）：女儿说「耳机里一首歌循环好久没换了，你那边有什么歌吗？」
